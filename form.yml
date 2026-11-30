@@ -8,6 +8,7 @@ form:
   - advanced_mode
   - partition
   - qos
+  - custom_qos
   - gpu
   - gpu_number
   - wckey
@@ -37,6 +38,7 @@ attributes:
       data:
         hide-partition-when-un-checked: true
         hide-qos-when-un-checked: true
+        hide-custom-qos-when-un-checked: true
         hide-gpu-when-un-checked: true
         hide-gpu-number-when-un-checked: true
         hide-wckey-when-un-checked: true
@@ -48,6 +50,7 @@ attributes:
     options:
       - ["gpu", "gpu"]
       - ["gpu-invest", "gpu-invest"]
+      - ["teaching", "teaching"]
     value: "gpu"
 
   qos:
@@ -61,6 +64,13 @@ attributes:
     value: "job_gratis"
     help: >
       Choose a QoS that matches your account and partition
+
+  # Any QoS the list lacks, such as an investor's job_gpu_<group>. When
+  # filled in, it replaces the QoS chosen above (submit.yml.erb).
+  custom_qos:
+    widget: "text_field"
+    label: "Custom QoS (optional)"
+    help: "A QoS that is not in the list above, such as your group's investor QoS. It replaces the one chosen above; choose the partition it belongs to. The command sqos lists yours."
 
   gpu:
     widget: "select"
