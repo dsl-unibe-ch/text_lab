@@ -1,3 +1,10 @@
+<%
+  # The custom QoS replaces the listed one, but only with the advanced
+  # options ticked: Open OnDemand keeps a hidden field's last value, so a
+  # custom QoS typed once would otherwise stay in force unseen.
+  custom = custom_qos.to_s.strip
+  text_lab_qos = (advanced_mode.to_s == "1" && !custom.empty?) ? custom : qos
+%>
 ---
 batch_connect:
   template: "basic"
@@ -18,7 +25,7 @@ script:
     - "--account=<%= auto_accounts %>"
     - "--job-name=dsl_textlab"
     - "--partition=<%= partition %>"
-    - "--qos=<%= qos %>"
+    - "--qos=<%= text_lab_qos %>"
     - "--gres=<%= gpu %><%= gpu_number %>"
     - "--time=<%= time %>:00:00"
     - "--nodes=1"

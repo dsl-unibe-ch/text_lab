@@ -31,8 +31,9 @@ If you check **Advanced Slurm Options**, additional parameters will appear.
 
 | Parameter | Recommended Setting | Description |
 | :--- | :--- | :--- |
-| **SLURM Partition** | `gpu` | Standard GPU partition for most users. Use `gpu-invest` only if your account and project require it. |
+| **SLURM Partition** | `gpu` | Standard GPU partition for most users. Use `gpu-invest` only if your account and project require it, and `teaching` only for a course, with the `teaching` account and its reservation. |
 | **Quality of Service (QoS)** | Depends on your account | Choose a QoS that matches your account and partition. For many standard users, `job_gratis` is the correct choice. |
+| **Custom QoS (optional)** | Empty for most users | A QoS that is not in the list, such as your group's investor QoS or `job_interactive` on a paygo account. It replaces the QoS chosen above; choose the partition it belongs to. The command `sqos` lists the QoS you may use. |
 | **GPU Type** | `rtx4090` for most tasks | Suitable for most transcription and OCR tasks. Use `A100`, `H100`, or `H200` only if you need more GPU memory or want to run larger LLMs. |
 | **Number of GPU(s) requested** | `1` | One GPU is enough for most use cases. Request more than one only for large LLM workloads. |
 | **wckey** | Optional | Provide a valid project identifier for accounting if needed. This is usually optional when using the `gratis` account. |

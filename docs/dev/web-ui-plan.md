@@ -938,6 +938,12 @@ Done on 27 November, before phase 4:
   when the session starts. It goes out with the redeployment of the Open
   OnDemand files, for both interfaces. The launch guide's draft is
   `docs/next/launch.md`.
+- **Custom QoS** (v4.0.1, 30 November): an optional text field under the
+  QoS list replaces the chosen QoS, for those the list lacks (investors'
+  `job_gpu_<group>`, `job_interactive`); the partition `teaching` is added,
+  since `job_teaching` works only there. Open OnDemand's `auto_qos` was
+  rejected: it would also offer CPU QoS and `job_debug`, which cannot run
+  Text Lab. Goes out with the same redeployment, from tag `v4.0.1`.
 
 Next, phase 4: the switch.
 

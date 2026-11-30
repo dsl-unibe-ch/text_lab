@@ -291,7 +291,7 @@ HPC team. The redeployment changes:
 | `template/before.sh.erb` | Sets `text_lab_ui`, the interface the configuration names |
 | `submit.yml.erb` | Passes `text_lab_ui` to the session card (`conn_params`) |
 | `view.html.erb` | For the web UI, *Connect* posts the password to the app's login; for Streamlit, the card is as before |
-| `form.yml` | *Email on start* under the job time: Open OnDemand's `bc_email_on_started`, a Slurm mail when the session starts. It does not depend on the interface |
+| `form.yml`, `submit.yml.erb` | *Email on start* under the job time: Open OnDemand's `bc_email_on_started`, a Slurm mail when the session starts. Under the advanced options, the partition `teaching` (the only one that allows `job_teaching`) and an optional *Custom QoS* that replaces the listed QoS, for QoS the list lacks such as investors' `job_gpu_<group>`; it applies only while the advanced options are ticked, as Open OnDemand keeps hidden fields' values. Neither depends on the interface |
 
 With `TEXT_LAB_UI` unset or `streamlit`, users see no difference: the same
 Streamlit app with the same options, the same card, the same
