@@ -1,8 +1,9 @@
 # Architecture
 
 Text Lab is a web app started by an Open OnDemand job inside an Apptainer
-image. Its interface is a Streamlit app, which a web UI built with FastAPI
-and htmx replaces page by page (see the [Web UI Plan](web-ui-plan.md)). This
+image. Its interface is a web UI built with FastAPI and htmx, which
+replaced a Streamlit app on 1 December 2026; the Streamlit app remains as a fallback
+(see the [Web UI Plan](web-ui-plan.md)). This
 page describes how the code is organized and the rules that keep it
 maintainable.
 
@@ -14,9 +15,9 @@ The code is split into a backend and user interfaces:
   It takes plain inputs (file paths, bytes, option objects) and returns plain
   results. It never renders anything and never reads Streamlit's session
   state.
-- **User interfaces** (`textlab.ui`): the Streamlit app
-  (`textlab.ui.streamlit`) and the web UI that replaces it
-  (`textlab.ui.web`). The pages collect input, call the backend and display
+- **User interfaces** (`textlab.ui`): the web UI (`textlab.ui.web`) and
+  the Streamlit app before it (`textlab.ui.streamlit`), kept as a
+  fallback. The pages collect input, call the backend and display
   the result. `textlab.ui.launch` starts the one that `TEXT_LAB_UI` names.
 
 Because the backend does not depend on Streamlit, the same functions serve

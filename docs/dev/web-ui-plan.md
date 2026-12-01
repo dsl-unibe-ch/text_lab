@@ -11,10 +11,11 @@
     Notes; every page followed, each tried in the sandbox and committed,
     the last, Knowledge Graph, on 27 November, followed by a
     [clean-up](#clean-up-before-the-switch) (see
-    [Phase 3 progress](#phase-3-progress)). Next is phase 4, the switch.
-    The work happens on the local branch `feat/web-ui`, one commit per
-    phase or page, and reaches `main` when the whole UI is done. Update
-    this page when a phase ends or a decision changes.
+    [Phase 3 progress](#phase-3-progress)). Phase 4, the switch, ended on
+    1 December 2026 (see
+    [Phase 4: the switch](#phase-4-the-switch)): users work in the web UI,
+    and Streamlit remains as a fallback. The page records how the
+    migration went.
 
 Text Lab's user interface moves from Streamlit to a web UI built with
 [FastAPI](https://fastapi.tiangolo.com/), Jinja2 templates and
@@ -242,7 +243,7 @@ Rules, checked by tests as for the Streamlit pages today:
 | 1. Foundation (done) | The launcher and the redeployment files (deployed at the switch). In `ui/web/`: app factory, login, CSRF, CSP, layout, design system and components, job runner (queue, SSE, cancelling), upload and download helpers, error pages, test harness. Mockups of Home and Transcription | An empty app with login, navigation and a demo job runs in the sandbox, with tests, and the mockups are agreed |
 | 2. Pilot (done) | Home and Transcription: a recording or a ZIP batch, language and model, voice activity detection, speaker identification with speaker counts, the audio player with word highlighting, every download | Everything the Streamlit page does works, with tests, and the UI test passes |
 | 3. Pages (done) | One commit each, in this order: Meeting Notes, Translation, OCR (one page with a switcher, one commit per tool: Standard (the automatic pipeline), Choose an engine (the legacy engines), then historic handwriting and Hugging Face models together; survey extraction left out), Topic Modeling, Chat, Visualize Data, Knowledge Graph | As in phase 2, with the page's user guide drafted |
-| 4. Switch | The branch merged into `main`; the new user guide replaces the old one; a release, the HPC redeploy, `TEXT_LAB_UI=web` in production | Users work in the new UI; Streamlit can still be selected as a rollback |
+| 4. Switch (done) | The branch merged into `main`; the new user guide replaces the old one; a release, the HPC redeploy, `TEXT_LAB_UI=web` in production | Users work in the new UI; Streamlit can still be selected as a rollback |
 | 5. Removal | `ui/streamlit/` and its tests are removed; Streamlit leaves the image | One release after the switch, without a rollback |
 
 ### What is rebuilt
@@ -945,7 +946,25 @@ Done on 27 November, before phase 4:
   rejected: it would also offer CPU QoS and `job_debug`, which cannot run
   Text Lab. Goes out with the same redeployment, from tag `v4.0.1`.
 
-Next, phase 4: the switch.
+## Phase 4: the switch
+
+- **4.0.0** (28 November): the web UI merged into `main` and released,
+  with Streamlit still the default; the deployed launch script of 3.0.x
+  started Streamlit directly anyway.
+- **4.0.1** (30 November): the launch form's QoS changes (see
+  [Clean-up before the switch](#clean-up-before-the-switch)). The HPC team
+  deployed the Open OnDemand files from tag `v4.0.1` on 1 December.
+- **The switch** (1 December, a commit to `main` without a release, as
+  no code changed): the guides of `docs/next/` replaced the user guide,
+  and `deploy/site.env` sets `TEXT_LAB_UI=web`. Setting the same line in
+  the live `site.env` was the switch; sessions read only the live file,
+  never a release folder's copy.
+
+Going back to Streamlit, for a while or for good, is one line in the live
+`site.env`: `export TEXT_LAB_UI="${TEXT_LAB_UI:-streamlit}"`. New sessions
+follow at once; running sessions keep their interface. The published
+guide then describes the web UI; the guides of Streamlit are in the git
+history (tag `v4.0.1`).
 
 ## Testing
 
@@ -964,10 +983,10 @@ Next, phase 4: the switch.
 
 - The developer guide and the feature READMEs change with each page's
   commit, as usual.
-- The user guide describes what production runs. Each new page's guide is
-  written with the page under `docs/next/`, which the published site leaves out
-  (`exclude_docs` in `mkdocs.yml`), and replaces the current guide at the
-  switch.
+- The user guide describes what production runs. During the migration,
+  each new page's guide was written with the page under `docs/next/`,
+  which the published site left out (`exclude_docs` in `mkdocs.yml`); the
+  guides replaced the user guide at the switch (1 December).
 
 ## Risks
 

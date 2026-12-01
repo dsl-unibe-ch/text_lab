@@ -40,9 +40,9 @@ Text Lab keeps temporary user data in a private workspace per job (owner-only pe
 | What | Where | Removed |
 |---|---|---|
 | Uploaded files and intermediate results (OCR, Chat and Visualize Data tables and charts, transcription audio, PDF pages translation sends to OCR, the table Topic Modeling hands to its worker, Grobid working copies) | Session workspace in the job's `$TMPDIR` | When the run finishes where the feature does so, and always when the session ends |
-| Results shown on the page | The browser session (Streamlit session state) | When the page is reloaded or closed, or the session ends |
+| Jobs and their results | The session's app (in memory) and its workspace | When the user removes them, or the session ends |
 | Knowledge Graph output | The folder the user chooses | When the user deletes it |
-| Session logs (`output.log`, `streamlit.log`, `ollama.log`) | The session folder in the user's home directory (Open OnDemand) | When the user deletes the session folder |
+| Session logs (`output.log`, `textlab.log`, `ollama.log`) | The session folder in the user's home directory (Open OnDemand) | When the user deletes the session folder |
 | Custom embedding models chosen in Topic Modeling | The user's Hugging Face cache (`~/.cache/huggingface`) | When the user deletes them; these are model files, not user data |
 
 Developers: the rules behind this, and the tests that enforce them, are described in the [developer guide](https://text-lab.dsl.unibe.ch/dev/data-handling/).
@@ -58,7 +58,8 @@ When launching the app from the *Data Science Lab Services* menu, you can specif
 - **Job Time (hours):** Specify the maximum duration for the app to be active. It will automatically terminate after this time to ensure fair resource allocation.
 - **GPU Type:** Request a specific GPU (e.g., RTX 4090, A100).
 - **SLURM Partition:** Select the `gpu` partition.
-- **Quality of Service (QoS):** Use `job_gpu_preemptable` for quick tasks. Note that preemptable resources can be reclaimed by the system if needed. Use `job_gpu` if you have a specific allocation.
+- **Quality of Service (QoS):** `job_gratis` with the gratis account; `job_gpu` with a paygo account; `job_gpu_preemptable` on the `gpu-invest` partition, where idle investor GPUs can be reclaimed at any time. Any other QoS goes in the *Custom QoS* field.
+- **Email on start:** get an email when the session starts.
 - **Number of GPUs:** Typically `1` is sufficient, but more can be requested if running very large LLMs in the Chat tool.
 
 For more detailed guidelines on job submission, please refer to the [HPC Documentation](https://hpc-unibe-ch.github.io/).
@@ -67,17 +68,18 @@ For more detailed guidelines on job submission, please refer to the [HPC Documen
 
 ## Repository Structure
 
-Each feature's processing logic (backend) is separate from the Streamlit pages (frontend). The [Developer Guide](https://text-lab.dsl.unibe.ch/dev/) describes the structure, testing and deployment.
+Each feature's processing logic (backend) is separate from the pages (frontend). The [Developer Guide](https://text-lab.dsl.unibe.ch/dev/) describes the structure, testing and deployment.
 
 - `src/textlab/features/`: backend, one package per feature (transcription, OCR, translation, ...).
 - `src/textlab/common/`: backend code shared by several features.
-- `src/textlab/ui/streamlit/`: the Streamlit app (`Home.py` and `pages/`).
+- `src/textlab/ui/web/`: the web UI (FastAPI, Jinja2 templates and HTMX), which sessions run.
+- `src/textlab/ui/streamlit/`: the Streamlit app (`Home.py` and `pages/`), the interface before it, kept as a fallback (`TEXT_LAB_UI=streamlit`).
 - `deploy/container/`: Apptainer definition of the image that holds all dependencies.
 - `deploy/sbatch/`: batch job templates (planned).
 - `scripts/`: developer scripts, such as running the tests on a compute node.
 - `tests/`: cross-cutting tests; each feature keeps its own tests in its `tests/` folder.
 - `docs/`: MkDocs site with the user guide and the developer guide.
-- `manifest.yml`, `form.yml`, `submit.yml.erb`, `template/`: Open OnDemand app files. `template/script.sh.erb` starts the app.
+- `manifest.yml`, `form.yml`, `submit.yml.erb`, `template/`: Open OnDemand app files. `template/script.sh.erb` starts the app, through the launcher `src/textlab/ui/launch.py`.
 
 ---
 

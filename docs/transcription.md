@@ -1,72 +1,119 @@
-# Transcription Service
+# Transcription
 
-The Transcription tool uses **WhisperX** to convert spoken audio into written text with precise timestamps and speaker identification.
+Transcription turns recordings into text with **WhisperX**: every word gets
+its time in the recording, and the speakers are told apart. The page has
+three uses, chosen at the top of the form:
 
-## Supported Formats
-You can upload audio files in the following formats:
+- **One recording**: transcribe it, then listen to it beside its transcript.
+- **A ZIP of recordings**: transcribe many recordings with the same
+  settings, and download all transcripts at once.
+- **Review a transcript**: listen to a recording beside a transcript Text
+  Lab made earlier, for example to check names and difficult passages.
 
-* `.wav`
-* `.mp3`
-* `.flac`
-* `.m4a`
-* `.zip` *(for batch processing multiple audio files at once)*
+Transcriptions run in the background, one at a time, so they never compete
+for the GPU. You can leave the page, use other tools, and come back: the
+results stay until you remove them or the session ends. The status bar at
+the top shows how many jobs are running.
 
-## How to Use
+## Formats
 
-###  Single Audio Transcription
-1. **Select Workflow:** Choose "Transcribe audio".
-2. **Upload File:** Drag and drop your audio file.
-3. **Language Selection:**
-   * The system will attempt to auto-detect the language.
-   * **Important:** You must verify or manually select the correct language from the dropdown.
+Recordings: WAV, MP3, FLAC, M4A, OGG, OPUS and WEBM. For a video, save its
+sound as an audio file first.
 
-###  Batch Processing (Multiple Files)
-If you have multiple audio recordings (e.g., a folder of 10 interviews), you can transcribe them all in one go without clicking through them individually:
+A batch is a ZIP file of recordings. Folders inside it are fine; other
+files in it are ignored.
 
-1. **Select Workflow:** Choose "Batch transcribe (ZIP)".
-2. **Upload File:** Compress all your audio files into a single `.zip` archive on your computer and upload it.
-3. **Language Selection:** * You can choose a specific language to force the AI to use that language for *all* files.
-   * Alternatively, select **Auto-detect**. The AI will dynamically analyze and figure out the correct language for each file individually before transcribing it.
-4. **Process:** Click Start. The AI will load the models once and loop through your entire ZIP file at maximum speed. 
+## One recording
 
-### Swiss German Support
+1. Choose **One recording** and drop the file on the form, or click to
+   choose it.
+2. Choose the **language**, or leave **Detect from the recording**. Text
+   Lab then listens to the first 30 seconds and picks the language itself.
+   It hears Swiss German as German: for Swiss German, choose it yourself.
+3. Set the **options** if you need them (see below), and press
+   **Transcribe**.
 
-Text Lab includes a specialized fine-tuned model for **Swiss German**.
+The recording is uploaded first; a bar shows how far. The job then appears
+under **Your transcriptions** with its progress. When it is done, its
+result opens in the same place.
 
-* Select **Swiss German** from the language list.
-* This uses the `swhisper-large-1.1` model, which achieves a Word Error Rate (WER) of approximately **18**, significantly outperforming standard models on Swiss German dialects. More info about the fine-tuned whisper will be published soon.
+### The result
 
-The model (Flurin17/whisper-large-v3-turbo-swiss-german) is also available on Text Lab when selecting "Swiss German (Flurin Turbo)". More info on the model in the [link](https://huggingface.co/Flurin17/whisper-large-v3-turbo-swiss-german)
+- **Listen and read**: the recording with its waveform and the transcript
+  beside it. The passage being spoken is marked, and so is the word.
+  Click a passage's time or any word to play from there, or click the
+  waveform. With the keyboard, the waveform moves 5 seconds with the arrow
+  keys and 30 seconds with Page Up and Page Down; Space plays and pauses.
+  **Words** shows each word with its time, to check the timing.
+- **Text**: the transcript as plain text, with the speakers.
+- **Models**: the models the transcript was made with, to cite them.
 
-### Configuration Options
+### Downloads
 
-* **VAD (Voice Activity Detection) (Optional):**
-  * Check this to filter out silence before processing. 
-  * *Max Pause:* Determines how much silence is allowed between words before splitting a segment.
-* **Speaker Diarization (Who is speaking?):**
-  * Text Lab labels each speaker (`SPEAKER_00`, `SPEAKER_01`, ...) with pyannote's *speaker-diarization-community-1* model, the newer successor of the 3.1 model used before November 2026 and better at telling voices apart.
-  * **Min/Max Speakers (Optional):** If you know how many people are in the recording, set these numbers to help the AI distinguish between voices (e.g., for an interview, set Min=2, Max=2). 
+| File | What it is |
+|---|---|
+| `_text.txt` | The plain text, one line per passage |
+| `.srt`, `.vtt` | Subtitles, for video editors, VLC or YouTube |
+| `_transcription.csv` | The passages with their times and speakers |
+| `_words.csv` | Every word with its time and speaker |
+| `_ELAN_compatible.tsv` | The passages, for import into ELAN |
+| `_outputs.zip` | All of the above, and the recording as a WAV file for ELAN |
 
-## Results & Export
+The tables are tab-separated, also those named `.csv`.
 
-Once the transcription is complete, you can:
+## A ZIP of recordings
 
-* **Preview (Single Files Only):** Listen to the audio with a synchronized interactive text player.
-* **Edit View:** Toggle between "Segments" (sentences) and "Words" view.
-* **Download:**
-  * **Text (.txt):** Plain text transcript.
-  * **CSV:** Contains timestamps and speaker labels.
-  * **Subtitles (.srt & .vtt):** Ready-to-use subtitle files that can be imported directly into video editing software (Premiere Pro, DaVinci Resolve), VLC media player, or YouTube.
-  * **ZIP Package:** Downloads all the formats above in one convenient package. *(For batch processing, this ZIP will automatically organize your transcripts into individual, neatly named folders for each audio file!)*
+Choose **A ZIP of recordings**, drop the ZIP file, and choose the language
+and options as for one recording: they apply to every recording. With
+**Detect from the recording**, the language is detected for each recording
+on its own.
 
----
+The result lists the recordings with their language, length and number of
+speakers, and recordings that could not be read. Its ZIP holds a folder per
+recording with the same files as for one recording (without the WAV).
 
-##  Data Privacy & Security
+## Review a transcript
 
-Audio recordings (such as interviews, meetings, or field notes) often contain highly sensitive personal data. Text Lab processes all audio using a strict **"Zero-Footprint"** architecture to ensure absolute confidentiality.
+Choose **Review a transcript**, and give the recording and its transcript:
+the `_words.csv` file of a Text Lab transcription marks each word as it is
+spoken; `_transcription.csv` or the ELAN table mark the passages. Nothing
+is transcribed again, and the review does not wait for transcriptions that
+are running.
 
-* **100% Local Processing:** Unlike commercial services (e.g., standard OpenAI Whisper APIs, Otter.ai, etc.), your audio files are **never** sent to the cloud. All transcription is performed locally on the University of Bern's secure UBELIX high-performance computing nodes.
-* **Private temporary files:** When you start a transcription, your audio file is written to your session's private workspace on the compute node, which only your user account can open. A separate transcription process reads it from there, and the file is deleted as soon as the transcription finishes or fails. The whole workspace is deleted when your session ends.
-* **Secure Temporary Decoding:** If the app needs to convert complex formats (like `.m4a` or `.mp3`), it may briefly write a temporary file to your session's private workspace on the compute node, which only your user account can open. The file is deleted as soon as the decoding is finished, and the whole workspace is deleted when your session ends.
-* **Ephemeral Sessions:** The generated transcripts and the audio waveforms loaded into the browser's playback tool are tied strictly to your active session. When you close the browser tab or your HPC job ends, **all audio and text data are instantly wiped.** Your data is never saved to your university home directory.
-* **No AI Training:** The Whisper models only perform *inference* (listening and transcribing). They do not learn from your voice recordings, and your data is never used to train or improve the AI.
+Instead of uploading the files, you can give their paths on the cluster
+under **Use files on the cluster instead**, such as
+`/storage/research/...`. They are read where they are, not copied.
+
+## Options
+
+**Model.** The model follows from the language: Whisper `large-v3-turbo`
+for most languages. Under **Use another model** you can name another
+Whisper model, or the folder of one.
+
+**Swiss German.** Text Lab has two models for Swiss German:
+
+- **Swiss German** uses `swhisper-large-1.1`, fine-tuned for Swiss German
+  dialects, with a word error rate of about 18 %.
+- **Swiss German (Flurin Turbo)** uses
+  [Flurin17/whisper-large-v3-turbo-swiss-german](https://huggingface.co/Flurin17/whisper-large-v3-turbo-swiss-german).
+
+**Skip silence first.** Voice activity detection finds the speech, and only
+that is transcribed. This helps with long pauses and background noise.
+Speech is joined across pauses up to the length you set (0.25 seconds by
+default).
+
+**Speakers.** Each passage is marked with who speaks (Speaker 1, Speaker 2,
+...), with pyannote's *speaker-diarization-community-1* model. If you know
+how many people speak, give the least and the most number: it makes the
+result more reliable. For an interview with two people, give 2 and 2.
+
+## Your data
+
+- Everything runs on the University's computing cluster, UBELIX. Your
+  recordings are never sent to outside services, and the models do not
+  learn from them.
+- Uploads and results are kept in your session's private folder on the
+  compute node, which only your account can open. Uploads are deleted when
+  their job ends; results when you remove them or the session ends.
+- The player plays a copy of the recording that Text Lab makes in the same
+  private folder; it is deleted with its job.

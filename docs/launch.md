@@ -17,6 +17,7 @@ By default, only the essential options are shown:
 | :--- | :--- | :--- |
 | **Account** | `gratis` or your available account | Select the account under which the session should run. |
 | **Job Time (hours)** | `1` to `4` | Total time you plan to use Text Lab. If the session reaches the selected limit, it will stop automatically. |
+| **Email on start** | Checked if the cluster is busy | Sends you an email when your session starts, so you do not have to keep the page open while it waits in the queue. The email goes to the address the cluster has for your account. |
 | **Advanced Slurm Options** | Unchecked for most users | Leave unchecked for standard usage. Enable it only if you need to manually choose GPU and other Slurm settings. |
 
 ## Advanced Slurm Options
@@ -25,8 +26,9 @@ If you check **Advanced Slurm Options**, additional parameters will appear.
 
 | Parameter | Recommended Setting | Description |
 | :--- | :--- | :--- |
-| **SLURM Partition** | `gpu` | Standard GPU partition for most users. Use `gpu-invest` only if your account and project require it. |
+| **SLURM Partition** | `gpu` | Standard GPU partition for most users. Use `gpu-invest` only if your account and project require it, and `teaching` only for a course, with the `teaching` account and its reservation. |
 | **Quality of Service (QoS)** | Depends on your account | Choose a QoS that matches your account and partition. For many standard users, `job_gratis` is the correct choice. |
+| **Custom QoS (optional)** | Empty for most users | A QoS that is not in the list, such as your group's investor QoS or `job_interactive` on a paygo account. It replaces the QoS chosen above; choose the partition it belongs to. The command `sqos` lists the QoS you may use. |
 | **GPU Type** | `rtx4090` for most tasks | Suitable for most transcription and OCR tasks. Use `A100`, `H100`, or `H200` only if you need more GPU memory or want to run larger LLMs. |
 | **Number of GPU(s) requested** | `1` | One GPU is enough for most use cases. Request more than one only for large LLM workloads. |
 | **wckey** | Optional | Provide a valid project identifier for accounting if needed. This is usually optional when using the `gratis` account. |
@@ -42,8 +44,12 @@ If you check **Advanced Slurm Options**, additional parameters will appear.
 ## Starting the Session
 
 1. Click **Launch**.
-2. Wait for the job to start. The status will change from **Queued** to **Running**.
-3. Click **Connect to Text Lab** to open the interface in your browser.
+2. Wait for the job to start. The status will change from **Queued** to **Running**. With **Email on start**, you get an email when it does: open **My Interactive Sessions** to find the session.
+3. Click **Connect to Text Lab**. Text Lab opens in a new tab, and you are signed in: there is no password to copy.
+
+Each session has its own password, made when the session starts. Only you see it, on your session's card, and **Connect to Text Lab** sends it for you. Without it, nobody else on the cluster can open your session.
+
+You stay signed in until you sign out, close the browser, or the session ends. If Text Lab asks you to sign in (for example in another browser), go back to **My Interactive Sessions** and click **Connect to Text Lab** again.
 
 ## Reporting a Problem
 
@@ -51,8 +57,8 @@ If something goes wrong in Text Lab, the session's log files help us find out wh
 
 1. In Open OnDemand, open **My Interactive Sessions**.
 2. On the card of the session where the problem happened, click the link next to **Session ID**. It opens the session folder in the file browser.
-3. Download `output.log`, `streamlit.log` and `ollama.log`.
-4. Send them to [support.dsl@unibe.ch](mailto:support.dsl@unibe.ch), together with the date and time of the problem and what you were doing.
+3. Download `output.log`, `textlab.log` and `ollama.log`.
+4. Send them to [support.dsl@unibe.ch](mailto:support.dsl@unibe.ch), together with the date and time of the problem and what you were doing. An error message in Text Lab shows an error ID: send it too.
 
 The logs contain technical messages such as errors, file names and model names. An error message can occasionally quote a short piece of the text being processed, so treat the logs as confidentially as your data. They stay in your home directory until you delete the session folder.
 
