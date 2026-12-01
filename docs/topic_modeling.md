@@ -1,217 +1,249 @@
 # Topic Modeling
 
-Topic Modeling finds the main themes in a collection of texts automatically. You upload your documents, and Text Lab groups documents that talk about similar things into **topics**, describes each topic with its most characteristic keywords, and tells you which topic every document belongs to.
+Topic Modeling finds the main themes in a collection of texts. Text Lab
+groups documents that talk about similar things into **topics**, describes
+each topic by its most typical keywords, and tells you which topic each
+document belongs to.
 
-Typical uses are exploring survey answers, interview transcripts, news articles, social media posts, abstracts, or any other collection that is too large to read in full.
+Typical uses are survey answers, interview transcripts, news articles,
+social media posts, abstracts, or any collection too large to read in full.
 
-All processing runs on the university cluster. Your documents are never sent to an external service.
+Everything runs on the University's computing cluster. Your documents are
+never sent to outside services.
 
 ## Quick start
 
-1. **Upload your data** as a table (CSV or Excel) or as a ZIP archive of text files.
-2. **Pick the column** that contains the text (tables only).
-3. **Choose an algorithm.** If you are unsure, start with **BERTopic** and the default settings.
-4. **Select the primary language** of your texts.
-5. Click **Run Topic Extraction**. A status box shows each step; to cancel, refresh the page. Notes about the run, such as skipped rows or long documents, appear when it finishes.
-6. **Explore the results** on the page and click **Download Extraction Package (.zip)** to keep them.
+1. **Drop your collection** on the form: a table (CSV or Excel) or a ZIP of
+   text files. It is read at once, and its columns and first rows appear.
+2. **Check the text column** (tables only). Text Lab chooses the column
+   with the longest texts for you.
+3. **Choose an algorithm** and the language of the texts. If you are
+   unsure, keep **BERTopic** and the default settings.
+4. Press **Find topics**.
 
-Running again with different settings replaces the previous results on the page, so download anything you want to keep first.
+The run continues in the background; you can leave the page and come
+back. To try other settings, change them and press **Find topics** again:
+the collection stays, and every run keeps its own record, so you can
+compare them.
 
 ## Preparing your data
 
-Each **document** is one unit that gets assigned to a topic: one table row or one text file.
+Each **document** is one unit that gets a topic: one table row or one
+text file.
 
 ### Tables (recommended)
 
-* Formats: **CSV** (`.csv`) or **Excel** (`.xlsx`). Older `.xls` files are not supported; open them in Excel and save them as `.xlsx` or `.csv`.
-* Use **one row per document** and one column for the text. All other columns (author, date, category, ...) are kept and appear in the exported results next to the assigned topic, so you can analyse topics by group later.
-* CSV files may use commas, semicolons, tabs or pipes as separators, and may be saved by Excel on Windows. Text Lab detects both automatically.
-* Rows with an empty text cell are skipped.
+- **CSV** (`.csv`) or **Excel** (`.xlsx`). Save older `.xls` files as
+  `.xlsx` or `.csv` first.
+- **One row per document**, with one column for the text. All other
+  columns (author, date, group, ...) stay next to each document's topic in
+  the download, so you can compare topics by group later.
+- CSV files may use commas, semicolons, tabs or pipes, and may come from
+  Excel on Windows; Text Lab recognizes both.
+- Rows without text are left out.
 
 ### ZIP archives
 
-* Put **plain text files** (`.txt`) into a ZIP archive, one document per file. Up to 1,000 files are accepted.
-* The file name is kept and appears in the exported results.
-* Use this when your documents are separate files; use a table if you also have metadata.
+- **Plain text files** (`.txt`) in a ZIP, one document each, up to 1,000
+  files. Each file's name stays next to its topic in the download.
 
 ### Tips for good results
 
-* **Choose a sensible document size.** Topic models work best when each document is about one thing: an answer, a paragraph, an abstract or an article. A whole book as one document usually mixes many themes; consider splitting it into chapters or paragraphs.
-* **More is better.** At least 5 documents are required, but meaningful topics usually need a few hundred. For small collections, use LDA.
-* **Remove boilerplate** such as email signatures, page headers or legal notices, or add the words as custom stopwords (see below).
+- **A document should be about one thing**: an answer, a paragraph, an
+  abstract, an article. A whole book as one document mixes many themes;
+  split it into chapters or paragraphs.
+- **More is better.** At least 5 documents are needed, but good topics
+  usually need a few hundred. For small collections, use LDA.
+- **Remove boilerplate** such as signatures or page headers, or add its
+  words to *Words to leave out*.
 
 ## Choosing an algorithm
 
 | | **BERTopic** | **Top2Vec** | **LDA** |
 |---|---|---|---|
-| **How it works** | Uses a language model to understand the meaning of each document, then groups similar documents | Learns word and document meanings together, then groups similar documents | Counts which words occur together in documents |
-| **Best for** | Most use cases; short and medium texts; many languages | Medium to large collections | Small collections; when you want a classic, well-known method |
-| **Number of topics** | Found automatically, or set by you | Found automatically, or set by you | Always set by you |
-| **Documents that fit no topic** | Marked as *Outlier* (HDBSCAN) | Always assigned to the closest topic | Always assigned to the most likely topic |
+| **How it works** | A language model reads each document; documents of similar meaning form a topic | Learns word and document meanings together, then finds where documents gather | Counts which words occur together |
+| **Best for** | Most collections; short and medium texts; many languages | Medium and large collections | Small collections; a classic, well-known method |
+| **Number of topics** | Found, or reduced to a number | Found, or reduced to a number | Always set by you |
+| **Documents that fit no topic** | Left as outliers (by density) | Always given the closest topic | Always given the most likely topic |
 | **Topics over time** | Yes | No | No |
-| **Speed** | Fast; the language model runs on the GPU | Slower, especially with *deep-learn* | Fast for small and medium collections |
 
-!!! tip "Not sure? Start with BERTopic"
-    BERTopic with the default settings gives good topics for most collections. If it reports that it could not find any topics, your collection is probably too small: switch to LDA.
+Try more than one: topics that several algorithms find are the most
+reliable.
 
 ## Settings
 
-### Settings for all algorithms
+The defaults suit a first run. Change a few at a time and compare.
 
-* **Primary Language** decides which built-in list of common words (stopwords such as "the", "and", "der", "und") is removed, and which language model BERTopic uses by default.
-    * English, German and French: full support, including word base forms for LDA (for example "studies" and "studied" both count as "study").
-    * Spanish, Italian, Dutch, Portuguese, Russian and Arabic: built-in stopword lists.
-    * Chinese: use **BERTopic**, which splits Chinese text into words. LDA and Top2Vec do not handle Chinese well.
-    * Other / Mixed: uses a multilingual model, without a built-in stopword list.
-* **Custom Stopwords** (BERTopic and LDA): a comma-separated list of words that should never appear as topic keywords, for example words that occur everywhere in your collection (`patient, report, interview`). Not available for Top2Vec.
-* **Evaluate Topic Stability / Reproducibility** (in *Academic Evaluation Metrics*): runs the model three times and measures how similar the topics are. Useful to check whether your topics are robust, but the run takes about three times as long.
+### For all algorithms
+
+- **Language of the texts** picks the common words to leave out ("the",
+  "and", "der", "und") and, for BERTopic, the language model: an English
+  one for English, a multilingual one for the others. English, German and
+  French also get word base forms for LDA. For Chinese, use BERTopic.
+- **Words to leave out** (BERTopic and LDA): words of your field, separated
+  by commas, that would otherwise name every topic (`patient, report,
+  interview`).
+- **Check stability**: runs the model three times with other random seeds
+  and compares the topics. About three times as long.
 
 ### BERTopic
 
-**Core settings**
-
-* **Clustering Engine**
-    * **HDBSCAN** (default) finds the number of topics itself and sets aside documents that do not fit any topic as *Outlier*.
-    * **KMeans** puts every document into exactly the number of topics you choose. There are no outliers.
-* **Auto-detect optimal number of topics** (HDBSCAN): keep this on to let BERTopic merge very similar topics automatically. Turn it off to ask for a target number of topics.
-* **Minimum Documents per Topic** (HDBSCAN): the smallest group of documents that counts as a topic. Lower it to get more, smaller topics; raise it to get fewer, broader ones.
-
-**Embedding Model**
-
-The embedding model is the language model that reads your documents. The defaults work well and are already available on the cluster:
-
-* English: `all-MiniLM-L6-v2`, which reads up to 256 tokens (roughly 190 words) per document.
-* Other languages: `paraphrase-multilingual-MiniLM-L12-v2`, which reads up to 128 tokens (roughly 95 words) per document.
-
-If your documents are longer than this, Text Lab shows a warning, because by default the model only reads the beginning of each document. You have two options:
-
-* **Embed long documents in chunks**: tick this box to have each long document split into pieces that fit the model, read piece by piece, and combined. The whole document then shapes its topic. This takes longer for long documents.
-* **Use a model with a larger context window**: choose *Custom HuggingFace model* and enter a model ID such as `jinaai/jina-embeddings-v2-base-en`, `BAAI/bge-m3` or `nomic-ai/nomic-embed-text-v1.5` (about 8,000 tokens each). The model is downloaded to your home directory the first time.
-    * Some models (Jina, Nomic) need **Allow custom code from this model repository**. Only tick it for models from sources you trust, because their code runs under your account.
-
-**Text Extraction & Vocabulary**
-
-* **Extract Phrases (N-grams)**: also consider two-word phrases such as "climate change" as keywords.
-* **Minimum Topic Frequency (min_df)**: a word is only used as a keyword if it appears in at least this many topics. Keep it at 1 unless the run runs out of memory on a very large collection; higher values remove the words that make topics distinctive.
-* **Auto-penalize frequent words**: reduces the weight of words that appear in almost every topic. Keep it on.
-
-**Dimensionality Reduction**
-
-Leave **UMAP** selected unless you have a reason to change it. **Lock Seed for Reproducibility** (on by default) makes repeated runs with the same settings give the same topics.
-
-**Clustering & Outliers (HDBSCAN)**
-
-* **Outlier Sensitivity (min_samples)**: lower values put fewer documents into *Outlier*.
-* **Force-assign outliers to nearest topics**: assigns every outlier to its closest topic, so no document is left without a topic. Topic sizes and keywords are updated accordingly.
+- **Grouping**: *By density (HDBSCAN)* finds the topics itself and leaves
+  documents that fit none as outliers; *Into a set number (KMeans)* puts
+  every document into one of the number of topics you give.
+- **Number of topics** (by density): *Find it*, or *Reduce to* a number:
+  the topics found are merged until that many are left.
+- **Documents per topic, at least**: smaller finds more, smaller topics;
+  larger finds fewer, broader ones.
+- **Outliers**: a lower *Outlier sensitivity* leaves fewer documents as
+  outliers; *Give every outlier the topic it is closest to* leaves none.
+- **Language model**: after the language (the default), English
+  (`all-MiniLM-L6-v2`, reads up to 256 tokens of a document),
+  multilingual (`paraphrase-multilingual-MiniLM-L12-v2`, 128 tokens), or
+  another sentence-transformers model from Hugging Face, downloaded into
+  your own folder on first use. For long documents, choose a model with a
+  longer context, such as `BAAI/bge-m3`, or tick *Read long documents in
+  pieces*: each piece is read and the results are averaged, so the whole
+  document shapes its topic. Some models need *Let the model run code from
+  its repository*; allow it only for repositories you trust.
+- **Keywords**: also find phrases of two words; weigh down words frequent
+  everywhere (keep it on); *A keyword appears in at least this many
+  topics* (keep 1).
+- **Dimension reduction**: keep UMAP unless you have a reason. *Fix the
+  random seed* (on) makes a run repeatable.
 
 ### Top2Vec
 
-* **Auto-detect optimal number of topics**: keep this on, or turn it off and choose a target number. If you ask for more topics than Top2Vec finds, it keeps the topics it found.
-* **Embedding Backend**
-    * **Transformer (Pre-trained)**: uses a ready-made language model. Faster, and works well for general language.
-    * **Doc2Vec (Train from scratch)**: learns from your documents only. Can capture specialised vocabulary but needs a larger collection.
-* **Training Depth**: *fast-learn*, *learn* or *deep-learn*. Deeper training can give better topics with Doc2Vec but takes longer.
-* **Minimum Word Count (min_count)**: words that appear fewer times than this in the whole collection are ignored. Lower it for small collections or if Top2Vec finds no topics; raise it to ignore rare words in large collections.
+- **Number of topics**: *Find it*, or *Reduce to* a number.
+- **Embeddings**: a pre-trained transformer (knows the language) or
+  Doc2Vec (learns from your texts alone and needs more of them).
+- **Training depth**: *fast-learn*, *learn* or *deep-learn*; deeper is
+  slower and can be better with Doc2Vec.
+- **Words seen at least**: rarer words are left out. Lower it for small
+  collections, or if no topics are found.
 
-Top2Vec results can differ slightly between runs, even with the same settings.
+Top2Vec reads the texts as they are, so there are no words to leave out.
 
 ### LDA
 
-* **Number of Topics**: LDA always produces exactly this many topics. Try a few values (for example 5, 10 and 20) and compare the results.
-* **Extract Phrases (Bigrams)**: also consider frequent two-word phrases, which appear as keywords joined by an underscore (`climate_change`).
-* **Training Passes**: more passes give more stable topics but take longer. The default of 10 is fine for most collections.
+- **Topics**: LDA always gives this many. Try a few (5, 10, 20) and
+  compare.
+- **Training passes**: more are steadier and slower; 10 suits most
+  collections.
+- **Also find phrases of two words**: they appear joined by an underscore
+  (`climate_change`).
 
 ### Topics over time (BERTopic)
 
-To see how topics rise and fall over time, upload a table, tick **Analyze Topics Over Time** next to the text column, then:
+For a table, tick **Topics over time** below the text column, choose the
+**timestamp column** (dates such as `2021-03-15`, date-times, or years such
+as `2021`) and at most how many **intervals** to split the period into.
+With fewer distinct times, each is its own interval. Rows whose time
+cannot be read are left out, and the result says how many.
 
-* **Timestamp Column**: a column with dates (`2021-03-15`), date-times, or whole years (`2021`).
-* **Number of Time Bins**: how many time intervals to split the period into. If your data has fewer distinct dates than that (for example five years), each date is shown as its own point.
+## The result
 
-Rows whose date cannot be read are skipped, and Text Lab tells you how many.
+Each algorithm's result is shown the way its own library shows it, so it
+looks as you know it from pyLDAvis or BERTopic. Everywhere, pointing at a
+topic marks it in red in the chart and in the list beside it.
 
-## Understanding the results
+### LDA, as pyLDAvis shows it
 
-### Evaluation metrics
+- **Topics**: on the left, the **intertopic distance map**: each topic is
+  a bubble, alike topics lie close, and a bubble's area is the topic's
+  share of all the words. On the right, the **terms**: before you choose
+  a topic, the 30 most *salient* terms of the whole collection; once you
+  choose one (click its bubble, or use the list or the arrows), its 30 most
+  *relevant* terms. The grey bar is a term's frequency in the collection,
+  the red bar its estimated frequency in the topic. The **relevance
+  slider (λ)** changes the ranking: at 1, terms rank by how probable they
+  are in the topic; towards 0, by how specific they are to it. Around 0.6
+  often reads best. Point at a term to see how it spreads over the
+  topics: the bubbles change size.
+- **Documents**: under each topic, the documents most about it. As LDA
+  gives every document a mix of topics, each comes with a thin bar of its
+  mix, the topic in red, and the mix in words beside it.
 
-The scores at the top help you **compare runs on the same data**, for example two numbers of topics. They are not absolute quality grades, and they never replace reading the topics yourself.
+### BERTopic, with BERTopic's charts
 
-| Metric | What it tells you | Better |
+- **Topics**: one small chart per topic, its keywords with their c-TF-IDF
+  scores, and a few example documents.
+- **Topic map**: each topic a bubble sized by its documents, alike topics
+  close. Click a bubble to bring its topic into view in the list.
+- **Documents**: every document as a dot, placed by meaning (UMAP of its
+  embedding), each topic's number at the middle of its documents. Point at
+  a topic to light up its documents; dots in no topic are lighter. Large
+  collections show a random sample of 1,500 documents.
+- **Hierarchy**: how the topics merge into larger ones. Topics that join
+  early are alike and may be worth merging.
+- **Similarity**: how alike each two topics are, in the hierarchy's order,
+  so groups of alike topics show as dark blocks.
+- **Over time** (if you asked for it): one line per topic, all on one
+  axis. Point at a point for the count and the topic's words in that
+  interval: a topic's words can change over time. A table holds the same
+  counts.
+
+### Top2Vec, as Top2Vec shows its topics
+
+- **Topics**: a **word cloud** per topic, each word as large as it is close
+  to the topic, and a few example documents.
+- **Sizes**: the topics by size, the largest first.
+- **Topic map**, **Documents** and **Similarity**, as for BERTopic.
+
+### For all algorithms
+
+- **Quality**: the scores, with what each says. They help to **compare
+  runs on the same collection**; they never replace reading the topics.
+
+| Score | What it tells you | Better |
 |---|---|---|
-| **Topic Diversity** | How different the topics' keywords are from each other | Higher |
-| **Coherence (C_v)** | How often a topic's keywords appear together in your documents; the measure that best matches human judgement | Higher (0 to 1) |
+| **Topic Diversity** | How different the topics' keywords are | Higher |
+| **Coherence (C_v)** | How often a topic's keywords occur together; closest to human judgement | Higher (0 to 1) |
 | **Coherence (C_npmi)** | A related co-occurrence measure | Higher (-1 to 1) |
-| **Coherence (U_mass)** | A co-occurrence measure based on document counts | Closer to 0 |
-| **LDA Perplexity** (LDA only) | How well the model predicts the documents it was trained on | Lower |
-| **Topic Stability** (if enabled) | How similar the topics are across three runs | Higher (100% = identical) |
+| **Coherence (U_mass)** | Co-occurrence by document counts | Closer to 0 |
+| **LDA Perplexity** (LDA) | How well the model predicts its documents | Lower |
+| **Topic Stability** (if checked) | How alike the topics are across three runs | Higher (100% = the same) |
 
-A metric shows **N/A** when it cannot be computed for a run, for example when too few keywords occur in the documents. Expand **How are these scores computed?** on the page for details.
+A score shows *Not computed* when a run does not allow it, for example
+when too few keywords occur in the texts.
 
-### Topic Dictionary
+**Cancel** stops a run at once; nothing is kept then.
 
-The table lists every topic with:
+## Downloads
 
-* **Topic**: the topic number. The same numbers are used in all charts and in the exported files.
-* **Count**: how many documents belong to the topic (BERTopic and Top2Vec).
-* **Keywords**: the ten words that best characterise the topic. Read them together to give the topic a name.
+- **Everything, with the interactive charts** (`_topics.zip`): all of the
+  below, and the libraries' own interactive charts (pyLDAvis, BERTopic's
+  Plotly charts) as `.html` files, which open in a web browser with an
+  internet connection.
+- **Documents with their topic** (`_document_topics.csv`): your data with
+  two columns in front: **Dominant_Topic** (the topic, or *Outlier*) and
+  **Topic_Confidence** (how clearly it belongs; empty for KMeans or
+  reassigned outliers). With topics over time, the rows are sorted by
+  time and rows without a time are left out.
+- **Topics and keywords** (`_topic_keywords.csv`).
+- **Settings and scores** (`_run_report.txt`): every setting and score of
+  the run, to report and repeat your analysis.
 
-Documents marked as *Outlier* (BERTopic with HDBSCAN) are not listed as a topic, but they appear in the exported document table.
-
-### Interactive charts
-
-* **BERTopic**
-    * *Intertopic Distance*: each circle is a topic, larger circles hold more documents, and topics close to each other are similar. Use the slider to highlight a topic.
-    * *Word Scores*: the most important keywords of the largest topics.
-    * *Similarity Heatmap*: how similar every pair of topics is. Dark squares away from the diagonal point to topics you might merge.
-    * *Topics Over Time*: how often each topic appears in each time interval, if you enabled it.
-* **Top2Vec**: the most characteristic words of the largest topics.
-* **LDA**: an interactive map of topics on the left and the keywords of the selected topic on the right. Move the relevance slider towards 0 to see words that are specific to the selected topic.
-
-## Downloading the results
-
-**Download Extraction Package (.zip)** contains:
-
-* `document_topics.csv`: your original data with two new columns at the front.
-    * **Dominant_Topic**: the topic of each document, or *Outlier*.
-    * **Topic_Confidence**: how strongly the document belongs to that topic; higher means a clearer match. It is empty when BERTopic uses KMeans or force-assigned outliers.
-* `topic_keywords.csv`: the Topic Dictionary.
-* `run_configuration.txt`: every setting and score of the run. Keep it with your results so that you can report and reproduce your analysis.
-* The interactive charts as `.html` files, which open in any web browser. They need an internet connection to display.
-
-The CSV files use commas as separators. If Excel shows everything in one column, import the file with *Data > From Text/CSV* instead of double-clicking it. If you used topics over time, the rows are sorted by date, and rows without a valid date are left out.
+If Excel shows a CSV in one column, import it with *Data > From
+Text/CSV*.
 
 ## Troubleshooting
 
-Click a problem to see what to do.
-
 ??? question "'BERTopic/Top2Vec could not find any topics in these documents'"
-    The collection is too small or too uniform to form groups. Add more documents or switch to LDA.
+    The collection is too small or too uniform to form groups. Add
+    documents, or use LDA.
 
-??? question "Many documents are marked as Outlier"
-    Lower *Minimum Documents per Topic* or *Outlier Sensitivity*, tick *Force-assign outliers to nearest topics*, or switch the clustering engine to KMeans.
+??? question "Many documents are in no topic"
+    Lower *Documents per topic* or the *Outlier sensitivity*, give every
+    outlier its closest topic, or group *Into a set number*.
 
 ??? question "Too many or too few topics"
-    BERTopic: change *Minimum Documents per Topic*, or turn off auto-detection and set a target number. LDA: change *Number of Topics*.
+    BERTopic: change *Documents per topic*, or *Reduce to* a number. LDA:
+    change *Topics*.
 
 ??? question "Keywords are full of generic words"
-    Add them to *Custom Stopwords*, keep *Auto-penalize frequent words* on, and check that the *Primary Language* matches your texts.
+    Add them to *Words to leave out*, keep *Weigh down words that are
+    frequent everywhere* on, and check the language.
 
 ??? question "'No topic keywords could be extracted with a Minimum Topic Frequency ...'"
-    Set *Minimum Topic Frequency (min_df)* back to 1.
-
-??? question "Top2Vec finds no topics on a small collection"
-    Lower *Minimum Word Count (min_count)*, use the *Transformer* backend, or switch to LDA.
-
-??? question "Warning that documents exceed the context window"
-    Tick *Embed long documents in chunks*, or choose a model with a larger context window (see [Embedding Model](#bertopic)).
-
-??? question "'The timestamp column contains numbers that are not years'"
-    Number columns are only read as whole years (`2021`). Use a column with real dates, or convert numeric dates such as `20210315` to `2021-03-15`.
-
-??? question "The embedding model cannot be loaded"
-    Check the model ID on huggingface.co. If the message mentions custom code, tick *Allow custom code from this model repository* (for trusted models only).
-
-??? question "Results change between runs"
-    For BERTopic, keep *Lock Seed for Reproducibility* on. LDA always uses a fixed seed. Top2Vec cannot be fixed, so small differences are expected.
-
-For help choosing settings for your project, contact the Data Science Lab (DSL).
+    Set *A keyword appears in at least this many topics* back to 1.

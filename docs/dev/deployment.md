@@ -2,9 +2,10 @@
 
 Text Lab is an Open OnDemand interactive app. A session is a Slurm job that
 runs `template/script.sh.erb`, which starts Ollama and the app inside an
-Apptainer image. The app's interface is the Streamlit app, or the web UI
-that replaces it (see the [Web UI Plan](web-ui-plan.md)): `TEXT_LAB_UI` in
-the site configuration chooses.
+Apptainer image. The app's interface is the web UI (since 1 December 2026), or the
+Streamlit app before it, kept as a fallback (see the
+[Web UI Plan](web-ui-plan.md)): `TEXT_LAB_UI` in the site configuration
+chooses.
 
 ## What lives where
 
@@ -53,9 +54,10 @@ text_lab/
 6. It starts the image with the model stores and the workspace bound, runs
    `ollama serve` and, once Ollama answers, the launcher
    (`python -m textlab.ui.launch`) from the release folder. The launcher
-   starts the interface `TEXT_LAB_UI` names: the Streamlit app
-   (`textlab/ui/streamlit/Home.py`, the default) or the web UI
-   (`textlab.ui.web`, served by uvicorn). Releases from before the
+   starts the interface `TEXT_LAB_UI` names: the web UI (`textlab.ui.web`,
+   served by uvicorn; `site.env` names it) or the Streamlit app
+   (`textlab/ui/streamlit/Home.py`, the launcher's default when nothing is
+   set). Releases from before the
    launcher start Streamlit directly.
 7. `after.sh` waits for the app's port; the session card then shows
    **Connect** (`view.html.erb`). Both interfaces require the session
