@@ -3,7 +3,8 @@
 The transcription is faked as for the Transcription page (the ``backend``
 fixture), and ``summarize`` returns a fixed summary with citations, so the
 tests check what the page adds: the form, the jobs, the GPU switch between
-the two steps, the summary's citations, summarizing again.
+the two steps, the summary's citations, summarizing again. The Word
+copies are faked too; ``write_docx`` itself is tested with the service.
 """
 
 import re
@@ -38,8 +39,12 @@ CHOICE = {"mode": "general", "llm": "small:8b", "output_language": "English"}
 
 @pytest.fixture
 def llm(monkeypatch):
-    """Fake the language model: a fixed summary; record the calls."""
-    calls = SimpleNamespace(runs=[], gate=None, fail=None)
+    """Fake the language model: a fixed summary; record the calls.
+
+    Word copies are faked as well: they hold the Markdown they were made
+    from, or fail with ``docx_fail``.
+    """
+    calls = SimpleNamespace(runs=[], gate=None, fail=None, docx_fail=None)
 
     def summarize(
         model,
@@ -70,7 +75,13 @@ def llm(monkeypatch):
             raise calls.fail
         return SUMMARY
 
+    def write_docx(markdown, target):
+        if calls.docx_fail is not None:
+            raise calls.docx_fail
+        target.write_text(markdown, encoding="utf-8")
+
     monkeypatch.setattr(service, "summarize", summarize)
+    monkeypatch.setattr(service, "write_docx", write_docx)
     monkeypatch.setattr(service, "server_ready", lambda attempts=1: True)
     monkeypatch.setattr(
         service, "summary_models", lambda: ["small:8b", "big:70b"]
@@ -163,11 +174,34 @@ def test_pasted_text_is_summarized_with_citations(
     assert "1 point cites nothing" in card
     names = listed(card)
     assert re.fullmatch(r"pasted_text_summary_[\d_-]+\.md", names[0])
-    assert re.fullmatch(r"pasted_text_notes_[\d_-]+\.md", names[1])
-    assert names[2] == "pasted_text_transcript.txt"
+    assert names[1] == names[0].replace(".md", ".docx")
+    assert re.fullmatch(r"pasted_text_notes_[\d_-]+\.md", names[2])
+    assert names[3] == names[2].replace(".md", ".docx")
+    assert names[4] == "pasted_text_transcript.txt"
+    assert "Summary (Word)" in card
+    assert "Summary and transcript (Word)" in card
     summary = client.get(f"{BASE}/jobs/{job_id}/files/{names[0]}").text
     assert "[^1]" in summary
     assert "[^1]: [1] Hello there." in summary
+    word = client.get(f"{BASE}/jobs/{job_id}/files/{names[1]}")
+    assert word.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument"
+    )
+    assert word.text == summary
+
+
+def test_a_failed_word_copy_keeps_the_markdown_files(client, runner, llm):
+    llm.docx_fail = RuntimeError("pandoc died")
+    job_id = submit(
+        client,
+        {"source": "transcript", "text": "Hello there.", **CHOICE},
+    )
+    finished(runner, job_id)
+    card = client.get(f"{BASE}/jobs/{job_id}").text
+    assert "<h2>Points</h2>" in card
+    names = listed(card)
+    assert [name.rsplit(".", 1)[1] for name in names] == ["md", "md", "txt"]
+    assert "could not be made: pandoc died" in card
 
 
 def test_a_transcript_table_keeps_its_speakers_and_times(client, runner, llm):

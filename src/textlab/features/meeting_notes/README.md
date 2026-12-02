@@ -38,7 +38,11 @@ first.
    (`mark_uncited_points`). Downloads turn citations into Markdown footnotes
    that quote the cited lines (`with_footnotes`, `format_summary_document`).
    The transcript shown and downloaded carries the same labels
-   (`transcript_text`).
+   (`transcript_text`). Each Markdown download also gets a Word copy
+   (`docx_export.py`, `write_docx`): pandoc converts the Markdown, so the
+   footnotes become Word footnotes. pandoc comes with `pypandoc_binary` in
+   the image's main environment; it runs with `--sandbox`, so an image link
+   in a summary is never fetched.
 
 Requests use a low temperature and disable "thinking", retrying without the
 `think` argument when a model or server does not support it. The prompts
@@ -62,7 +66,8 @@ would be based on part of it.
 ## Public API
 
 Interfaces import from `service.py` only; it re-exports the names below
-from `models.py`, `transcript.py` and `citations.py` (see `__all__`).
+from `models.py`, `transcript.py`, `citations.py` and `docx_export.py`
+(see `__all__`).
 
 | Name | Purpose |
 |---|---|
@@ -79,6 +84,7 @@ from `models.py`, `transcript.py` and `citations.py` (see `__all__`).
 | `segment_label`, `transcript_text`, `word_count` | Showing transcripts |
 | `cite_summary`, `format_citations`, `mark_uncited_points`, `with_footnotes` | Checking and showing citations |
 | `format_summary_document(...)` | The downloadable Markdown document |
+| `write_docx(markdown, target)` | A Word (.docx) copy of a Markdown download |
 
 `output_language` is a language name such as `"English"`, or `None` to
 answer in the transcript's language.
@@ -108,4 +114,5 @@ With Ollama faked:
 - `tests/test_service.py`: the context window chosen for each request,
   chunking by whole lines, merging notes that do not fit, citation
   instructions in every prompt, progress, streaming, the retry without
-  `think`, and the downloadable document.
+  `think`, and the downloadable document. The Word copy is converted for
+  real when pandoc is installed (in the image), and skipped otherwise.
