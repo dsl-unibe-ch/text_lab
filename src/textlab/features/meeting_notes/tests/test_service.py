@@ -1,5 +1,7 @@
 """Summaries, prompts and context windows, with Ollama faked."""
 
+import re
+import zipfile
 from types import SimpleNamespace
 
 import ollama as client
@@ -212,6 +214,84 @@ def test_summary_document_layout():
     assert "- point [^1]" in document
     assert "[^1]: [01:02] Anna: hi" in document
     assert document.endswith("## Full Transcript\n\n[01:02] Anna: hi\n")
+
+
+def test_summary_document_gives_each_transcript_line_a_paragraph():
+    segments = [
+        Segment(1, "hi", "Anna", 62.0, 63.0),
+        Segment(2, "hello", "Ben", 64.0, 65.0),
+    ]
+    document = service.format_summary_document(
+        cited=service.cite_summary("- point [1]", segments),
+        segments=segments,
+        source_label="meeting.wav",
+        mode_key="meeting_notes",
+    )
+    assert document.endswith(
+        "## Full Transcript\n\n[01:02] Anna: hi\n\n[01:04] Ben: hello\n"
+    )
+
+
+def _docx_parts(path):
+    """Return the XML of a .docx's body and footnotes."""
+    with zipfile.ZipFile(path) as archive:
+        return tuple(
+            archive.read(name).decode("utf-8")
+            for name in ("word/document.xml", "word/footnotes.xml")
+        )
+
+
+def _text(xml):
+    """Return the text in some XML, tags removed."""
+    return re.sub(r"<[^>]+>", " ", xml)
+
+
+def test_word_copy_keeps_headings_lists_and_footnotes(tmp_path):
+    # pandoc ships with pypandoc_binary in the image only.
+    pytest.importorskip("pypandoc")
+    docx = pytest.importorskip("docx")
+    segments = [
+        Segment(1, "We ship on Friday.", "Anna", 62.0, 63.0),
+        Segment(2, "Agreed.", "Ben", 64.0, 65.0),
+    ]
+    summary = (
+        "## Decisions\n"
+        "- Ship on Friday [1, 2]\n"
+        "- A picture ![chart](https://example.org/chart.png)\n"
+    )
+    markdown = service.format_summary_document(
+        cited=service.cite_summary(summary, segments),
+        segments=segments,
+        source_label="meeting.wav",
+        mode_key="meeting_notes",
+    )
+    target = tmp_path / "notes.docx"
+    service.write_docx(markdown, target)
+
+    document = docx.Document(str(target))
+    paragraphs = [(p.style.name, p.text) for p in document.paragraphs]
+    assert ("Heading 1", "Audio-to-Summary: meeting.wav") in paragraphs
+    assert ("Heading 2", "Decisions") in paragraphs
+    texts = [text for _, text in paragraphs]
+    assert "Ship on Friday" in [text.strip() for text in texts]
+    # Each transcript line is a paragraph of its own.
+    assert "[01:02] Anna: We ship on Friday." in texts
+    assert "[01:04] Ben: Agreed." in texts
+    # The citations are Word footnotes that quote the lines.
+    body, footnotes = _docx_parts(target)
+    assert body.count("<w:footnoteReference ") == 2
+    assert "We ship on Friday." in _text(footnotes)
+    assert "Agreed." in _text(footnotes)
+    # The sandbox keeps pandoc from fetching the image; its text stays.
+    assert "chart" in _text(body)
+
+
+def test_word_copy_replaces_an_existing_file(tmp_path):
+    pytest.importorskip("pypandoc")
+    target = tmp_path / "summary.docx"
+    target.write_bytes(b"old")
+    service.write_docx("# Title\n\nText.\n", target)
+    assert target.read_bytes().startswith(b"PK")
 
 
 # ---------------------------------------------------------------------------

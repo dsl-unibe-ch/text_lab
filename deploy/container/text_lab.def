@@ -134,8 +134,10 @@ From: nvidia/cuda:12.8.0-cudnn-devel-ubuntu22.04
         --constraint $LOCKS/main.txt
 
     # Translation: tokenizers (NLLB, MarianMT), .docx/.pptx, CometKiwi.
+    # pypandoc_binary brings pandoc, which writes Meeting Notes' Word files;
+    # it was only an indirect dependency before, named so it stays.
     $PIP install --no-cache-dir \
-        sentencepiece python-docx python-pptx unbabel-comet \
+        sentencepiece python-docx python-pptx unbabel-comet pypandoc_binary \
         --constraint $LOCKS/main.txt
 
     # Web UI (FastAPI + HTMX). mcp is listed again so starlette resolves for

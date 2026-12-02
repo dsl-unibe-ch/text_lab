@@ -83,7 +83,9 @@ first speak, as on the Transcription page.
 | File | What it is |
 |---|---|
 | `_summary_….md` | The notes; the sources are footnotes that quote the passages with their time and speaker |
+| `_summary_….docx` | The same notes as a Word document; the sources are Word footnotes |
 | `_notes_….md` | The notes with their footnotes and the whole transcript, in one file |
+| `_notes_….docx` | The same as a Word document |
 | `_transcript.txt` | The transcript, one passage per line, with its time or line number and its speaker |
 | `_transcription.csv` | For a recording: the transcript table, to summarize again later from a transcript |
 

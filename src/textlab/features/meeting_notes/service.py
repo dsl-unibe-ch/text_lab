@@ -57,6 +57,7 @@ from textlab.features.meeting_notes.citations import (
     mark_uncited_points,
     with_footnotes,
 )
+from textlab.features.meeting_notes.docx_export import write_docx
 from textlab.features.meeting_notes.models import CitedSummary, Segment
 from textlab.features.meeting_notes.transcript import (
     numbered_text,
@@ -65,6 +66,7 @@ from textlab.features.meeting_notes.transcript import (
     segments_from_table,
     segments_from_text,
     speakers,
+    transcript_line,
     transcript_text,
     word_count,
 )
@@ -99,6 +101,7 @@ __all__ = [
     "format_summary_document",
     "mark_uncited_points",
     "with_footnotes",
+    "write_docx",
 ]
 
 # Low temperature keeps summaries close to the transcript instead of
@@ -975,7 +978,9 @@ def format_summary_document(
 
     Citations become footnotes that quote the cited lines
     (:func:`with_footnotes`), and the transcript lines carry the same
-    labels, so every point can be traced back.
+    labels, so every point can be traced back. Each transcript line is a
+    paragraph of its own, so Markdown viewers and the Word copy
+    (:func:`write_docx`) keep the lines apart.
 
     Args:
         cited: The summary, checked by :func:`cite_summary`.
@@ -996,6 +1001,9 @@ def format_summary_document(
         meta_lines.append(f"**Audio duration**: {duration_str}")
 
     meta_block = "\n\n".join(meta_lines)
+    transcript_paragraphs = "\n\n".join(
+        transcript_line(segment) for segment in segments
+    )
     return (
         f"{meta_block}\n\n"
         f"---\n\n"
@@ -1003,5 +1011,5 @@ def format_summary_document(
         f"{with_footnotes(cited).rstrip()}\n\n"
         f"---\n\n"
         f"## Full Transcript\n\n"
-        f"{transcript_text(segments)}\n"
+        f"{transcript_paragraphs}\n"
     )

@@ -64,6 +64,11 @@ TRANSCRIPT_EXTENSIONS = (".csv", ".tsv", ".txt")
 #: Largest transcript read, in bytes (an uploaded file or pasted text).
 TRANSCRIPT_LIMIT = 20 * 1000 * 1000
 
+#: Media type of the Word copies of the Markdown downloads.
+DOCX = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+)
+
 #: How long submitting waits for the language model server, in attempts
 #: half a second apart.
 SERVER_ATTEMPTS = 4
@@ -94,8 +99,9 @@ class Notes:
         models: The models to choose from when summarizing again.
         listening: The recording in the player, for a recording.
         duration: The recording's length, in seconds.
-        remarks: Remarks from the transcription, such as a skipped
-            speaker step.
+        remarks: Remarks shown with the result: from the transcription,
+            such as a skipped speaker step, or a Word file that could not
+            be made.
         error: Why summarizing failed, for the user.
         error_details: The details, for support.
     """
@@ -651,6 +657,9 @@ def summarize_transcript(
 ) -> Notes:
     """Summarize a transcript and offer the summary's files.
 
+    Each Markdown document is also offered as a Word (.docx) copy; if one
+    cannot be made, the result says so and the Markdown files remain.
+
     A failed summary is kept as the result, with the transcript, so it can
     be summarized again; a cancelled one stops the job.
 
@@ -768,6 +777,18 @@ def summarize_transcript(
                 file_name, label, "text/markdown; charset=utf-8", path=target
             )
         )
+        word = target.with_suffix(".docx")
+        try:
+            service.write_docx(content, word)
+        except Exception as error:
+            # The Markdown files are already offered; a missing Word copy
+            # should not cost the user the summary.
+            common["remarks"].append(
+                f"{word.name} could not be made: "
+                f"{str(error) or type(error).__name__}"
+            )
+            continue
+        context.offer(Download(word.name, f"{label} (Word)", DOCX, path=word))
     context.offer(
         Download(
             transcript_file.name,
