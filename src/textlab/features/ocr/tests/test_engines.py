@@ -562,10 +562,14 @@ def test_an_engine_process_returns_its_output():
 
 
 def stopped(pid):
-    """Return whether a process has ended (a zombie counts as ended)."""
+    """Return whether a process has ended (a zombie counts as ended).
+
+    A process reaped between opening its stat file and reading it makes
+    the read fail with ProcessLookupError: it has ended too.
+    """
     try:
         stat = Path(f"/proc/{pid}/stat").read_text()
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return True
     return stat.rsplit(")", 1)[1].split()[0] in ("Z", "X")
 
