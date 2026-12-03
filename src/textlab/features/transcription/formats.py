@@ -39,10 +39,8 @@ def format_time(seconds: float) -> str:
     Returns:
         The formatted time.
     """
-    hours = int(seconds // 3600)
-    minutes = int((seconds % 3600) // 60)
-    secs = seconds % 60
-    return f"{hours:02}:{minutes:02}:{secs:06.3f}"
+    hours, minutes, secs, millis = _clock(seconds)
+    return f"{hours:02}:{minutes:02}:{secs:02}.{millis:03}"
 
 
 def format_duration(seconds: float) -> str:
@@ -95,11 +93,29 @@ def parse_timestamp(value: Any) -> float:
 
 def _subtitle_time(seconds: float, separator: str) -> str:
     """Format seconds as ``HH:MM:SS,mmm`` (SRT) or ``HH:MM:SS.mmm`` (VTT)."""
-    hours = int(seconds // 3600)
-    minutes = int((seconds % 3600) // 60)
-    secs = int(seconds % 60)
-    millis = int((seconds - int(seconds)) * 1000)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}{separator}{millis:03d}"
+    hours, minutes, secs, millis = _clock(seconds)
+    return f"{hours:02}:{minutes:02}:{secs:02}{separator}{millis:03}"
+
+
+def _clock(seconds: float) -> tuple[int, int, int, int]:
+    """Split a time into hours, minutes, seconds and milliseconds.
+
+    The time is rounded to the nearest millisecond once, before it is
+    split, so the tables and the subtitles show the same digits, and a
+    time just under a full minute (59.9996 s) carries over to the next one
+    instead of showing 60 seconds. Negative times count as zero.
+
+    Args:
+        seconds: Time from the start of the recording.
+
+    Returns:
+        ``(hours, minutes, seconds, milliseconds)``.
+    """
+    total = max(0, round(float(seconds) * 1000))
+    whole_seconds, millis = divmod(total, 1000)
+    whole_minutes, secs = divmod(whole_seconds, 60)
+    hours, minutes = divmod(whole_minutes, 60)
+    return hours, minutes, secs, millis
 
 
 # ---------------------------------------------------------------------------
@@ -321,33 +337,30 @@ def _plain_segments(segments: list[dict[str, Any]]) -> Iterator[list[Any]]:
 def _speaker_turns(segments: list[dict[str, Any]]) -> Iterator[list[Any]]:
     """Yield ``[start, end, speaker, text]`` rows, one per speaker turn.
 
-    Turns never span segments: each segment is split at speaker changes.
+    Turns never span segments: each segment is split at speaker changes,
+    as :func:`turns` does. WhisperX leaves words it cannot align (often
+    numbers) without times and without a speaker; they keep their place
+    in the text. A turn starts at its first timed word and ends at its
+    last; a turn with no timed word at all starts and ends where the turn
+    before it in the segment ended, or at the segment's start.
     """
     for segment in segments:
         words = segment.get("words", [])
         if not words:
             continue
-        speaker = words[0].get("speaker") or UNKNOWN_SPEAKER
-        text = words[0]["word"]
-        start, end = words[0]["start"], words[0]["end"]
-        for word in words[1:]:
-            word_speaker = word.get("speaker") or UNKNOWN_SPEAKER
-            if word_speaker != speaker:
-                yield [
-                    format_time(start),
-                    format_time(end),
-                    speaker,
-                    text.strip(),
-                ]
-                speaker, text, start = (
-                    word_speaker,
-                    word["word"],
-                    word["start"],
-                )
-            else:
-                text += " " + word["word"]
-            end = word["end"]
-        yield [format_time(start), format_time(end), speaker, text.strip()]
+        previous_end = _time(segment.get("start")) or 0.0
+        for speaker, part in _runs(
+            words, lambda word: word.get("speaker") or UNKNOWN_SPEAKER
+        ):
+            starts = [_time(word.get("start")) for word in part]
+            ends = [_time(word.get("end")) for word in part]
+            timed_starts = [time for time in starts if time is not None]
+            timed_ends = [time for time in ends if time is not None]
+            start = timed_starts[0] if timed_starts else previous_end
+            end = timed_ends[-1] if timed_ends else start
+            text = " ".join(_word_text(word) for word in part)
+            yield [format_time(start), format_time(end), speaker, text.strip()]
+            previous_end = end
 
 
 def _cues(

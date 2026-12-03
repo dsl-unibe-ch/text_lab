@@ -155,6 +155,58 @@ def test_vtt():
     )
 
 
+def one_cue(start, end):
+    return Transcript(
+        name="a.wav",
+        language="en",
+        duration_seconds=end,
+        segments=[{"start": start, "end": end, "text": "Hi."}],
+    )
+
+
+# WhisperX times are floats such as 6.693 that binary cannot hold exactly
+# (6.69299999...). Every export must round them the same way; the
+# subtitles used to cut them off, one millisecond short of the tables.
+@pytest.mark.parametrize(
+    ("seconds", "table", "srt_time"),
+    [
+        (2.3, "00:00:02.300", "00:00:02,300"),
+        (4.35, "00:00:04.350", "00:00:04,350"),
+        (1.001, "00:00:01.001", "00:00:01,001"),
+        (6.693, "00:00:06.693", "00:00:06,693"),
+        (256.332, "00:04:16.332", "00:04:16,332"),
+        (5725.162, "01:35:25.162", "01:35:25,162"),
+    ],
+)
+def test_subtitles_and_tables_show_the_same_times(seconds, table, srt_time):
+    transcript = one_cue(seconds, seconds + 1)
+    assert formats.format_time(seconds) == table
+    assert f"{srt_time} -->" in formats.srt(transcript)
+    assert f"{table} -->" in formats.vtt(transcript)
+    assert (
+        formats.transcription_csv(transcript).split("\r\n")[1].split("\t")[1]
+        == table
+    )
+
+
+@pytest.mark.parametrize(
+    ("seconds", "table", "srt_time"),
+    [
+        (59.9996, "00:01:00.000", "00:01:00,000"),
+        (3599.9996, "01:00:00.000", "01:00:00,000"),
+        (119.9999, "00:02:00.000", "00:02:00,000"),
+    ],
+)
+def test_times_just_under_a_minute_carry_over(seconds, table, srt_time):
+    assert formats.format_time(seconds) == table
+    assert f"--> {srt_time}" in formats.srt(one_cue(0.0, seconds))
+
+
+def test_negative_times_count_as_zero():
+    assert formats.format_time(-0.0004) == "00:00:00.000"
+    assert "00:00:00,000 -->" in formats.srt(one_cue(-0.2, 1.0))
+
+
 def test_transcript_files_names_and_order():
     files = formats.transcript_files(PLAIN, "interview")
     assert list(files) == [
@@ -284,6 +336,67 @@ def test_words_without_times_keep_their_place():
         ("we", 1.5),
     ]
     assert (second.text, second.start, second.words) == ("No words.", 2.5, ())
+
+
+def diarized(*words, start=0.0, end=2.0):
+    return Transcript(
+        name="a.wav",
+        language="en",
+        duration_seconds=end,
+        has_speakers=True,
+        segments=[
+            {
+                "start": start,
+                "end": end,
+                "text": " ".join(word["word"] for word in words),
+                "words": list(words),
+            }
+        ],
+    )
+
+
+IN = {"word": "In", "start": 0.0, "end": 0.2, "speaker": "SPEAKER_00"}
+WE = {"word": "we", "start": 1.5, "end": 2.0, "speaker": "SPEAKER_00"}
+
+
+# WhisperX cannot align some words (often numbers): they come without
+# start, end and speaker, and the exports used to fail on them.
+def test_unaligned_words_in_a_diarized_transcript_are_exported():
+    transcript = diarized(IN, {"word": "2024"}, WE)
+    assert formats.elan_tsv(transcript) == rows(
+        "Start\tEnd\tSpeaker\tText",
+        "00:00:00.000\t00:00:00.200\tSPEAKER_00\tIn",
+        "00:00:00.200\t00:00:00.200\tUNKNOWN\t2024",
+        "00:00:01.500\t00:00:02.000\tSPEAKER_00\twe",
+    )
+    files = formats.transcript_files(transcript, "a")
+    assert files["a_text.txt"] == "In\n2024\nwe"
+    table = formats.load_tsv_rows(files["a_transcription.csv"])
+    turns = formats.turns(transcript)
+    assert [row["Text"] for row in table] == [turn.text for turn in turns]
+
+
+def test_an_unaligned_word_with_a_speaker_stays_in_its_turn():
+    transcript = diarized(IN, {"word": "2024", "speaker": "SPEAKER_00"}, WE)
+    assert formats.elan_tsv(transcript) == rows(
+        "Start\tEnd\tSpeaker\tText",
+        "00:00:00.000\t00:00:02.000\tSPEAKER_00\tIn 2024 we",
+    )
+
+
+def test_unaligned_words_at_the_edges_of_a_segment():
+    transcript = diarized(
+        {"word": "1990"},
+        {"word": "was", "start": 3.4, "end": 3.6, "speaker": "SPEAKER_01"},
+        {"word": "1991", "speaker": "SPEAKER_01"},
+        start=3.0,
+        end=4.0,
+    )
+    assert formats.elan_tsv(transcript) == rows(
+        "Start\tEnd\tSpeaker\tText",
+        "00:00:03.000\t00:00:03.000\tUNKNOWN\t1990",
+        "00:00:03.400\t00:00:03.600\tSPEAKER_01\twas 1991",
+    )
 
 
 def test_turns_come_back_from_the_word_table():
