@@ -58,8 +58,10 @@ exported there when they live in another module.
 | `convert_audio_to_wav_bytes(...)`, `detect_language_from_bytes(...)` | `audio` | Decoding and language detection for the Streamlit pages |
 | `LANGUAGES`, `language_name(code)`, `writes_spaces(code)` | `service` | The languages to choose from, their names, whether words are separated by spaces |
 | `zip_recordings(archive)` | `service` | The recordings a ZIP holds, from its table of contents, to check an upload before queueing it |
-| `save_transcript_files(transcript, folder)`, `save_zip(files, target)` | `service` | The exports written to disk, and packed from disk |
+| `save_transcript_files(transcript, folder, name, words=)`, `save_zip(files, target, stored=)` | `service` | The exports written to disk (each file written beside its place and moved there, so a download never reads half a file; `words=False` leaves out the word table of a transcript without word times), and packed from disk (`stored` names entries kept uncompressed, such as a WAV) |
+| `refresh_zip(archive, files)` | `service` | Packs a ZIP again if one of its files is newer than it, copying its other entries (the WAV) as they are; for exports written again after a correction |
 | `turns(transcript)`, `turns_from_table(text)` (*service*) | `formats` | The passages (`Turn`, with `TimedWord`s and numbered speakers) an audio player shows, from a transcript or from a word or segment table |
+| `edit_turn(turn, text, spaced=, timed=)`, `transcript_from_turns(turns, name)` (*service*) | `editing` | A passage the user corrected, its words timed again from the old ones; and a transcript rebuilt from passages, one segment per passage, to write the exports again (see below) |
 | `prepare_playback(source, folder, name, wav=)` | `service` | Decodes a recording once, writes an MP3 every browser plays (`audio.write_mp3`) and an optional WAV, and measures its waveform (`audio.waveform_levels`); returns a `Playback` |
 
 A minimal use:
@@ -77,6 +79,25 @@ with staged_uploads([("talk.mp3", audio_bytes)]) as files:
 transcript = result.transcripts[0]
 ```
 
+### Corrections
+
+A user can correct a passage in the web UI's player. `edit_turn` compares
+the new words with the old ones (`difflib`, ignoring case and
+punctuation): a word that stays keeps its own time; new words share the
+time of the words they replace, or of the pause they fill, by their
+length; where there is no pause (a word added at the end of a passage),
+they share the time of the word beside them. Nothing is aligned again, so
+no model or GPU is needed, and the times of changed words are estimates.
+Languages without spaces are compared character by character, as WhisperX
+aligns them. An emptied passage keeps its place but is left out of the
+exports.
+
+`transcript_from_turns` is the inverse of `turns`: its segment, word and
+ELAN tables and its text are the same as those of the original transcript
+(the tests check this on a transcript with an unaligned number and an
+unaligned segment). Its subtitles have one cue per passage, so a segment
+in which two people speak becomes two cues.
+
 The browser players (`ui/streamlit/components/audio_player.py`, and the
 web UI's `templates/transcription/result.html` with `static/js/app.js`)
 and the Streamlit status box (`ui/streamlit/components/progress.py`)
@@ -89,7 +110,7 @@ belong to the user interfaces, not to this package.
 | Uploaded recordings, extracted ZIP members | `transcription/upload-*`, `transcription/batch-*` in the job workspace | When the run ends |
 | Worker request, progress and result | `transcription/job-*` in the job workspace | When the run ends |
 | ffmpeg's temporary copy of hard-to-pipe formats | `$TMPDIR` (inside the workspace) | Immediately after decoding |
-| The web UI's MP3 for the player, exports and their ZIP | The job's `outputs/` under `web-jobs/` in the workspace | When the user removes the job, or the session ends |
+| The web UI's MP3 for the player, exports and their ZIP (written again after a correction) | The job's `outputs/` under `web-jobs/` in the workspace | When the user removes the job, or the session ends |
 
 Nothing is written outside the workspace; results are returned to the page,
 which offers them as downloads.
@@ -112,6 +133,12 @@ first use, once for all users. (pyannote 3, before November 2026, cached
 In `tests/`:
 
 - `test_formats.py`: exact output of every export, and the readers.
+- `test_editing.py`: corrected passages and their word times (replaced,
+  added, removed words, unaligned numbers, languages without spaces), and
+  the exports rebuilt from passages.
+- `test_playback.py`: the recording prepared for the browser, the exports
+  and ZIPs written to disk and packed again after a correction, the
+  languages.
 - `test_service.py`: the pipeline with WhisperX, torch and ffmpeg faked:
   language handling, model loading, diarization, VAD offsets, skipped
   files, progress and cancellation, and the worker's interpreter.

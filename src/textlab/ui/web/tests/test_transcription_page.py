@@ -301,7 +301,17 @@ def test_a_review_opens_while_a_transcription_runs(client, runner, backend):
     assert 'data-t="00:00">Hello</span>' in card
     assert "Speaker 2" in card
     assert 'name="' + review + '-view" value="words"' in card
-    assert "file__name" not in card
+    # The exports are written from the table, so corrections have files
+    # to go to; the recording is not packed (there is no WAV copy).
+    assert re.findall(r'class="file__name">([^<]+)<', card) == [
+        "talk_text.txt",
+        "talk.srt",
+        "talk.vtt",
+        "talk_transcription.csv",
+        "talk_words.csv",
+        "talk_ELAN_compatible.tsv",
+        "talk_outputs.zip",
+    ]
     backend.gate.set()
     finished(runner, long)
 
@@ -326,6 +336,10 @@ def test_a_review_reads_files_on_the_cluster(
     assert "Hi.</p>" in card
     assert 'value="words"' not in card
     assert audio.exists() and table.exists()
+    # A segment table has no word times: no word table is offered.
+    listed = re.findall(r'class="file__name">([^<]+)<', card)
+    assert "talk_transcription.csv" in listed
+    assert "talk_words.csv" not in listed
 
 
 @pytest.mark.parametrize(
@@ -386,6 +400,216 @@ def test_home_lists_the_jobs_and_follows_them(client, runner, backend):
     updates = "".join(data for name, data in read_events(client, page="home"))
     assert 'id="recent-jobs" hx-swap-oob="true"' in updates
     assert "talk.mp3" in updates
+
+
+# Correcting passages. The fake transcript has two passages: Speaker 1's
+# "Guten Morgen." (words at 0.0-0.4 and 0.5-1.0 s) and Speaker 2's
+# "Hallo." (1.2-1.6 s).
+
+
+def passage_url(job_id, index):
+    return f"{BASE}/transcription/{job_id}/passages/{index}"
+
+
+def open_editor(client, job_id, index):
+    """Open a passage as a form; return its tag and the form."""
+    response = client.get(
+        f"{passage_url(job_id, index)}/edit", headers=htmx(client)
+    )
+    assert response.status_code == 200, response.text[:500]
+    tag = re.search(r'name="before" value="([0-9a-f]+)"', response.text)
+    return tag.group(1), response.text
+
+
+def save(client, job_id, index, text, before=None):
+    if before is None:
+        before, _ = open_editor(client, job_id, index)
+    return client.post(
+        passage_url(job_id, index),
+        data={"text": text, "before": before},
+        headers=htmx(client),
+    )
+
+
+def download(client, job_id, name):
+    response = client.get(f"{BASE}/jobs/{job_id}/files/{name}")
+    assert response.status_code == 200
+    return response
+
+
+def transcribed(client, runner):
+    job_id = submit(
+        client,
+        {"mode": "one", "language": "de"},
+        {"recording": ("Interview 1.m4a", b"audio", "audio/mp4")},
+    )
+    return job_id, finished(runner, job_id)
+
+
+def test_a_corrected_passage_reaches_every_download(client, runner, backend):
+    job_id, job = transcribed(client, runner)
+    card = client.get(f"{BASE}/jobs/{job_id}").text
+    assert f'hx-get="{passage_url(job_id, 0)}/edit"' in card
+    version = job.version
+
+    tag, form = open_editor(client, job_id, 0)
+    assert ">Guten Morgen.</textarea>" in form
+    assert f'hx-post="{passage_url(job_id, 0)}"' in form
+    response = save(client, job_id, 0, "Guten  Morgen,\nAnna.", tag)
+    assert response.status_code == 200, response.text[:500]
+    assert "turn--edited" in response.text
+    assert ">Anna.</span>" in response.text
+    assert f'id="{job_id}-facts"' in response.text
+    assert "1 passage corrected" in response.text
+    assert f'id="{job_id}-plain" hx-swap-oob="true"' in response.text
+
+    text = download(client, job_id, "Interview%201_text.txt").text
+    assert text == "Guten Morgen, Anna.\nHallo."
+    # "Morgen." only gained a comma: it keeps its time. "Anna." came
+    # after the passage's last word, so the two share that word's time.
+    words = download(client, job_id, "Interview%201_words.csv").text
+    assert words == (
+        "segment_id\tword_id\tStart\tEnd\tWord\tSpeaker\r\n"
+        "1\t1\t00:00:00.000\t00:00:00.400\tGuten\tSPEAKER_00\r\n"
+        "1\t2\t00:00:00.500\t00:00:00.792\tMorgen,\tSPEAKER_00\r\n"
+        "1\t3\t00:00:00.792\t00:00:01.000\tAnna.\tSPEAKER_00\r\n"
+        "2\t1\t00:00:01.200\t00:00:01.600\tHallo.\tSPEAKER_01\r\n"
+    )
+    assert "Guten Morgen, Anna." in (
+        download(client, job_id, "Interview%201.srt").text
+    )
+
+    # The ZIP is packed again when it is downloaded, with the WAV kept.
+    archive = download(client, job_id, "Interview%201_outputs.zip").content
+    with zipfile.ZipFile(io.BytesIO(archive)) as opened:
+        assert opened.read("Interview 1_text.txt") == text.encode()
+        assert opened.read("Interview 1.wav") == b"RIFF" + bytes(96)
+    assert not [path for path in job.outputs.iterdir() if ".part" in path.name]
+
+    # The card was not sent again (it would reset the player), but shows
+    # the correction when it is loaded again.
+    assert job.version == version
+    card = client.get(f"{BASE}/jobs/{job_id}").text
+    assert "Corrected</span>" in card
+    assert "Guten Morgen, Anna.</p>" in card
+
+
+def test_cancel_shows_the_passage_as_it_was(client, runner, backend):
+    job_id, _ = transcribed(client, runner)
+    open_editor(client, job_id, 1)
+    response = client.get(passage_url(job_id, 1), headers=htmx(client))
+    assert response.status_code == 200
+    assert "<textarea" not in response.text
+    assert ">Hallo.</span>" in response.text
+    assert "turn--edited" not in response.text
+
+
+def test_the_same_text_is_no_correction(client, runner, backend):
+    job_id, job = transcribed(client, runner)
+    before = download(client, job_id, "Interview%201_words.csv").text
+    response = save(client, job_id, 1, " Hallo. ")
+    assert response.status_code == 200
+    assert "turn--edited" not in response.text
+    assert job.result.edited == frozenset()
+    assert download(client, job_id, "Interview%201_words.csv").text == before
+
+
+def test_an_emptied_passage_leaves_the_downloads(client, runner, backend):
+    job_id, _ = transcribed(client, runner)
+    response = save(client, job_id, 1, "   ")
+    assert response.status_code == 200
+    assert "turn__text--removed" in response.text
+    assert "Hallo." not in response.text
+    assert download(client, job_id, "Interview%201_text.txt").text == (
+        "Guten Morgen."
+    )
+    assert "Hallo." not in download(client, job_id, "Interview%201.vtt").text
+
+    # It can be written again; its words then share the passage's time.
+    response = save(client, job_id, 1, "Hallo, Anna.")
+    assert response.status_code == 200
+    words = download(client, job_id, "Interview%201_words.csv").text
+    assert words.endswith(
+        "2\t1\t00:00:01.200\t00:00:01.418\tHallo,\tSPEAKER_01\r\n"
+        "2\t2\t00:00:01.418\t00:00:01.600\tAnna.\tSPEAKER_01\r\n"
+    )
+
+
+def test_a_passage_changed_in_another_tab_is_not_overwritten(
+    client, runner, backend
+):
+    job_id, _ = transcribed(client, runner)
+    first, _ = open_editor(client, job_id, 1)
+    second, _ = open_editor(client, job_id, 1)
+    assert save(client, job_id, 1, "Hallo, Anna.", first).status_code == 200
+    response = save(client, job_id, 1, "Hallo, Ben.", second)
+    assert response.status_code == 409
+    assert "changed in another tab" in response.text
+    text = download(client, job_id, "Interview%201_text.txt").text
+    assert text == "Guten Morgen.\nHallo, Anna."
+
+
+def test_a_review_can_be_corrected_too(client, runner, backend):
+    job_id = submit(
+        client,
+        {"mode": "review"},
+        {
+            "review_audio": ("talk.wav", b"audio", "audio/wav"),
+            "review_transcript": ("talk_words.csv", WORDS_TABLE, "text/csv"),
+        },
+    )
+    finished(runner, job_id)
+    response = save(client, job_id, 0, "Hello there, Anna.")
+    assert response.status_code == 200, response.text[:500]
+    words = download(client, job_id, "talk_words.csv").text
+    assert "\tthere,\tSPEAKER_00\r\n" in words
+    assert "\tAnna.\tSPEAKER_00\r\n" in words
+    archive = download(client, job_id, "talk_outputs.zip").content
+    with zipfile.ZipFile(io.BytesIO(archive)) as opened:
+        assert opened.read("talk_text.txt") == b"Hello there, Anna.\nYes."
+        assert "talk.wav" not in opened.namelist()
+
+
+@pytest.mark.parametrize(
+    ("index", "headers", "data", "status", "message"),
+    [
+        (2, None, None, 404, "no such passage"),
+        (-1, None, None, 404, "no such passage"),
+        (0, {"HX-Request": "true"}, None, 403, "security token"),
+        (0, None, {"text": "x" * 10_001}, 422, "at most 10,000"),
+        (0, None, {"text": "Hi", "before": "0" * 16}, 409, "another tab"),
+    ],
+)
+def test_corrections_that_cannot_be_saved(
+    client, runner, backend, index, headers, data, status, message
+):
+    job_id, job = transcribed(client, runner)
+    response = client.post(
+        passage_url(job_id, index),
+        data=data or {"text": "Hi"},
+        headers=headers or htmx(client),
+    )
+    assert response.status_code == status
+    assert message in response.text
+    assert job.result.edited == frozenset()
+
+
+def test_only_transcripts_of_this_page_can_be_corrected(
+    client, runner, backend
+):
+    assert client.get(f"{passage_url('nojob', 0)}/edit").status_code == 404
+    batch = submit(
+        client,
+        {"mode": "batch", "language": ""},
+        {"archive": ("b.zip", zip_of({"a.mp3": b"a"}), "application/zip")},
+    )
+    finished(runner, batch)
+    assert client.get(f"{passage_url(batch, 0)}/edit").status_code == 404
+
+    job_id, _ = transcribed(client, runner)
+    client.post(f"{BASE}/jobs/{job_id}/remove", headers=htmx(client))
+    response = client.get(f"{passage_url(job_id, 0)}/edit")
+    assert response.status_code == 404
 
 
 HF_HUB = os.path.join(os.environ.get("HF_HOME", "/opt/huggingface"), "hub")

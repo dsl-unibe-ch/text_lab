@@ -1,6 +1,8 @@
 """What interfaces get around a run: playback, files, languages, ZIPs."""
 
+import os
 import shutil
+import time
 import zipfile
 
 import numpy as np
@@ -101,6 +103,98 @@ def test_files_are_zipped_from_disk(tmp_path):
     )
     with zipfile.ZipFile(target) as archive:
         assert archive.read("folder/a_text.txt") == b"Guten Tag."
+
+
+def test_without_word_times_there_is_no_word_table(tmp_path):
+    files = service.save_transcript_files(
+        TRANSCRIPT, tmp_path, "a", words=False
+    )
+    assert list(files) == [
+        "a_text.txt",
+        "a.srt",
+        "a.vtt",
+        "a_transcription.csv",
+        "a_ELAN_compatible.tsv",
+    ]
+    assert not (tmp_path / "a_words.csv").exists()
+
+
+def test_files_written_again_replace_the_old_ones_whole(tmp_path):
+    # A download that reads a file while a correction writes it again
+    # gets the old file whole, not part of the new one.
+    files = service.save_transcript_files(TRANSCRIPT, tmp_path, "a")
+    evening = Transcript.from_dict(
+        {**TRANSCRIPT.to_dict(), "segments": [{"text": "Guten Abend."}]}
+    )
+    with files["a_text.txt"].open(encoding="utf-8") as reading:
+        service.save_transcript_files(evening, tmp_path, "a")
+        assert reading.read() == "Guten Tag."
+    assert files["a_text.txt"].read_text() == "Guten Abend."
+    assert sorted(path.name for path in tmp_path.iterdir()) == sorted(files)
+
+
+def packed(folder):
+    """Exports and a WAV recording in a ZIP, the WAV then deleted, as the
+    Transcription page leaves them."""
+    files = service.save_transcript_files(TRANSCRIPT, folder, "a")
+    wav = folder / "a.wav"
+    wav.write_bytes(b"RIFF" + bytes(range(256)) * 64)
+    archive = service.save_zip(
+        {**files, "a.wav": wav}, folder / "a_outputs.zip", stored={"a.wav"}
+    )
+    wav.unlink()
+    return files, archive
+
+
+def set_mtime(path, nanoseconds):
+    os.utime(path, ns=(nanoseconds, nanoseconds))
+
+
+def test_a_recording_is_stored_in_the_zip_as_it_is(tmp_path):
+    _, archive = packed(tmp_path)
+    with zipfile.ZipFile(archive) as opened:
+        assert opened.getinfo("a.wav").compress_type == zipfile.ZIP_STORED
+        assert (
+            opened.getinfo("a_text.txt").compress_type == zipfile.ZIP_DEFLATED
+        )
+
+
+def test_a_zip_newer_than_its_files_is_left_as_it_is(tmp_path):
+    files, archive = packed(tmp_path)
+    now = time.time_ns()
+    for path in files.values():
+        set_mtime(path, now - 10**9)
+    set_mtime(archive, now)
+    before = archive.stat()
+    assert service.refresh_zip(archive, files) == archive
+    after = archive.stat()
+    assert (after.st_ino, after.st_mtime_ns) == (before.st_ino, now)
+
+
+def test_a_zip_is_packed_again_when_a_file_changed(tmp_path):
+    files, archive = packed(tmp_path)
+    with zipfile.ZipFile(archive) as opened:
+        recording = opened.read("a.wav")
+    set_mtime(archive, time.time_ns() - 10**9)
+    files["a_text.txt"].write_text("Guten Abend.", encoding="utf-8")
+
+    service.refresh_zip(archive, files)
+    with zipfile.ZipFile(archive) as opened:
+        assert opened.testzip() is None
+        assert opened.namelist() == [*files, "a.wav"]
+        assert opened.read("a_text.txt") == b"Guten Abend."
+        assert opened.read("a.wav") == recording
+        assert opened.getinfo("a.wav").compress_type == zipfile.ZIP_STORED
+    assert sorted(path.name for path in tmp_path.iterdir()) == sorted(
+        [*files, "a_outputs.zip"]
+    )
+
+
+def test_a_missing_zip_is_packed_from_the_files(tmp_path):
+    files = service.save_transcript_files(TRANSCRIPT, tmp_path, "a")
+    archive = service.refresh_zip(tmp_path / "a.zip", files)
+    with zipfile.ZipFile(archive) as opened:
+        assert opened.namelist() == list(files)
 
 
 def test_the_recordings_in_a_zip_are_listed_without_extracting(tmp_path):

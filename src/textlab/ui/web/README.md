@@ -128,7 +128,14 @@ template must keep the card's id, `job-<id>`, and `data-job-active` while
 the job is active. A route can wait a moment for such a job and answer
 with its result, so short requests come back at once. Files a result uses but the card should not
 list, such as the recording a player plays, are offered with
-`Download(..., listed=False)`; they are fetched from the same link. What
+`Download(..., listed=False)`; they are fetched from the same link. A
+download that may be out of date when it is asked for brings itself up to
+date first: `Download(..., prepare=...)` is called before the file is sent
+(Transcription packs the ZIP of a corrected transcript again). A page that
+lets the user change a finished result replaces it with
+`runner.amend(job, result)`; that does not count as a change of the job,
+so event streams do not send its card again (a card replaced from a stream
+would stop the recording playing in it). What
 the card template needs besides the job goes into
 `runner.create(..., page_data={...})`, such as the conversation and the
 message a chat reply belongs to (for its Again button). A job whose work
@@ -293,6 +300,16 @@ word being spoken, keeps the passage in view, plays from any element with
 and treats the waveform as a slider. Transcription puts the player in a
 tab; Meeting Notes puts the controls above its tabs, so citations in the
 summary play the recording while it shows.
+
+Transcription passes `transcript(view, edit=...)` the address of its
+corrections: each passage (`passage` macro) gets an Edit button that swaps
+it for a form (`editor`), and Save or Cancel swap it back
+(`templates/transcription/passage.html`; Save also sends the result's
+facts and Text tab out of band). The form carries a tag of the text it was
+opened with, so a save from a stale tab is refused (409) instead of undoing
+a correction made elsewhere. `app.js` reads the passages and words again
+after such a swap, does not scroll the transcript while a passage is being
+corrected, saves on Enter and cancels on Escape.
 
 Without a recording, Meeting Notes' citations carry `data-goto`: `app.js`
 selects the tab of the transcript line with that `data-line` in the same

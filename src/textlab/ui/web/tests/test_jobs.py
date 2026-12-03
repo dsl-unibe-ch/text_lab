@@ -314,6 +314,29 @@ def test_files_a_result_uses_can_stay_off_the_list(runner):
     assert job.download("a.mp3").data == b"b"
 
 
+def test_a_finished_result_can_be_replaced_without_a_new_version(runner):
+    # A corrected transcript replaces the result; the version stays, so
+    # event streams do not send the card again and reset its player.
+    job = start(runner, lambda context: "first")
+    wait_for(lambda: job.state is JobState.DONE)
+    version = job.version
+    assert runner.amend(job, "second")
+    assert (job.result, job.version) == ("second", version)
+    assert runner.remove(job.id)
+    assert not runner.amend(job, "third")
+    assert job.result == "second"
+
+
+def test_an_active_job_keeps_the_result_of_its_work(runner):
+    gate = Gate()
+    job = start(runner, gate)
+    assert gate.started.wait(5)
+    assert not runner.amend(job, "early")
+    gate.opened.set()
+    wait_for(lambda: job.state is JobState.DONE)
+    assert job.result == "done"
+
+
 def test_a_job_that_stops_early_keeps_no_files(runner):
     def work(context):
         path = context.outputs / "half.txt"

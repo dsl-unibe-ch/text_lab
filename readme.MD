@@ -19,7 +19,7 @@ For comprehensive instructions, tutorials, capabilities, and best practices, ple
 
 The application features a modular, secure architecture offering the following tools:
 
-- **Audio Transcription:** Highly accurate multi-lingual transcription using Whisper. Includes **Speaker Diarization**, VAD pre-filtering, and dedicated support for Swiss German.
+- **Audio Transcription:** Highly accurate multi-lingual transcription using Whisper. Includes **Speaker Diarization**, VAD pre-filtering, and dedicated support for Swiss German. Listen to the recording beside its transcript and correct what the model misheard; the downloads follow the corrections.
 - **AI Chat:** A private AI assistant (powered by Ollama) that allows you to upload and interact directly with your own documents (PDFs, text, datasets).
 - **Advanced OCR:** Extract text, complex tables, and layouts from images and PDFs using a choice of state-of-the-art vision models (GLM-OCR, olmOCR, PaddleOCR, EasyOCR).
   - **Historic German handwriting** (a section of the OCR page): Transcribe handwritten historical German (Kurrent, medieval hands) line by line with the handwriting models of the University of Bern's Digital Humanities group, with PAGE XML export for eScriptorium and Transkribus.

@@ -4,7 +4,7 @@
   word being spoken, and plays from any element with data-seek inside it.
 
   view has: audio (the job's download that holds the MP3), duration,
-  levels, turns, spaced and timed_words (a Listening). -#}
+  levels, turns, spaced, timed_words and edited (a Listening). -#}
 
 {#- The controls: play, the time, Passages or Words, the waveform. -#}
 {% macro controls(job, view) %}
@@ -35,26 +35,69 @@
 {{ names.get(turn.speaker) or ("Speaker %d" % turn.speaker_number if turn.speaker_number else "Unknown") }}
 {%- endmacro %}
 
+{#- A passage's speaker and the time it starts, which plays it. -#}
+{% macro who(turn, names) %}
+{% if turn.speaker is not none %}<span class="speaker speaker--{{ (turn.speaker_number - 1) % 4 + 1 if turn.speaker_number else 0 }}">{{ speaker_name(turn, names) }}</span>{% endif %}
+<button class="turn__time" type="button" data-seek="{{ '%.2f' | format(turn.start) }}" aria-label="Play from {{ turn.start | media_time }}">{{ turn.start | media_time }}</button>
+{% endmacro %}
+
+{#- One passage. With edit, an Edit button opens it as a form
+  (editor) in its place, and a passage the user corrected says so; one
+  they emptied stays, marked as removed, so it can be written again. -#}
+{% macro passage(view, turn, index, names={}, edit="") %}
+<li class="turn{% if index in view.edited %} turn--edited{% endif %}" data-s="{{ '%.2f' | format(turn.start) }}" data-e="{{ '%.2f' | format(turn.end) }}">
+  <div class="turn__who">
+    {{ who(turn, names) }}
+    {% if edit %}
+    {% if index in view.edited %}<span class="turn__mark">Corrected</span>{% endif %}
+    <button class="turn__edit" type="button" hx-get="{{ edit }}{{ index }}/edit" hx-target="closest .turn" hx-swap="outerHTML" aria-label="Correct the passage at {{ turn.start | media_time }}">Edit</button>
+    {% endif %}
+  </div>
+  {% if not turn.text %}
+  <p class="turn__text turn__text--removed">Removed</p>
+  {% else %}
+  <p class="turn__text">
+    {%- if turn.words -%}
+    {%- for word in turn.words -%}
+    {%- if word.start is not none %}<span class="w" data-s="{{ '%.2f' | format(word.start) }}" data-e="{{ '%.2f' | format(word.end if word.end is not none else word.start) }}" data-t="{{ word.start | media_time }}">{{ word.text }}</span>{% else %}{{ word.text }}{% endif %}{{ " " if view.spaced and not loop.last }}
+    {%- endfor -%}
+    {%- else -%}
+    {{ turn.text }}
+    {%- endif -%}
+  </p>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{#- A passage as a form to correct its text, in the passage's place. The
+  player goes on playing; its time plays the passage again. tag is the
+  digest of the text the form was opened with, limit the most characters
+  it takes. app.js saves on Enter and cancels on Escape. -#}
+{% macro editor(turn, index, edit, tag, limit, names={}) %}
+{% set rows = [[(turn.text | length) // 70 + 1, 2] | max, 8] | min %}
+<li class="turn turn--editing" data-s="{{ '%.2f' | format(turn.start) }}" data-e="{{ '%.2f' | format(turn.end) }}">
+  <div class="turn__who">
+    {{ who(turn, names) }}
+  </div>
+  <form class="turn__form" hx-post="{{ edit }}{{ index }}" hx-target="closest .turn" hx-swap="outerHTML" hx-sync="this:drop" hx-disabled-elt="find button[type='submit']" data-passage-editor>
+    <input type="hidden" name="before" value="{{ tag }}">
+    <textarea class="textarea turn__input" name="text" rows="{{ rows }}" maxlength="{{ limit }}" spellcheck="true" aria-label="Text of the passage at {{ turn.start | media_time }}">{{ turn.text }}</textarea>
+    <div class="turn__actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <button class="text-button" type="button" hx-get="{{ edit }}{{ index }}" hx-target="closest .turn" hx-swap="outerHTML" data-passage-cancel>Cancel</button>
+      <p class="turn__hint">Enter saves, Esc cancels. Leave it empty to remove the passage.</p>
+    </div>
+  </form>
+</li>
+{% endmacro %}
+
 {#- The transcript: passages with their speaker and time, words with
-  theirs. -#}
-{% macro transcript(view, names={}) %}
+  theirs. With edit, the address of the passages' corrections
+  (".../passages/"), each passage can be corrected. -#}
+{% macro transcript(view, names={}, edit="") %}
 <ol class="transcript" data-player-transcript>
   {% for turn in view.turns %}
-  <li class="turn" data-s="{{ '%.2f' | format(turn.start) }}" data-e="{{ '%.2f' | format(turn.end) }}">
-    <div class="turn__who">
-      {% if turn.speaker is not none %}<span class="speaker speaker--{{ (turn.speaker_number - 1) % 4 + 1 if turn.speaker_number else 0 }}">{{ speaker_name(turn, names) }}</span>{% endif %}
-      <button class="turn__time" type="button" data-seek="{{ '%.2f' | format(turn.start) }}" aria-label="Play from {{ turn.start | media_time }}">{{ turn.start | media_time }}</button>
-    </div>
-    <p class="turn__text">
-      {%- if turn.words -%}
-      {%- for word in turn.words -%}
-      {%- if word.start is not none %}<span class="w" data-s="{{ '%.2f' | format(word.start) }}" data-e="{{ '%.2f' | format(word.end if word.end is not none else word.start) }}" data-t="{{ word.start | media_time }}">{{ word.text }}</span>{% else %}{{ word.text }}{% endif %}{{ " " if view.spaced and not loop.last }}
-      {%- endfor -%}
-      {%- else -%}
-      {{ turn.text }}
-      {%- endif -%}
-    </p>
-  </li>
+  {{ passage(view, turn, loop.index0, names, edit) }}
   {% endfor %}
 </ol>
 {% endmacro %}

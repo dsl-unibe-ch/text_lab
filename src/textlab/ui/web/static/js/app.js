@@ -11,7 +11,8 @@
  *   settings, choices that show parts of a form, range values, readouts
  *   that follow a choice, tabs.
  * - The audio player of transcripts: plays the recording, marks the
- *   passage and the word being spoken, jumps to a passage or word.
+ *   passage and the word being spoken, jumps to a passage or word; a
+ *   passage opened to be corrected saves on Enter.
  * - Citations in a summary without a recording show their line in the
  *   transcript.
  * - The translation editor: counts, clearing, Ctrl+Enter, translating as
@@ -754,9 +755,15 @@
     mark(player, "word", word, "is-current");
     index = lastStarted(player.turns, time);
     var turn = index >= 0 && time <= player.turns.ends[index] + 3 ? player.turns.elements[index] : null;
-    if (mark(player, "turn", turn, "turn--current") && turn && !player.audio.paused) {
+    if (mark(player, "turn", turn, "turn--current") && turn && !player.audio.paused && !editing(player)) {
       follow(player, turn);
     }
+  }
+
+  /* While a passage is being corrected, the transcript stays where it is,
+     so the playing recording does not scroll the text box away. */
+  function editing(player) {
+    return Boolean(player.box.querySelector(".turn--editing"));
   }
 
   /* Keep the passage being spoken in view in the transcript's box. */
@@ -887,6 +894,53 @@
     var list = box ? box.querySelector("[data-player-transcript]") : null;
     if (list) {
       list.classList.toggle("transcript--words", target.value === "words");
+    }
+  });
+
+  /*
+   * A passage is corrected in place: Edit swaps it for a form, Save and
+   * Cancel swap the passage back. The player then reads the transcript's
+   * passages and words again, since the old elements are gone, and the
+   * form's text box gets the focus with the cursor at its end.
+   */
+  document.addEventListener("htmx:load", function (event) {
+    var element = event.target;
+    if (!(element instanceof Element) || !element.matches(".turn")) {
+      return;
+    }
+    var box = element.closest("[data-player]");
+    var player = box ? players.get(box) : null;
+    if (player) {
+      mark(player, "turn", null, "turn--current");
+      mark(player, "word", null, "is-current");
+      player.turns = timed(box, ".turn");
+      player.words = timed(box, ".w");
+      update(player);
+    }
+    var input = element.querySelector("[data-passage-editor] textarea");
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  });
+
+  /* In the text box, Enter saves (a passage is one paragraph) and Escape
+     cancels. Enter that ends a composition (Chinese, Japanese input) is
+     the input method's. */
+  document.addEventListener("keydown", function (event) {
+    var input = event.target instanceof Element ? event.target.closest("[data-passage-editor] textarea") : null;
+    if (!input || event.isComposing) {
+      return;
+    }
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      input.form.requestSubmit();
+    } else if (event.key === "Escape") {
+      var cancel = input.form.querySelector("[data-passage-cancel]");
+      if (cancel) {
+        event.preventDefault();
+        cancel.click();
+      }
     }
   });
 

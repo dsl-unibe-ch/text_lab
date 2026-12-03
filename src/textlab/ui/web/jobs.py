@@ -101,6 +101,8 @@ class Download:
         listed: Whether the card lists it among the downloads. Files the
             result uses otherwise, such as the recording an audio player
             plays, are not listed but can be fetched the same way.
+        prepare: Called before the file is sent, to bring it up to date,
+            such as a ZIP of files the user changed since it was packed.
     """
 
     name: str
@@ -109,6 +111,9 @@ class Download:
     path: Path | None = None
     data: bytes | None = dataclasses.field(default=None, repr=False)
     listed: bool = True
+    prepare: Callable[[], object] | None = dataclasses.field(
+        default=None, repr=False, compare=False
+    )
 
     @property
     def size(self) -> int | None:
@@ -667,6 +672,32 @@ class JobRunner:
         self._notify()
         return job
 
+    def amend(self, job: Job, result: Any) -> bool:
+        """Replace a finished job's result, such as a corrected transcript.
+
+        The change is not counted as one (the job's version stays), so
+        event streams do not send the card again: a page that changed the
+        result shows the change itself, and a card replaced from a stream
+        would stop the recording playing in it. Other tabs show the new
+        result when they load the card again.
+
+        Args:
+            job: The job.
+            result: Its new result.
+
+        Returns:
+            Whether the result was replaced: ``False`` if the job is not
+            done, or was removed.
+        """
+        with self._lock:
+            if (
+                self._jobs.get(job.id) is not job
+                or job.state is not JobState.DONE
+            ):
+                return False
+            job.result = result
+        return True
+
     def remove(self, job_id: str) -> bool:
         """Remove a finished job, with its result and files.
 
@@ -1026,6 +1057,9 @@ def remove_job(
 def download(request: Request, job_id: str, name: str) -> Response:
     """Send a file a finished job offers.
 
+    The route runs in a worker thread (it is not ``async``), so a
+    download's ``prepare`` may take a moment without holding up others.
+
     Args:
         request: The current request.
         job_id: The job's id.
@@ -1040,6 +1074,8 @@ def download(request: Request, job_id: str, name: str) -> Response:
     item = _job_or_404(request, job_id).download(name)
     if item is None or (item.path is None and item.data is None):
         raise HTTPException(status_code=404, detail="No such file.")
+    if item.prepare is not None:
+        item.prepare()
     headers = {"Content-Disposition": content_disposition(item.name)}
     if item.path is not None:
         return FileResponse(

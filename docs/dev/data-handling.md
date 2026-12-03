@@ -76,7 +76,11 @@ removed when the job ends, and its results in `outputs/` (for a
 transcription the exports, their ZIP and the MP3 its player plays),
 removed when the user removes the job or the server stops. A transcript
 review reads recordings and tables that the user names by their paths on
-the cluster where they are, without copying them.
+the cluster where they are, without copying them; it writes the exports
+into the job's `outputs/` too. When the user corrects a passage, the
+exports are written again in place and their ZIP is packed again when it
+is next downloaded; nothing else is kept, and the original files on the
+cluster are never changed.
 Temporary folders are removed even when a tool left read-only files in them
 (`storage.remove_tree`). Without `TEXT_LAB_WORKDIR` (tests, scripts run by
 hand), the workspace is a private folder under the system temporary

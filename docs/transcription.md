@@ -4,11 +4,13 @@ Transcription turns recordings into text with **WhisperX**: every word gets
 its time in the recording, and the speakers are told apart. The page has
 three uses, chosen at the top of the form:
 
-- **One recording**: transcribe it, then listen to it beside its transcript.
+- **One recording**: transcribe it, then listen to it beside its
+  transcript and correct what the model misheard.
 - **A ZIP of recordings**: transcribe many recordings with the same
   settings, and download all transcripts at once.
 - **Review a transcript**: listen to a recording beside a transcript Text
-  Lab made earlier, for example to check names and difficult passages.
+  Lab made earlier, for example to check and correct names and difficult
+  passages.
 
 Transcriptions run in the background, one at a time, so they never compete
 for the GPU. You can leave the page, use other tools, and come back: the
@@ -48,6 +50,38 @@ result opens in the same place.
 - **Text**: the transcript as plain text, with the speakers.
 - **Models**: the models the transcript was made with, to cite them.
 
+### Correcting the transcript
+
+When the model misheard something, correct it while you listen:
+
+1. Point at a passage (on a touch screen it always shows) and press
+   **Edit** under its time. The passage becomes a text box; the recording
+   keeps playing, and the passage's time plays it again from its start.
+2. Change the text and press **Save** or Enter. **Cancel** or Esc leaves
+   it as it was.
+
+Every download is written again at once with your correction, so the
+files you download afterwards hold it. A corrected passage is marked
+**Corrected**, and the result counts how many you corrected.
+
+- **Word times.** Nothing is transcribed again. A word you leave as it
+  was keeps its time, also when you only change its capitals or
+  punctuation. A word you change or add gets a time worked out from the
+  words around it: close, but not measured. `_words.csv` shows them.
+- **Removing a passage.** Empty the text box and save, for example for
+  words the model heard in silence. The passage stays in the player,
+  marked **Removed**, and leaves the downloads; to bring it back, edit it
+  and write its text again.
+- **Subtitles.** After a correction, the subtitles have one cue per
+  passage, as the player shows them: where two people speak in one cue,
+  it becomes two.
+- **Keep your corrections.** They last as long as the job: download the
+  files before you remove it or the session ends. To go on later, use
+  **Review a transcript** with the recording and your corrected
+  `_words.csv`.
+- **Two browser tabs.** A passage changed in one tab cannot be saved from
+  the other until you reload it, so neither undoes the other.
+
 ### Downloads
 
 | File | What it is |
@@ -60,7 +94,8 @@ result opens in the same place.
 | `_outputs.zip` | All of the above, and the recording as a WAV file for ELAN |
 
 The tables are tab-separated, also those named `.csv`. Times are given
-to the millisecond and are the same in every file.
+to the millisecond and are the same in every file. After a correction,
+every file holds it.
 
 Now and then the transcription cannot time a word, most often a number.
 Such a word keeps its place in the text, usually with the speaker
@@ -84,6 +119,12 @@ the `_words.csv` file of a Text Lab transcription marks each word as it is
 spoken; `_transcription.csv` or the ELAN table mark the passages. Nothing
 is transcribed again, and the review does not wait for transcriptions that
 are running.
+
+You can correct the transcript as for one recording. The review offers
+the same downloads, named after the recording and written from the
+transcript you gave (without the WAV copy, and without `_words.csv` when
+you gave a table of passages, which has no word times). Your files on the
+cluster are not changed.
 
 Instead of uploading the files, you can give their paths on the cluster
 under **Use files on the cluster instead**, such as
@@ -122,3 +163,5 @@ result more reliable. For an interview with two people, give 2 and 2.
   their job ends; results when you remove them or the session ends.
 - The player plays a copy of the recording that Text Lab makes in the same
   private folder; it is deleted with its job.
+- Corrections are written into the job's files in the same folder, and are
+  deleted with them.
