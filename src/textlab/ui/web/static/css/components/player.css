@@ -1,0 +1,320 @@
+/*
+ * The audio player and its transcript: passages, speakers, words and
+ * their correction. Used by Transcription and Meeting Notes
+ * (templates/components/player.html). A shared component: head.html
+ * loads it on every page.
+ */
+
+/* ---- Audio player and transcript ------------------------------------- */
+
+.player {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--rule);
+  background: var(--sheet);
+}
+
+.player__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.player__play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: pointer;
+}
+
+.player__play:hover {
+  background: var(--red-button);
+  color: var(--on-red);
+}
+
+/* The button shows play or pause; app.js sets is-playing on the player. */
+.player__icon-pause,
+.is-playing .player__icon-play {
+  display: none;
+}
+
+.is-playing .player__icon-pause {
+  display: inline-flex;
+}
+
+.player__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.player__bar .switcher {
+  margin-left: auto;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 3rem;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.waveform__bar {
+  flex: 1;
+  min-width: 1px;
+  background: var(--rule-strong);
+}
+
+.waveform__bar.is-played {
+  background: var(--ink);
+}
+
+.waveform__bar.is-here {
+  background: var(--red);
+}
+
+.waveform__bar--1 { height: 16%; }
+.waveform__bar--2 { height: 28%; }
+.waveform__bar--3 { height: 40%; }
+.waveform__bar--4 { height: 52%; }
+.waveform__bar--5 { height: 64%; }
+.waveform__bar--6 { height: 76%; }
+.waveform__bar--7 { height: 88%; }
+.waveform__bar--8 { height: 100%; }
+
+.transcript {
+  position: relative;
+  max-height: 28rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: var(--hairline) solid var(--ink);
+}
+
+.turn {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.turn--current {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.turn__who {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+}
+
+.speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--speaker, var(--ink-2));
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.speaker::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: currentColor;
+}
+
+.speaker--1 { --speaker: var(--speaker-1); }
+.speaker--2 { --speaker: var(--speaker-2); }
+.speaker--3 { --speaker: var(--speaker-3); }
+.speaker--4 { --speaker: var(--speaker-4); }
+
+.turn__time {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.turn__time:hover {
+  color: var(--red-text);
+  text-decoration: underline;
+}
+
+.turn__text {
+  margin: 0;
+  padding-right: var(--space-3);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Words with times: the one being spoken is marked; each can be clicked. */
+.w {
+  cursor: pointer;
+}
+
+.w:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.2em;
+}
+
+/* Words view: each word under its time, to check the timing. */
+.transcript--words .turn__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.transcript--words .w {
+  display: inline-grid;
+}
+
+.transcript--words .w::before {
+  content: attr(data-t);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.word-current,
+.w.is-current {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 -0.5em 0 var(--red-wash);
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Correcting passages. Edit shows on the passage pointed at, in focus or
+   being spoken, so a long transcript does not carry a button on every
+   line; on touch screens it always shows. */
+.result__hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.turn__edit {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--hairline) solid currentColor;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.turn:hover .turn__edit,
+.turn:focus-within .turn__edit,
+.turn--current .turn__edit {
+  opacity: 1;
+}
+
+.turn__edit:hover {
+  color: var(--red-text);
+}
+
+@media (hover: none) {
+  .turn__edit {
+    opacity: 1;
+  }
+}
+
+/* A corrected passage says so; an emptied one stays, marked removed. */
+.turn__mark,
+.turn__text--removed {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.turn--editing {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.turn__form {
+  display: grid;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.turn__input {
+  min-height: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.turn__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.turn__hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* A transcript line a citation showed, marked for a moment. */
+.turn.is-target {
+  background: var(--red-wash);
+}
+
+@media (max-width: 600px) {
+  .turn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .turn__who {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .turn__text {
+    padding-left: var(--space-3);
+  }
+
+  .player__bar .switcher {
+    margin-left: 0;
+  }
+
+  .waveform {
+    gap: 1px;
+  }
+}

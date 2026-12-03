@@ -76,7 +76,7 @@ src/textlab/ui/
     ├── pages/         # one module per page: its routes; the navigation
     ├── templates/     # Jinja2: base layout, components, one folder per page
     ├── static/
-    │   ├── css/       # design system: tokens, layout, components
+    │   ├── css/       # tokens, layout; components/ shared, pages/ one per page
     │   ├── js/        # app.js (live updates, forms), theme.js
     │   └── vendor/    # htmx, icons, later plotly.js (pinned)
     ├── tests/

@@ -23,6 +23,8 @@ WEB = Path(pages.__file__).resolve().parents[1]
 PAGE_MODULES = sorted((WEB / "pages").glob("*.py"))
 TEMPLATES = sorted(TEMPLATES_DIR.rglob("*.html"))
 TEMPLATE_IDS = [str(path.relative_to(TEMPLATES_DIR)) for path in TEMPLATES]
+#: The UI's own style sheets: css/ with components/ and pages/.
+STYLE_SHEETS = sorted((STATIC_DIR / "css").rglob("*.css"))
 
 #: Ranges of emoji and pictographs.
 EMOJI = re.compile("[\U0001f000-\U0001faff☀-➿️]")
@@ -108,7 +110,7 @@ def test_every_static_file_named_exists():
 
 
 def test_every_file_a_style_sheet_names_exists():
-    for sheet in (STATIC_DIR / "css").glob("*.css"):
+    for sheet in STYLE_SHEETS:
         for name in re.findall(r'url\("([^"]+)"\)', sheet.read_text()):
             assert (sheet.parent / name).resolve().is_file(), (
                 sheet.name,
@@ -224,9 +226,9 @@ def class_roots(css):
     return set(re.findall(r"^\s*\.([a-zA-Z][\w-]*)", text, flags=re.M))
 
 
-def css_sections(name):
+def css_sections(path):
     """Return the sections of a style sheet, by their titles."""
-    css = (STATIC_DIR / "css" / name).read_text()
+    css = path.read_text()
     parts = re.split(r"^/\* ---- (.+?) -*\s*\*/\s*$", css, flags=re.M)
     return dict(zip(parts[1::2], parts[2::2], strict=True))
 
@@ -234,19 +236,110 @@ def css_sections(name):
 def test_each_section_styles_classes_of_its_own():
     # Chat's thread once had the class "transcript", which the audio
     # player's list of passages has: it took that list's height limit and
-    # its scrolling. So a class is styled in one section only.
-    layout = css_sections("layout.css")
-    components = css_sections("components.css")
-    assert {"Chat", "Visualize Data"} <= set(components)
-    everything = {**layout, **components}
+    # its scrolling. So a class is styled in one section only. The
+    # sections of layout.css may share classes: its narrow screens
+    # section changes the frame.
+    layout = STATIC_DIR / "css" / "layout.css"
+    everything, checked = {}, {}
+    for path in STYLE_SHEETS:
+        for title, css in css_sections(path).items():
+            assert title not in everything, f"two sections named {title}"
+            everything[title] = css
+            if path != layout:
+                checked[title] = css
+    assert {"Chat", "Visualize Data"} <= set(checked)
     # .main:has(> .chat) widens the page's frame for Chat only.
     allowed = {("Chat", "main")}
-    for title, css in components.items():
+    for title, css in checked.items():
         for other, other_css in everything.items():
             if other == title:
                 continue
             for name in class_roots(css) & class_roots(other_css):
                 assert (title, name) in allowed, (title, other, name)
+
+
+def test_every_style_sheet_is_linked_where_it_belongs():
+    # The shared sheets are linked in head.html, for every page; a page's
+    # own sheet (css/pages/) in its template's block "styles", which
+    # comes after them, so it loads only there and wins where both set
+    # the same property.
+    head = (TEMPLATES_DIR / "partials" / "head.html").read_text()
+    page_link = re.compile(r"static\('(css/pages/[^']+)'\)")
+    pages_linked = {
+        name
+        for path in TEMPLATES
+        for name in page_link.findall(path.read_text())
+    }
+    for path in STYLE_SHEETS:
+        name = path.relative_to(STATIC_DIR).as_posix()
+        if path.parent.name == "pages":
+            assert name in pages_linked, name
+            assert name not in head, name
+        else:
+            assert f"static('{name}')" in head, name
+
+
+def class_attributes(text):
+    """Return the classes a template's class attributes name.
+
+    Returns:
+        The class names, and the beginnings of names a template completes
+        (``status--{{ state }}`` gives ``status--``).
+    """
+    names, beginnings = set(), set()
+    for value in re.findall(r'\bclass="([^"]*)"', text):
+        names |= set(re.findall(r"[A-Za-z][\w-]*", value))
+        beginnings |= set(re.findall(r"([A-Za-z][\w-]*[-_])\{", value))
+    return names, beginnings
+
+
+def test_a_page_style_sheet_styles_only_its_own_templates():
+    # A page's own sheet loads on that page only, so a class that another
+    # page's templates, or shared ones, use belongs in a shared sheet. OCR's
+    # tables once took their heads from Translation's documents.
+    texts = {
+        str(path.relative_to(TEMPLATES_DIR)): path.read_text()
+        for path in TEMPLATES
+    }
+    includers = {}
+    for name, text in texts.items():
+        for target in re.findall(
+            r'\{%-?\s*(?:include|import|from)\s+"([^"]+)"', text
+        ):
+            includers.setdefault(target, set()).add(name)
+    # .main:has(> .chat) widens the page's frame for Chat only.
+    allowed = {("chat.css", "main")}
+    for sheet in sorted((STATIC_DIR / "css" / "pages").glob("*.css")):
+        link = f"static('css/pages/{sheet.name}')"
+        # The folders of the templates that link it (error.html has none),
+        # and the templates only those include, such as Home's catalogue.
+        places = {
+            name.rsplit("/", 1)[0] + "/" if "/" in name else name
+            for name, text in texts.items()
+            if link in text
+        }
+        own = {
+            name
+            for name in texts
+            if any(name == place or name.startswith(place) for place in places)
+        }
+        own |= {
+            name
+            for name in texts
+            if includers.get(name) and includers[name] <= own
+        }
+        roots = class_roots(sheet.read_text())
+        for name, text in texts.items():
+            if name in own:
+                continue
+            used, beginnings = class_attributes(text)
+            for root in roots - {n for s, n in allowed if s == sheet.name}:
+                assert root not in used, (sheet.name, name, root)
+                assert not any(root.startswith(b) for b in beginnings), (
+                    sheet.name,
+                    name,
+                    root,
+                )
 
 
 def test_the_menu_button_is_hidden_on_wide_screens():

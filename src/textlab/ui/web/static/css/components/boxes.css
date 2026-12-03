@@ -1,0 +1,27 @@
+/*
+ * Boxes: outlined regions drawn over a picture or a chart, such as OCR's
+ * text regions and Topic Modeling's topic map. Each sets --region to its
+ * colour; app.js marks a box and its text with is-linked. A shared
+ * component: head.html loads it on every page.
+ */
+
+/* ---- Boxes ----------------------------------------------------------- */
+
+.box {
+  color: var(--region);
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-opacity: 0.75;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill-opacity var(--speed);
+}
+
+.box:hover,
+.box.is-linked {
+  fill-opacity: 0.18;
+  stroke-opacity: 1;
+  stroke-width: 2.5px;
+}

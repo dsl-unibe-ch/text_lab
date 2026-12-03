@@ -1,0 +1,27 @@
+/*
+ * Transcription. Loaded only by templates/transcription/page.html.
+ */
+
+/* ---- Transcription --------------------------------------------------- */
+
+.plain-text {
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+  border: var(--hairline) solid var(--rule);
+  background: var(--sheet);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.plain-text p {
+  max-width: 68ch;
+}
+
+.plain-text p:last-child {
+  margin: 0;
+}
+
+.plain-text .speaker {
+  margin-right: var(--space-2);
+}

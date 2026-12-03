@@ -2,6 +2,7 @@
 {% from "components/macros.html" import masthead, section_head, notice with context %}
 {% from "knowledge_graph/macros.html" import papers_source, topic_model with context %}
 {% block title %}Knowledge Graph{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static('css/pages/knowledge-graph.css') }}">{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/knowledge_graph/") }}

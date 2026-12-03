@@ -1,0 +1,120 @@
+/*
+ * Notices and toasts. A shared component: head.html loads it on every
+ * page.
+ */
+
+/* ---- Notices ---------------------------------------------------------- */
+
+.notice {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--ink);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.notice__label {
+  padding-top: 0.2rem;
+  color: var(--ink-2);
+}
+
+.notice__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.notice__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.notice__text {
+  color: var(--ink-2);
+}
+
+.notice__text p:last-child {
+  margin-bottom: 0;
+}
+
+.notice__details summary {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.notice__details pre {
+  max-height: 16rem;
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border: var(--hairline) solid var(--rule);
+  background: var(--sheet);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice--error {
+  border-left-color: var(--red);
+  background: var(--red-wash);
+}
+
+.notice--error .notice__label {
+  color: var(--red-text);
+}
+
+.notice--warning {
+  border-left-color: var(--amber);
+  background: var(--amber-wash);
+}
+
+.notice--warning .notice__label {
+  color: var(--amber);
+}
+
+.notice--success {
+  border-left-color: var(--green);
+  background: var(--green-wash);
+}
+
+.notice--success .notice__label {
+  color: var(--green);
+}
+
+@media (max-width: 600px) {
+  .notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .notice__body {
+    grid-column: 1;
+  }
+}
+
+.toasts {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--space-2);
+  width: min(30rem, calc(100vw - 2rem));
+}
+
+.toasts .notice {
+  border: var(--hairline) solid var(--ink);
+  border-left-width: 3px;
+  animation: toast-in 160ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

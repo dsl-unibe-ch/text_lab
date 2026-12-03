@@ -1,0 +1,304 @@
+/*
+ * Fields: inputs, selects, check boxes, radio buttons, choices and
+ * options. A shared component: head.html loads it on every page.
+ */
+
+/* ---- Fields ----------------------------------------------------------- */
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.field__help {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.field__error {
+  margin: 0;
+  color: var(--red-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.input,
+.select {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--ink-2);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--red);
+  outline-offset: 0;
+}
+
+.input--short {
+  width: 7.5rem;
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.select {
+  padding-right: 2.5rem;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select-wrap > .icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--ink-2);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+}
+
+.readout {
+  margin: 0;
+  padding: 0.7rem var(--space-3);
+  border-left: 3px solid var(--ink);
+  background: var(--tint);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--red);
+}
+
+/* Square check boxes, checked in red. */
+.checkbox {
+  position: relative;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.2rem 0 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--sheet);
+  appearance: none;
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.checkbox:checked::after {
+  content: "";
+  position: absolute;
+  top: 0.08rem;
+  left: 0.3rem;
+  width: 0.3rem;
+  height: 0.6rem;
+  border: solid var(--on-red);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Round radio buttons, filled in red. */
+.radio {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.2rem 0 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sheet);
+  appearance: none;
+  cursor: pointer;
+}
+
+.radio:checked {
+  border-color: var(--red);
+  background: radial-gradient(circle, var(--red) 0 38%, var(--sheet) 42%);
+}
+
+/* A choice among a few, such as a summary type: a radio button, its name
+   and what it does, one row each. */
+.choices {
+  display: grid;
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: var(--hairline) solid var(--rule);
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--tint);
+}
+
+.choice__title {
+  font-weight: 600;
+}
+
+.choice__text {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.choice--off {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.choice--off:hover {
+  background: none;
+}
+
+.choice--off .radio {
+  border-color: var(--rule-strong);
+  cursor: not-allowed;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 10rem;
+  padding: var(--space-3);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.textarea:hover {
+  border-color: var(--ink-2);
+}
+
+/* An option: a check box or a heading, its explanation, its settings. */
+.option {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+}
+
+.option__title {
+  display: block;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+p.option__title {
+  margin: 0;
+  cursor: default;
+}
+
+.option__text {
+  grid-column: 2;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.option__more {
+  grid-column: 2;
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: var(--hairline) solid var(--rule-strong);
+}
+
+.option__mark {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  background: var(--ink);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.options > * + * {
+  padding-top: var(--space-5);
+  border-top: var(--hairline) dashed var(--rule);
+}
+
+.disclosure summary {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.disclosure[open] summary {
+  margin-bottom: var(--space-3);
+}

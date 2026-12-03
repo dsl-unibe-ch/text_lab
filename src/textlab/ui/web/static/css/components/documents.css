@@ -1,0 +1,46 @@
+/*
+ * Documents in a result: each with its name, language, files and
+ * comparison. Used by Translation's results and OCR's tables. A shared
+ * component: head.html loads it on every page.
+ */
+
+/* ---- Documents ------------------------------------------------------- */
+
+/* Documents in a result: each with its language, files and comparison. */
+.documents {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--hairline) solid var(--ink);
+}
+
+.document {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.document__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.document__name {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.document--failed .document__name {
+  color: var(--ink-3);
+}
+
+.document .files__list {
+  margin: 0;
+}

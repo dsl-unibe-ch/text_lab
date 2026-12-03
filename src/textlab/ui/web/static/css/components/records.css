@@ -1,0 +1,236 @@
+/*
+ * Jobs as records: status, meter, the record and its result. A shared
+ * component: head.html loads it on every page.
+ */
+
+/* ---- Status, meter, records ------------------------------------------ */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  background: currentColor;
+}
+
+.status--waiting {
+  color: var(--ink-3);
+}
+
+.status--waiting::before {
+  border: 1.5px solid currentColor;
+  background: transparent;
+}
+
+.status--running {
+  color: var(--red-text);
+}
+
+.status--running::before {
+  border-radius: 50%;
+  background: var(--red);
+  animation: live 1.2s ease-in-out infinite;
+}
+
+.status--done {
+  color: var(--green);
+}
+
+.status--failed {
+  color: var(--red-text);
+}
+
+.status--cancelled {
+  color: var(--ink-3);
+}
+
+@keyframes live {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meter__bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: var(--rule);
+  color: var(--red);
+  appearance: none;
+}
+
+.meter__bar::-webkit-progress-bar {
+  background: var(--rule);
+}
+
+.meter__bar::-webkit-progress-value {
+  background: var(--red);
+  transition: width 400ms ease;
+}
+
+.meter__bar::-moz-progress-bar {
+  background: var(--red);
+}
+
+.meter__bar:indeterminate {
+  background-image: linear-gradient(90deg, transparent, var(--red), transparent);
+  background-repeat: no-repeat;
+  background-size: 30% 100%;
+  animation: sweep 1.4s linear infinite;
+}
+
+.meter__bar:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+
+.meter__bar:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
+@keyframes sweep {
+  from {
+    background-position: -35% 0;
+  }
+
+  to {
+    background-position: 135% 0;
+  }
+}
+
+.meter__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.meter__value {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A job as a record in a ledger: status, what, when, then its result. */
+.records {
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.record {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: var(--hairline) solid var(--rule);
+  scroll-margin-top: calc(var(--statusbar-height) + var(--space-4));
+}
+
+.record:first-child {
+  border-top-color: var(--ink);
+}
+
+.record:target .record__title {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.record__state {
+  padding-top: 0.3rem;
+}
+
+.record__main {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.record__title {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.record__meta {
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.record__line {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+/* What a running job has written so far, such as a summary: the end of
+   it, the newest line at the bottom. */
+.record__preview {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.record__preview-text {
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: 12rem;
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+
+.record__result {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.record__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: 0.3rem;
+}
+
+@media (max-width: 720px) {
+  .record {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .record__state {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}
+
+/* A job's result in its record: its parts, one under the other. */
+.result {
+  display: grid;
+  gap: var(--space-4);
+}

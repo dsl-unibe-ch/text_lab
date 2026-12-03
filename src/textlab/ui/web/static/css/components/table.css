@@ -1,0 +1,46 @@
+/*
+ * Tables of results. A shared component: head.html loads it on every
+ * page.
+ */
+
+/* ---- Tables ---------------------------------------------------------- */
+
+/* A table of results, such as the recordings of a batch. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--ink);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  vertical-align: baseline;
+}
+
+.table__num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table__mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

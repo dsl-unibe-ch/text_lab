@@ -1,0 +1,84 @@
+/*
+ * Prose: text a model wrote, rendered from Markdown. A shared component:
+ * head.html loads it on every page.
+ */
+
+/* ---- Prose ----------------------------------------------------------- */
+
+/* Text a model wrote, rendered from Markdown: a summary. */
+.prose {
+  max-width: 72ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.3rem;
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose li > p {
+  margin: 0;
+}
+
+.prose table {
+  margin: 0 0 var(--space-3);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  text-align: left;
+}
+
+.prose blockquote {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--rule-strong);
+  color: var(--ink-2);
+}
+
+.prose p {
+  margin: 0 0 var(--space-3);
+}
+
+.prose hr {
+  margin: var(--space-5) 0;
+  border: 0;
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.prose :not(pre) > code {
+  padding: 0.05em 0.3em;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 0 0 var(--space-3);
+}

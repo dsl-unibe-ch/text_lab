@@ -1,0 +1,38 @@
+/*
+ * Meeting Notes: the citations in a summary. Loaded only by
+ * templates/meeting_notes/page.html.
+ */
+
+/* ---- Meeting Notes --------------------------------------------------- */
+
+/* Citations: the times of the passages a point comes from. They play the
+   passage, or show it in the transcript. */
+.cites {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.cite {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.cite:hover {
+  text-decoration-style: solid;
+}
+
+.cite--none {
+  margin-left: var(--space-1);
+  color: var(--amber);
+  text-decoration: none;
+  cursor: default;
+}
