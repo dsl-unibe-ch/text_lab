@@ -22,10 +22,11 @@ Uploaded recordings are first written to the job workspace with
 
 For interfaces, this module also gathers what they need around a run:
 the languages and their models, the exports (:func:`save_transcript_files`,
-:func:`save_zip`), the passages for an audio player (:func:`turns`,
-:func:`turns_from_table`) and the recording prepared for the browser
-(:func:`prepare_playback`). Interfaces import only the names in
-:data:`__all__`.
+:func:`save_zip`, :func:`refresh_zip`), the passages for an audio player
+(:func:`turns`, :func:`turns_from_table`), their correction
+(:func:`edit_turn`, :func:`transcript_from_turns`) and the recording
+prepared for the browser (:func:`prepare_playback`). Interfaces import only
+the names in :data:`__all__`.
 """
 
 from __future__ import annotations
@@ -34,9 +35,10 @@ import contextlib
 import gc
 import os
 import shutil
+import tempfile
 import threading
 import zipfile
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, BinaryIO
 
@@ -59,6 +61,10 @@ from textlab.common.storage import get_workspace
 from textlab.common.upload_safety import safe_upload_name
 from textlab.features.transcription import audio, formats
 from textlab.features.transcription.audio import AudioDecodeError
+from textlab.features.transcription.editing import (
+    edit_turn,
+    transcript_from_turns,
+)
 from textlab.features.transcription.formats import (
     base_name,
     format_duration,
@@ -117,10 +123,14 @@ __all__ = [
     "base_name",
     "format_duration",
     "prepare_playback",
+    "refresh_zip",
     "save_transcript_files",
     "save_zip",
     "turns",
     "turns_from_table",
+    # Corrections
+    "edit_turn",
+    "transcript_from_turns",
 ]
 
 #: Audio formats accepted in uploads and ZIP batches.
@@ -156,6 +166,9 @@ EXTRA_ALIGN_MODELS = {"uk": "Yehor/w2v-xls-r-uk"}
 DIARIZATION_MODEL = "pyannote/speaker-diarization-community-1"
 
 NO_TOKEN_NOTE = "HuggingFace token not found - skipping diarization."
+
+#: Bytes copied at a time when a ZIP archive is packed again.
+COPY_CHUNK = 1024 * 1024
 
 
 # ---------------------------------------------------------------------------
@@ -479,15 +492,26 @@ def writes_spaces(code: str | None) -> bool:
 
 
 def save_transcript_files(
-    transcript: Transcript, folder: Path, name: str | None = None
+    transcript: Transcript,
+    folder: Path,
+    name: str | None = None,
+    *,
+    words: bool = True,
 ) -> dict[str, Path]:
     """Write every export of a transcript into a folder.
+
+    Each file is written beside its place and then moved there, so a
+    download that reads it while it is written again (after a correction)
+    gets the old file or the new one, never part of one.
 
     Args:
         transcript: The transcript.
         folder: Where to write the files.
         name: Stem of the file names; by default the recording's name
             without its extension.
+        words: Whether to write the word table. A transcript read from a
+            segment table has no word times, so its word table would be
+            empty.
 
     Returns:
         The files by name, in download order: the plain text, the
@@ -495,6 +519,8 @@ def save_transcript_files(
     """
     stem = name or base_name(transcript.name)
     texts = formats.transcript_files(transcript, stem)
+    if not words:
+        del texts[f"{stem}_words.csv"]
     order = [
         f"{stem}_text.txt",
         f"{stem}.srt",
@@ -504,14 +530,18 @@ def save_transcript_files(
         f"{stem}_ELAN_compatible.tsv",
     ]
     saved = {}
-    for file_name in order + [key for key in texts if key not in order]:
+    for file_name in [key for key in order if key in texts] + [
+        key for key in texts if key not in order
+    ]:
         path = folder / file_name
-        path.write_text(texts[file_name], encoding="utf-8")
+        _replace_file(path, texts[file_name].encode("utf-8"))
         saved[file_name] = path
     return saved
 
 
-def save_zip(files: dict[str, Path], target: Path) -> Path:
+def save_zip(
+    files: Mapping[str, Path], target: Path, *, stored: Collection[str] = ()
+) -> Path:
     """Pack files into a compressed ZIP archive on disk.
 
     Files are read from disk one at a time, so large recordings never sit
@@ -520,6 +550,10 @@ def save_zip(files: dict[str, Path], target: Path) -> Path:
     Args:
         files: Paths inside the archive mapped to the files on disk.
         target: The archive to write.
+        stored: Paths inside the archive to store without compressing
+            them, such as a WAV recording: it barely compresses, and
+            :func:`refresh_zip` copies a stored file without packing it
+            again.
 
     Returns:
         ``target``.
@@ -528,8 +562,90 @@ def save_zip(files: dict[str, Path], target: Path) -> Path:
         target, "w", compression=zipfile.ZIP_DEFLATED
     ) as archive:
         for name, path in files.items():
-            archive.write(path, name)
+            archive.write(
+                path,
+                name,
+                compress_type=zipfile.ZIP_STORED if name in stored else None,
+            )
     return target
+
+
+def refresh_zip(archive: Path, files: Mapping[str, Path]) -> Path:
+    """Bring a ZIP archive up to date with files that changed since.
+
+    When the user corrects a transcript, its exports are written again
+    (:func:`save_transcript_files`) but the archive that packs them is
+    not, since it may hold a long recording. This packs it again when it
+    is asked for, and only if one of the files is newer than the
+    archive. Its other entries, such as the recording, are copied from the
+    old archive as they are.
+
+    The new archive is written beside the old one and then moved over it,
+    so a download of the old one is not cut short.
+
+    Args:
+        archive: The ZIP archive. If it does not exist, it is written
+            with ``files`` only.
+        files: Paths inside the archive mapped to the files on disk that
+            replace them.
+
+    Returns:
+        ``archive``.
+    """
+    if archive.exists():
+        packed = archive.stat().st_mtime_ns
+        # A file changed in the same tick as the archive counts as newer,
+        # on file systems with coarse times.
+        if all(path.stat().st_mtime_ns < packed for path in files.values()):
+            return archive
+    handle, name = tempfile.mkstemp(
+        prefix=f".{archive.name}.", suffix=".part", dir=archive.parent
+    )
+    os.close(handle)
+    partial = Path(name)
+    try:
+        with zipfile.ZipFile(
+            partial, "w", compression=zipfile.ZIP_DEFLATED
+        ) as packing:
+            for entry, path in files.items():
+                packing.write(path, entry)
+            if archive.exists():
+                with zipfile.ZipFile(archive) as old:
+                    for info in old.infolist():
+                        if info.filename not in files:
+                            _copy_entry(old, info, packing)
+        os.replace(partial, archive)
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+    return archive
+
+
+def _copy_entry(
+    source: zipfile.ZipFile, info: zipfile.ZipInfo, target: zipfile.ZipFile
+) -> None:
+    """Copy an entry between archives, compressed as it was, in pieces."""
+    copy = zipfile.ZipInfo(info.filename, info.date_time)
+    copy.compress_type = info.compress_type
+    copy.external_attr = info.external_attr
+    # The size decides whether the entry needs ZIP64 fields.
+    copy.file_size = info.file_size
+    with source.open(info) as reading, target.open(copy, "w") as writing:
+        shutil.copyfileobj(reading, writing, COPY_CHUNK)
+
+
+def _replace_file(path: Path, data: bytes) -> None:
+    """Write a file beside its place, then move it there in one step."""
+    handle, name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".part", dir=path.parent
+    )
+    try:
+        with os.fdopen(handle, "wb") as file:
+            file.write(data)
+        os.replace(name, path)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
 
 
 def prepare_playback(

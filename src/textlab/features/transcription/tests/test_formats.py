@@ -399,6 +399,40 @@ def test_unaligned_words_at_the_edges_of_a_segment():
     )
 
 
+def test_unaligned_words_start_where_the_turn_before_ended():
+    # The player puts the number where the segment table does, not at
+    # 00:00, so the passages stay in order.
+    turns = formats.turns(diarized(IN, {"word": "2024"}, WE))
+    assert [(turn.speaker, turn.start, turn.end) for turn in turns] == [
+        ("SPEAKER_00", 0.0, 0.2),
+        ("UNKNOWN", 0.2, 0.2),
+        ("SPEAKER_00", 1.5, 2.0),
+    ]
+
+
+def test_a_segment_whisperx_could_not_align_keeps_its_speaker_turn():
+    # A segment that alignment failed on has text but no words; the
+    # player showed it, and the speaker tables now have it too.
+    transcript = diarized(IN, WE)
+    transcript.segments.append(
+        {
+            "start": 2.35,
+            "end": 4.1,
+            "text": " Mm-hm, right. ",
+            "words": [],
+            "speaker": "SPEAKER_01",
+        }
+    )
+    assert formats.elan_tsv(transcript) == rows(
+        "Start\tEnd\tSpeaker\tText",
+        "00:00:00.000\t00:00:02.000\tSPEAKER_00\tIn we",
+        "00:00:02.350\t00:00:04.100\tSPEAKER_01\tMm-hm, right.",
+    )
+    table = formats.load_tsv_rows(formats.transcription_csv(transcript))
+    turns = formats.turns(transcript)
+    assert [row["Text"] for row in table] == [turn.text for turn in turns]
+
+
 def test_turns_come_back_from_the_word_table():
     turns = formats.turns_from_table(formats.words_csv(SPEAKERS))
     assert [(turn.speaker_number, turn.text) for turn in turns] == [

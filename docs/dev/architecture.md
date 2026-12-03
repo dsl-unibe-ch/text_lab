@@ -153,6 +153,7 @@ features/transcription/
 ├── models.py          # TranscriptionOptions, Transcript, TranscriptionResult
 ├── audio.py           # decoding, language detection, VAD
 ├── formats.py         # exports (CSV, ELAN, SRT, VTT) and readers
+├── editing.py         # corrected passages: words timed again, exports rebuilt
 ├── whisper_models.py  # model choice per language
 ├── worker.py          # python -m textlab.features.transcription.worker
 ├── cli.py             # batch command (placeholder)

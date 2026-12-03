@@ -1823,6 +1823,87 @@ p.option__title {
   text-underline-offset: 0.2em;
 }
 
+/* Correcting passages. Edit shows on the passage pointed at, in focus or
+   being spoken, so a long transcript does not carry a button on every
+   line; on touch screens it always shows. */
+.result__hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.turn__edit {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--hairline) solid currentColor;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.turn:hover .turn__edit,
+.turn:focus-within .turn__edit,
+.turn--current .turn__edit {
+  opacity: 1;
+}
+
+.turn__edit:hover {
+  color: var(--red-text);
+}
+
+@media (hover: none) {
+  .turn__edit {
+    opacity: 1;
+  }
+}
+
+/* A corrected passage says so; an emptied one stays, marked removed. */
+.turn__mark,
+.turn__text--removed {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.turn--editing {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.turn__form {
+  display: grid;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.turn__input {
+  min-height: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.turn__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.turn__hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
 .plain-text {
   max-height: 28rem;
   overflow-y: auto;

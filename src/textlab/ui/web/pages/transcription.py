@@ -10,8 +10,15 @@ Three ways to use it, as on the Streamlit page:
   result is one ZIP with a folder per recording.
 - **Review a transcript**: a recording and a transcript table Text Lab made
   earlier, uploaded or named by their paths on the cluster, shown in the
-  same player. It needs no GPU, so it starts at once instead of waiting
-  for the transcriptions ahead of it.
+  same player, with the exports written from the table. It needs no GPU,
+  so it starts at once instead of waiting for the transcriptions ahead of
+  it.
+
+In the player of one recording and of a review, each passage can be
+corrected (``/transcription/<job>/passages/<n>``): the passage's words are
+timed again from the old ones (``service.edit_turn``), and the exports are
+written again at once. Their ZIP, which may hold a long recording, is
+packed again when it is downloaded, if a file changed since.
 
 Uploads reach the server only when the form is sent, so the language is
 detected in the job when none is chosen: the worker listens to the first
@@ -21,12 +28,14 @@ detected in the job when none is chosen: the worker listens to the first
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import os
 import shutil
+import threading
 from functools import partial
 from pathlib import Path
 
-from fastapi import Request
+from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse
 from markupsafe import Markup
 from starlette.concurrency import run_in_threadpool
@@ -41,6 +50,8 @@ from textlab.ui.web.jobs import (
     Download,
     Job,
     JobContext,
+    JobRunner,
+    JobState,
     render_card,
     runner_of,
 )
@@ -59,6 +70,13 @@ MAX_SPEAKERS = 50
 
 #: Largest transcript table the review reads, in bytes.
 TABLE_LIMIT = 100 * 1000 * 1000
+
+#: Longest text of one corrected passage, in characters.
+PASSAGE_LIMIT = 10_000
+
+#: Held while the files of a transcript are written: the exports after a
+#: correction, and their ZIP packed again for a download.
+_FILES = threading.Lock()
 
 #: The exports of a transcript: the end of their names, the label of their
 #: download, their media type.
@@ -94,6 +112,12 @@ class Listening:
         source: For a review, the name of the transcript table.
         models: ``(what, model)`` pairs for the Models tab.
         notes: Remarks from the run, such as a skipped speaker step.
+        stem: Stem of the exports' names, which the job's outputs hold;
+            empty where the passages cannot be corrected (Meeting Notes).
+        word_table: Whether the transcript has word times: its exports
+            include the word table, and corrected passages are timed word
+            by word.
+        edited: The numbers of the passages the user corrected.
     """
 
     audio: str
@@ -106,6 +130,14 @@ class Listening:
     source: str = ""
     models: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     notes: list[str] = dataclasses.field(default_factory=list)
+    stem: str = ""
+    word_table: bool = False
+    edited: frozenset[int] = frozenset()
+
+    @property
+    def editable(self) -> bool:
+        """Whether the user can correct the passages."""
+        return bool(self.stem)
 
     @property
     def speakers(self) -> int:
@@ -231,6 +263,271 @@ async def submit(request: Request, session: Checked) -> HTMLResponse:
     else:
         raise uploads.UploadError("Choose what to transcribe.")
     return HTMLResponse(render_card(request, job))
+
+
+@router.get("/transcription/{job_id}/passages/{index}")
+def passage(request: Request, job_id: str, index: int) -> HTMLResponse:
+    """Show a passage of a transcript: the answer to Cancel.
+
+    Args:
+        request: The current request.
+        job_id: The job of the transcript.
+        index: The passage's number, from 0.
+
+    Returns:
+        The passage.
+    """
+    job, view = editable(request, job_id, index)
+    return render_passage(request, job, view, index)
+
+
+@router.get("/transcription/{job_id}/passages/{index}/edit")
+def passage_editor(request: Request, job_id: str, index: int) -> HTMLResponse:
+    """Show a passage of a transcript as a form to correct it.
+
+    Args:
+        request: The current request.
+        job_id: The job of the transcript.
+        index: The passage's number, from 0.
+
+    Returns:
+        The passage, with its text in a text box.
+    """
+    job, view = editable(request, job_id, index)
+    return render_passage(request, job, view, index, editing=True)
+
+
+@router.post("/transcription/{job_id}/passages/{index}")
+async def correct_passage(
+    request: Request, job_id: str, index: int, session: Checked
+) -> HTMLResponse:
+    """Save a corrected passage and write the exports again.
+
+    Args:
+        request: The form: ``text``, the passage's new text, and
+            ``before``, the tag of the text it was opened with
+            (:func:`passage_tag`).
+        job_id: The job of the transcript.
+        index: The passage's number, from 0.
+        session: The session, with its CSRF token checked.
+
+    Returns:
+        The passage as corrected, and out of band the result's facts and
+        its Text tab.
+
+    Raises:
+        UploadError: If the text is too long.
+        HTTPException: If the passage changed since it was opened (409).
+    """
+    job, view = editable(request, job_id, index)
+    form = await uploads.read_form(request, max_files=0, max_fields=5)
+    text = str(form.get("text") or "")
+    if len(text) > PASSAGE_LIMIT:
+        raise uploads.UploadError(
+            f"A passage can hold at most {PASSAGE_LIMIT:,} characters. "
+            "Shorten it."
+        )
+    view = await run_in_threadpool(
+        correct,
+        runner_of(request),
+        job,
+        index,
+        text,
+        str(form.get("before") or ""),
+    )
+    return render_passage(request, job, view, index, changed=True)
+
+
+def editable(
+    request: Request, job_id: str, index: int
+) -> tuple[Job, Listening]:
+    """Return a finished transcript whose passages can be corrected.
+
+    Args:
+        request: The current request.
+        job_id: The job's id.
+        index: The number of the passage to correct, from 0.
+
+    Returns:
+        The job and its result.
+
+    Raises:
+        HTTPException: If there is no such job, it is not a finished
+            transcript of this page, or it has no such passage (404).
+    """
+    job = runner_of(request).get(job_id)
+    view = job.result if job is not None else None
+    if (
+        job is None
+        or job.page != PAGE
+        or job.state is not JobState.DONE
+        or not isinstance(view, Listening)
+        or not view.editable
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="This transcript no longer exists. It may have been "
+            "removed.",
+        )
+    if not 0 <= index < len(view.turns):
+        raise HTTPException(
+            status_code=404, detail="The transcript has no such passage."
+        )
+    return job, view
+
+
+def render_passage(
+    request: Request,
+    job: Job,
+    view: Listening,
+    index: int,
+    *,
+    editing: bool = False,
+    changed: bool = False,
+) -> HTMLResponse:
+    """Answer with a passage of a transcript, shown or as a form.
+
+    Args:
+        request: The current request.
+        job: The job of the transcript.
+        view: Its result.
+        index: The passage's number, from 0.
+        editing: Whether to show the passage as a form to correct it.
+        changed: Whether the passage was just corrected: the result's
+            facts and its Text tab follow out of band.
+
+    Returns:
+        The passage.
+    """
+    return renderer(request).response(
+        request,
+        "transcription/passage.html",
+        job=job,
+        view=view,
+        index=index,
+        editing=editing,
+        changed=changed,
+        tag=passage_tag(view.turns[index]),
+        limit=PASSAGE_LIMIT,
+    )
+
+
+def passage_tag(turn: service.Turn) -> str:
+    """Return a tag of a passage's text, sent back when it is saved.
+
+    A passage saved from a form opened before another tab changed it is
+    refused, instead of undoing that change.
+
+    Args:
+        turn: The passage.
+
+    Returns:
+        A short digest of its text.
+    """
+    return hashlib.sha256(turn.text.encode("utf-8")).hexdigest()[:16]
+
+
+def correct(
+    runner: JobRunner, job: Job, index: int, text: str, before: str
+) -> Listening:
+    """Give a passage new text and write the transcript's exports again.
+
+    Args:
+        runner: The session's job runner.
+        job: The job of the transcript.
+        index: The passage's number, from 0.
+        text: The passage's new text; empty removes it from the exports.
+        before: The tag of the text the user corrected.
+
+    Returns:
+        The transcript as corrected (the job's result).
+
+    Raises:
+        HTTPException: If the passage changed since it was opened (409),
+            or the job was removed (404).
+    """
+    with _FILES:
+        view = job.result
+        turn = view.turns[index]
+        if before != passage_tag(turn):
+            raise HTTPException(
+                status_code=409,
+                detail="This passage was changed in another tab or window. "
+                "Reload the page to see the change, then correct it again.",
+            )
+        corrected = service.edit_turn(
+            turn, text, spaced=view.spaced, timed=view.word_table
+        )
+        if corrected == turn:
+            return view
+        turns = list(view.turns)
+        turns[index] = corrected
+        view = dataclasses.replace(
+            view, turns=turns, edited=view.edited | {index}
+        )
+        if runner.get(job.id) is not job:
+            raise HTTPException(
+                status_code=404,
+                detail="This transcript was removed.",
+            )
+        write_exports(view, job.outputs)
+        runner.amend(job, view)
+        return view
+
+
+def write_exports(view: Listening, folder: Path) -> dict[str, Path]:
+    """Write the exports of a transcript from its passages.
+
+    Args:
+        view: The transcript, as the player shows it.
+        folder: Where to write them, the job's outputs.
+
+    Returns:
+        The files by name, in download order.
+    """
+    transcript = service.transcript_from_turns(
+        view.turns, view.stem, duration=view.duration
+    )
+    return service.save_transcript_files(
+        transcript, folder, view.stem, words=view.word_table
+    )
+
+
+def offer_exports(
+    context: JobContext, files: dict[str, Path], archive: Path
+) -> None:
+    """Offer a transcript's exports and their ZIP on the job's card.
+
+    The ZIP is packed again when it is downloaded, if the user corrected
+    the transcript since.
+
+    Args:
+        context: The job's context.
+        files: The exports by name.
+        archive: Their ZIP.
+    """
+    for file_name, file_path in files.items():
+        context.offer(export(file_name, file_path))
+    context.offer(
+        Download(
+            archive.name,
+            "All files",
+            "application/zip",
+            path=archive,
+            prepare=partial(pack_again, archive, dict(files)),
+        )
+    )
+
+
+def pack_again(archive: Path, files: dict[str, Path]) -> None:
+    """Pack a transcript's ZIP again if its exports changed since.
+
+    Args:
+        archive: The ZIP.
+        files: The exports in it by name.
+    """
+    with _FILES:
+        service.refresh_zip(archive, files)
 
 
 def languages() -> list[tuple[str, str, str]]:
@@ -587,16 +884,14 @@ def transcribe_one(
     files = service.save_transcript_files(transcript, context.outputs, stem)
     archive = context.outputs / f"{stem}_outputs.zip"
     contents = dict(files)
+    stored = set()
     if playback.wav is not None:
         contents[playback.wav.name] = playback.wav
-    service.save_zip(contents, archive)
+        stored.add(playback.wav.name)
+    service.save_zip(contents, archive, stored=stored)
     if playback.wav is not None:
         playback.wav.unlink()
-    for file_name, file_path in files.items():
-        context.offer(export(file_name, file_path))
-    context.offer(
-        Download(archive.name, "All files", "application/zip", path=archive)
-    )
+    offer_exports(context, files, archive)
     context.offer(recording(playback))
 
     return Listening(
@@ -614,6 +909,8 @@ def transcribe_one(
             *result.notes,
             *(f"{item.name}: {item.reason}." for item in result.skipped),
         ],
+        stem=stem,
+        word_table=True,
     )
 
 
@@ -712,6 +1009,10 @@ def review(
 ) -> Listening:
     """Prepare a recording for the player, beside a transcript.
 
+    The exports are written from the transcript, named after the
+    recording, so that corrections have files to go to; a segment table
+    has no word times, so it gives no word table.
+
     Args:
         audio: The recording, in the job's inputs or on the cluster.
         audio_name: Its name.
@@ -722,21 +1023,26 @@ def review(
     Returns:
         What the player shows.
     """
+    stem = service.base_name(audio_name)
     context.report(Progress("Preparing the recording for the player"))
     playback = service.prepare_playback(
-        audio,
-        context.outputs,
-        service.base_name(audio_name),
-        cancel=context.cancel,
+        audio, context.outputs, stem, cancel=context.cancel
     )
-    context.offer(recording(playback))
-    return Listening(
+    context.check_cancelled()
+    view = Listening(
         audio=playback.path.name,
         duration=playback.duration_seconds,
         levels=playback.levels,
         turns=turns,
         source=table_name,
+        stem=stem,
+        word_table=any(turn.words for turn in turns),
     )
+    files = write_exports(view, context.outputs)
+    archive = service.save_zip(files, context.outputs / f"{stem}_outputs.zip")
+    offer_exports(context, files, archive)
+    context.offer(recording(playback))
+    return view
 
 
 def export(file_name: str, path: Path) -> Download:

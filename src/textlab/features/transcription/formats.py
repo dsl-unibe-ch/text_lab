@@ -6,7 +6,8 @@ import table, SubRip and WebVTT subtitles and plain text. Tables are
 tab-separated even when named ``.csv``, as before. The readers load a
 segment or word table for the review mode and for summarization.
 :func:`turns` and :func:`turns_from_table` give the passages an audio
-player shows next to the recording.
+player shows next to the recording; ``editing.transcript_from_turns``
+turns them back into a transcript.
 """
 
 from __future__ import annotations
@@ -342,11 +343,23 @@ def _speaker_turns(segments: list[dict[str, Any]]) -> Iterator[list[Any]]:
     numbers) without times and without a speaker; they keep their place
     in the text. A turn starts at its first timed word and ends at its
     last; a turn with no timed word at all starts and ends where the turn
-    before it in the segment ended, or at the segment's start.
+    before it in the segment ended, or at the segment's start. A segment
+    without words (WhisperX could not align it) is one turn with the
+    segment's times, text and speaker, as :func:`turns` shows it.
     """
     for segment in segments:
         words = segment.get("words", [])
         if not words:
+            text = str(segment.get("text", "")).strip()
+            if text:
+                start = _time(segment.get("start")) or 0.0
+                end = _time(segment.get("end"))
+                yield [
+                    format_time(start),
+                    format_time(start if end is None else end),
+                    segment.get("speaker") or UNKNOWN_SPEAKER,
+                    text,
+                ]
             continue
         previous_end = _time(segment.get("start")) or 0.0
         for speaker, part in _runs(
@@ -477,10 +490,19 @@ def turns(transcript: Transcript) -> list[Turn]:
                 )
             )
             continue
+        # A run of words without times (an unaligned number) starts and
+        # ends where the run before it ended, as in the segment table.
+        previous_end = _time(segment.get("start")) or 0.0
         for speaker, part in _runs(
             words, lambda word: word.get("speaker") or UNKNOWN_SPEAKER
         ):
-            found.append(_turn(None, None, None, part, speaker))
+            turn = _turn(None, None, None, part, speaker)
+            if all(word.start is None for word in turn.words):
+                turn = dataclasses.replace(
+                    turn, start=previous_end, end=previous_end
+                )
+            found.append(turn)
+            previous_end = turn.end
     return _numbered(found)
 
 

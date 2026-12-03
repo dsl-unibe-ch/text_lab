@@ -1,0 +1,24 @@
+{#- Parts of a transcript's result that change when a passage is
+  corrected: the facts about it and the plain text. The answer to a
+  correction sends them again out of band (oob), by their ids. -#}
+
+{#- What the result is: its language or source, length, speakers, words. -#}
+{% macro facts(job, view, oob=false) %}
+<ul class="facts" id="{{ job.id }}-facts" aria-label="About the result"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if view.language %}<li>{{ view.language }}{% if view.detected %}, detected{% endif %}</li>{% endif %}
+  {% if view.source %}<li>{{ view.source }}</li>{% endif %}
+  <li>{{ view.duration | media_time }} of audio</li>
+  {% if view.speakers %}<li>{{ view.speakers }} speaker{{ "s" if view.speakers != 1 }}</li>{% endif %}
+  <li>{{ "{:,}".format(view.words) }} word{{ "s" if view.words != 1 }}</li>
+  {% if view.edited %}<li>{{ view.edited | length }} passage{{ "s" if view.edited | length != 1 }} corrected</li>{% endif %}
+</ul>
+{% endmacro %}
+
+{#- The transcript as plain text, one paragraph per passage. -#}
+{% macro plain_text(job, view, oob=false) %}
+<div class="plain-text" id="{{ job.id }}-plain"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for turn in view.turns if turn.text %}
+  <p>{% if turn.speaker_number %}<span class="speaker speaker--{{ (turn.speaker_number - 1) % 4 + 1 }}">Speaker {{ turn.speaker_number }}</span> {% endif %}{{ turn.text }}</p>
+  {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{#- One passage of a transcript, the answer to Edit (editing: the form),
+  Cancel and Save (the passage). After a correction (changed) the result's
+  facts and its Text tab follow out of band. -#}
+{% from "transcription/parts.html" import facts, plain_text %}
+{% import "components/player.html" as player with context %}
+{% set turn = view.turns[index] %}
+{% set edit = root ~ "/transcription/" ~ job.id ~ "/passages/" %}
+{% if editing %}
+{{ player.editor(turn, index, edit, tag, limit) }}
+{% else %}
+{{ player.passage(view, turn, index, edit=edit) }}
+{% endif %}
+{% if changed %}
+{{ facts(job, view, oob=true) }}
+{{ plain_text(job, view, oob=true) }}
+{% endif %}
