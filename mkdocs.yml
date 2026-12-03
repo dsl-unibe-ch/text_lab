@@ -32,6 +32,7 @@ theme:
     - content.code.copy      
   logo: assets/text_lab_logo.png
   favicon: assets/icon.png
+  custom_dir: mkdocs_overrides
 
 # Navigation Structure
 nav:
@@ -62,3 +63,8 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
   - attr_list
+
+extra:
+  analytics:
+    provider: custom
+    website_id: 37b261c0-5c9d-4491-b9b6-8a5c7dc0e43b

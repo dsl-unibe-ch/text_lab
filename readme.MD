@@ -79,6 +79,7 @@ Each feature's processing logic (backend) is separate from the pages (frontend).
 - `scripts/`: developer scripts, such as running the tests on a compute node.
 - `tests/`: cross-cutting tests; each feature keeps its own tests in its `tests/` folder.
 - `docs/`: MkDocs site with the user guide and the developer guide.
+- `mkdocs_overrides/`: MkDocs template overrides
 - `manifest.yml`, `form.yml`, `submit.yml.erb`, `template/`: Open OnDemand app files. `template/script.sh.erb` starts the app, through the launcher `src/textlab/ui/launch.py`.
 
 ---
