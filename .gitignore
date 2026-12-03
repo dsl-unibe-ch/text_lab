@@ -28,3 +28,9 @@ textlab-tests-*.out
 
 # Developer overrides for a sandbox app (see template/dev.env.example).
 template/dev.env
+
+# Built documentation
+site/
+
+# Local virtual environment
+.venv/
