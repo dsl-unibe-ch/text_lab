@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import masthead, section_head, dropzone with context %}
 {% block title %}Transcription{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static('css/pages/transcription.css') }}">{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/transcription/") }}

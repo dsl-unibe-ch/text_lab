@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import section_head, spec with context %}
 {% block title %}Home{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static('css/pages/home.css') }}">{% endblock %}
 {% block content %}
 <section class="intro" aria-labelledby="intro-title">
   <div>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import notice with context %}
 {% block title %}Chat{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static('css/pages/chat.css') }}">{% endblock %}
 {#- The disclaimer is under the message box instead. -#}
 {% block footer %}{% endblock %}
 {% block content %}

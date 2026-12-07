@@ -1,0 +1,34 @@
+/*
+ * Utilities: small layout helpers any template may add, such as stack
+ * and cluster. Loaded before the components, so a component's own rule
+ * wins where both set the same property.
+ */
+
+/* ---- Helpers ---------------------------------------------------------- */
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.stack-lg {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ink-2);
+}

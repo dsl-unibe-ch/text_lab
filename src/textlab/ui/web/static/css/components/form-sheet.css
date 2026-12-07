@@ -1,0 +1,146 @@
+/*
+ * The form sheet, its numbered steps and switchers. A shared component:
+ * head.html loads it on every page.
+ */
+
+/* ---- The form sheet and its numbered steps ---------------------------- */
+
+.sheet {
+  border: var(--hairline) solid var(--rule);
+  border-top: 3px solid var(--ink);
+  background: var(--sheet);
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding: 0 var(--space-6);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.switcher__option {
+  position: relative;
+  display: flex;
+}
+
+.switcher__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switcher__option span {
+  margin-bottom: -1px;
+  padding: var(--space-4) 0 0.85rem;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-3);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.switcher__option:hover span {
+  color: var(--ink);
+}
+
+.switcher__option input:checked + span {
+  border-bottom-color: var(--red);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.switcher__option input:focus-visible + span {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* A small switcher inside a form or result: two or three words. */
+.switcher--inline {
+  gap: 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.switcher--inline .switcher__option span {
+  padding: 0.2rem 0;
+  border-bottom-width: 2px;
+  font-size: var(--text-sm);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-7);
+  padding: var(--space-6);
+}
+
+.step + .step {
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.step__num {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--red-text);
+}
+
+.step__title {
+  font-size: 1.125rem;
+}
+
+.step__hint {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.step__body {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.sheet__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: var(--hairline) solid var(--rule);
+  background: var(--paper);
+}
+
+.sheet__note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 860px) {
+  .switcher {
+    gap: 0 var(--space-5);
+    padding: 0 var(--space-4);
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .sheet__submit {
+    padding: var(--space-4);
+  }
+
+  .sheet__submit .btn {
+    width: 100%;
+  }
+}

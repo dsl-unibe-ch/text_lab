@@ -1,0 +1,16 @@
+/*
+ * What htmx shows while a request runs. A shared component: head.html
+ * loads it on every page.
+ */
+
+/* ---- htmx ------------------------------------------------------------- */
+
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity var(--speed);
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}

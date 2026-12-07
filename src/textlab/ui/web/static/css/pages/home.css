@@ -1,0 +1,234 @@
+/*
+ * Home. Loaded only by templates/pages/home.html.
+ */
+
+/* ---- Home ------------------------------------------------------------- */
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-6) var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--rule-heavy) solid var(--ink);
+}
+
+.intro__kicker {
+  margin-bottom: var(--space-4);
+}
+
+.intro__title {
+  font-size: var(--text-display);
+  font-stretch: var(--condensed);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+
+.intro__lead {
+  max-width: 34ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink-2);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The tools, as a catalogue: groups, numbers, names, what they do. */
+.catalog {
+  border-top: var(--rule-heavy) solid var(--ink);
+}
+
+.catalog__group {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.catalog__group-name {
+  padding-top: 1.45rem;
+}
+
+.catalog__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog__list li + li {
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.catalog__link {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(9rem, 15rem) minmax(0, 1fr) 1.5rem;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--speed);
+}
+
+.catalog__link:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.catalog__num {
+  color: var(--red-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.catalog__name {
+  font-size: 1.5rem;
+  font-stretch: var(--condensed);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.catalog__link:hover .catalog__name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.catalog__text {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.catalog__go {
+  align-self: center;
+  color: var(--ink-3);
+  transition: transform var(--speed), color var(--speed);
+}
+
+.catalog__link:hover .catalog__go {
+  color: var(--red);
+  transform: translateX(3px);
+}
+
+@media (max-width: 860px) {
+  .catalog__group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog__group-name {
+    padding-top: var(--space-3);
+  }
+
+  .catalog__link {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .catalog__text {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .catalog__go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* Recent jobs on Home: one line each. */
+.ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--hairline) solid var(--ink);
+}
+
+.ledger__item {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 10rem 11rem 1rem;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: 0.7rem var(--space-1);
+  border-bottom: var(--hairline) solid var(--rule);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.ledger__empty {
+  padding: 0.7rem var(--space-1);
+  border-bottom: var(--hairline) solid var(--rule);
+  color: var(--ink-3);
+}
+
+.ledger__item:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.ledger__name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger__page,
+.ledger__when {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.ledger__when {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 860px) {
+  .ledger__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ledger__page,
+  .ledger__item > .icon {
+    display: none;
+  }
+
+  .ledger__when {
+    grid-column: 1 / -1;
+  }
+}
+
+.colophon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-5) var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--rule-heavy) solid var(--ink);
+}
+
+.colophon__item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.colophon__item p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.colophon__item a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  font-weight: 600;
+}

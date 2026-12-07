@@ -1,0 +1,33 @@
+/*
+ * The error page. Loaded only by templates/error.html.
+ */
+
+/* ---- Error page ------------------------------------------------------- */
+
+.error-page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+}
+
+.error-page__code {
+  margin: 0;
+  color: var(--red);
+  font-size: clamp(5rem, 3rem + 9vw, 10rem);
+  font-stretch: 75%;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+}
+
+.error-page__title {
+  font-size: var(--text-title);
+  font-stretch: var(--condensed);
+  letter-spacing: -0.02em;
+}
+
+.error-page__text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+}

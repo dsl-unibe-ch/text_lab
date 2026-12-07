@@ -575,7 +575,8 @@ def test_the_key_has_the_colours_the_graph_is_drawn_in():
         Path(pages.__file__).parent.parent
         / "static"
         / "css"
-        / "components.css"
+        / "pages"
+        / "knowledge-graph.css"
     ).read_text()
     for name, colour in {
         "paper": graphs.PAPER_COLOR,

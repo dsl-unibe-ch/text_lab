@@ -1,0 +1,40 @@
+/*
+ * Tabs. A shared component: head.html loads it on every page.
+ */
+
+/* ---- Tabs ------------------------------------------------------------- */
+
+.tabs__list {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.tabs__tab {
+  margin-bottom: -1px;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--ink);
+}
+
+.tabs__tab[aria-selected="true"] {
+  border-bottom-color: var(--red);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tabs__panel {
+  padding-top: var(--space-4);
+}

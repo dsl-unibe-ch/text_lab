@@ -1,7 +1,8 @@
 {#- The layout of every page after login: the index of pages on the left,
   the status bar on top, the footer with the disclaimer.
 
-  Pages extend it and fill the blocks "title" and "content"; they set
+  Pages extend it and fill the blocks "title" and "content", and
+  "styles" with a link to their own style sheet (css/pages/); they set
   page_id, which names the page's jobs in the event stream (or
   stream_page, if its jobs are named otherwise, as Chat's by their
   conversation). A page that
@@ -16,6 +17,7 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "historyCacheSize": 0}'>
   <title>{% block title %}{% endblock %} · Text Lab</title>
   {% include "partials/head.html" %}
+  {% block styles %}{% endblock %}
   <script src="{{ static('vendor/htmx-2.0.11.min.js') }}" defer></script>
   <script src="{{ static('js/app.js') }}" defer></script>
 </head>

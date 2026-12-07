@@ -34,7 +34,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
 | `pages/` | One module per page (`home`, `transcription`, `meeting_notes`, `translation`, `ocr` with its tools `ocr_handwriting` and `ocr_huggingface` in modules of their own, `topic_modeling` with its charts in `topic_charts`, `chat`, `visualize_data`, `knowledge_graph`), and `TOOLS`, the navigation |
 | `templates/` | `base.html` (layout), `components/macros.html`, `components/player.html` (the audio player) and `components/analysis.html` (the data agents' charts and statistics), `jobs/`, one folder per page (`pages/` for Home, `transcription/`, `meeting_notes/`, `translation/`, `ocr/`, `topic_modeling/`, `chat/`, `visualize_data/`, `knowledge_graph/`) |
-| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `components.css`), `js/` (`app.js`, `theme.js`), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
+| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `utilities.css`, `components/` shared by the pages, `pages/` one per page; see [Style sheets](#style-sheets)), `js/` (`app.js`, `theme.js`), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
 
 ### Links
 
@@ -288,6 +288,51 @@ steps, jobs are records in a ledger, downloads are file listings. Keep to
 these patterns, and to the tokens in `static/css/tokens.css`, rather than
 adding cards, shadows or icons.
 
+### Style sheets
+
+`static/css/` mirrors `templates/`:
+
+| File | What it holds | Loaded by |
+|---|---|---|
+| `fonts.css`, `tokens.css` | The fonts; colours, spacing and type as custom properties, light and dark | `partials/head.html`, every page |
+| `layout.css` | Base element styles and the frame: index, status bar, footer, the sheet of the pages without login | `partials/head.html`, every page |
+| `utilities.css` | Small layout helpers (`stack`, `cluster`, `muted`) | `partials/head.html`, every page |
+| `components/*.css` | One file per shared component: `buttons.css`, `fields.css`, `records.css` (jobs), `player.css` (the audio player), `prose.css` (Markdown from models), `analysis.css` (the data agents' results) and so on | `partials/head.html`, every page |
+| `pages/*.css` | One file per page (`ocr.css`, `chat.css`, ...): what only that page's templates use | that page's template, in the block `styles` |
+
+Where a style goes:
+
+- A class that only one page's templates use goes into that page's sheet,
+  `pages/<page>.css`.
+- A class that two pages use, or that a shared template uses (`base.html`,
+  `components/`, `jobs/`, `partials/`), goes into a sheet in `components/`.
+  A test fails otherwise, since a page's own sheet is not loaded elsewhere.
+- A new component gets a file of its own, linked in `partials/head.html`;
+  a new page gets one too, linked from its page template:
+
+  ```jinja
+  {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/my-page.css') }}">{% endblock %}
+  ```
+
+The order of the links is the cascade order: tokens, frame, utilities,
+the components in their order in `head.html`, then the page's own sheet,
+so a page's rule wins over a component's of the same specificity. Each
+file is linked rather than imported with `@import`, so `static()` gives it
+its own version and browsers cache it until it changes.
+
+Within a file, styles follow these rules (some checked by tests):
+
+- Class names follow BEM: a block (`record`), its elements
+  (`record__title`) and modifiers (`record--failed`); state classes that
+  `app.js` sets begin with `is-` (`is-playing`).
+- Each class is styled in one section only: a section starts with
+  `/* ---- Title ---- */`, and its title is unique across the files.
+- Selectors stay flat: classes, no IDs. `!important` only in the base
+  rules of `layout.css` that must always win (the `hidden` attribute,
+  text for screen readers only, reduced motion).
+- Values come from the tokens; a raw colour or size needs a reason.
+- A comment above a rule says what it is for when the name does not.
+
 ### The audio player
 
 The macros in `templates/components/player.html` make a player: `controls`
@@ -398,6 +443,7 @@ with the model faked (`test_chat_page.py`), Visualize Data with the agents
 faked (`test_visualize_data_page.py`), Knowledge Graph with the reading
 and the model faked (`test_knowledge_graph_page.py`) and the rules (`test_rules.py`,
 among them that each section of the style sheets styles classes of its
-own, so a page's styles cannot reach another page). The fake transcription backend is the `backend` fixture
+own, so a page's styles cannot reach another page, and that a page's own
+sheet styles only classes of that page's templates). The fake transcription backend is the `backend` fixture
 in `conftest.py`. The launcher and the Open OnDemand files are tested in
 `tests/test_launch.py` at the repository root.

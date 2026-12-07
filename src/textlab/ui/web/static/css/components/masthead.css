@@ -1,0 +1,68 @@
+/*
+ * The masthead: the head of a page. A shared component: head.html loads
+ * it on every page.
+ */
+
+/* ---- Masthead: the head of a page ------------------------------------- */
+
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-7);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--rule-heavy) solid var(--ink);
+}
+
+.masthead__kicker {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.masthead__num {
+  color: var(--red-text);
+}
+
+.masthead__title {
+  font-size: var(--text-title);
+  font-stretch: var(--condensed);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.masthead__lead {
+  max-width: 48ch;
+  margin: var(--space-4) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+.masthead__aside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: 0.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: var(--hairline) solid var(--ink);
+}
+
+.masthead__aside:hover {
+  color: var(--red-text);
+  border-color: var(--red-text);
+}
+
+@media (max-width: 600px) {
+  .masthead {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--space-6);
+  }
+
+  .masthead__aside {
+    justify-self: start;
+  }
+}
