@@ -1,0 +1,51 @@
+# Citation metadata for Text Lab (https://citation-file-format.github.io/).
+# GitHub shows it as "Cite this repository"; Zenodo reads it when it
+# archives a GitHub release. The version and release date come from the
+# release itself, so they are not repeated here.
+cff-version: 1.2.0
+message: >-
+  If you use Text Lab in your research, please cite it as below.
+  Please also cite the models that made your results: Text Lab lists
+  them with each result.
+type: software
+title: "Text Lab: Secure NLP and LLM Workflows for Researchers on HPC"
+abstract: >-
+  Text Lab is a suite of natural language processing and large language
+  model tools for researchers, run on the University of Bern's
+  high-performance computing cluster (UBELIX) through Open OnDemand. It
+  offers transcription with speaker diarization, OCR of printed text and
+  historic handwriting, translation of documents, meeting notes,
+  knowledge graphs of scientific papers, topic modeling, chat with local
+  language models and data visualisation, without writing code. All
+  models run on university hardware, in the user's own Slurm job, so no
+  data is sent to external services.
+authors:
+  - given-names: Ahmad
+    family-names: Alhineidi
+    affiliation: "Data Science Lab, University of Bern"
+repository-code: "https://github.com/dsl-unibe-ch/text_lab"
+url: "https://text-lab.dsl.unibe.ch/"
+license: MIT
+keywords:
+  - natural language processing
+  - large language models
+  - transcription
+  - OCR
+  - translation
+  - high-performance computing
+  - Open OnDemand
+  - research software
+references:
+  - type: generic
+    title: "Text Lab: Secure NLP and LLM Workflows for Researchers on HPC"
+    authors:
+      - given-names: Ahmad
+        family-names: Alhineidi
+        affiliation: "Data Science Lab, University of Bern"
+    medium: Poster
+    conference:
+      name: "Research Software Engineering Conference 2026 (RSECon26)"
+      city: Sheffield
+      country: GB
+    year: 2026
+    doi: 10.5281/zenodo.22069599

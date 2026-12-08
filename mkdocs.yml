@@ -38,6 +38,7 @@ theme:
 nav:
   - Home: index.md
   - Launching Text Lab: launch.md
+  - Citing Text Lab: cite.md
   - Features:
     - Transcription: transcription.md
     - OCR: ocr.md

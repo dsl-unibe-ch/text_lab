@@ -84,6 +84,24 @@ Each feature's processing logic (backend) is separate from the pages (frontend).
 
 ---
 
+## Citing Text Lab
+
+If you use Text Lab in your research, please cite it: see
+[Citing Text Lab](https://text-lab.dsl.unibe.ch/cite/) for the citation in
+text and BibTeX, or use **Cite this repository** on GitHub, which reads
+[`CITATION.cff`](CITATION.cff). Please also cite the models that made your
+results; Text Lab lists them with each result.
+
+---
+
+## Contributors
+
+Text Lab is developed by Ahmad Alhineidi at the Data Science Lab of the
+University of Bern. Viktor Kovtun, Matteo Boi, Ana Stojiljkovic, Alexander
+Kashev and David Joel Herrmann contributed to it.
+
+---
+
 ## Support & Further Information
 
 Maintained by the Data Science Lab (DSL) at the University of Bern.  
