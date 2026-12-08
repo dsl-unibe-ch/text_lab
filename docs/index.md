@@ -38,6 +38,11 @@ If you encounter issues, need any data science, research IT support, or have que
 
 If you'd like to be informed about updates and changes to Text Lab, please subscribe to the following [Mailing List](https://listserv.unibe.ch/mailman/listinfo/text-lab-announcement.dsl)
 
+## Citing Text Lab
+
+If Text Lab helped with your research, please cite it: see
+[Citing Text Lab](cite.md).
+
 ## General Disclaimer (Applies to All Features)
 
 The use of Text Lab and its featured tools is provided "AS IS."
