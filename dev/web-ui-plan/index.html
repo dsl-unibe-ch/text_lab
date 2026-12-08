@@ -1,0 +1,1904 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the Text Lab NLP Service at University of Bern">
+      
+      
+      
+        <link rel="canonical" href="https://text-lab.dsl.unibe.ch/dev/web-ui-plan/">
+      
+      
+        <link rel="prev" href="../data-handling/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/icon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Web UI Plan - Text Lab Guide</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  <script defer src="https://umami.dsl.unibe.ch/script-umami.js" data-website-id="37b261c0-5c9d-4491-b9b6-8a5c7dc0e43b" data-errors="true"></script>
+<script defer src="https://umami.dsl.unibe.ch/recorder.js" data-website-id="37b261c0-5c9d-4491-b9b6-8a5c7dc0e43b"></script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#web-ui-migration-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Text Lab Guide" class="md-header__button md-logo" aria-label="Text Lab Guide" data-md-component="logo">
+      
+  <img src="../../assets/text_lab_logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Text Lab Guide
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Web UI Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/dsl-unibe-ch/text_lab" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dsl-unibe-ch/text_lab
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../launch/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Launching Text Lab
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../cite/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Citing Text Lab
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../transcription/" class="md-tabs__link">
+          
+  
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Text Lab Guide" class="md-nav__button md-logo" aria-label="Text Lab Guide" data-md-component="logo">
+      
+  <img src="../../assets/text_lab_logo.png" alt="logo">
+
+    </a>
+    Text Lab Guide
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/dsl-unibe-ch/text_lab" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dsl-unibe-ch/text_lab
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../launch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Launching Text Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing Text Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transcription/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transcription
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ocr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../translate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meeting_notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meeting Notes Generator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge_graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_modeling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic Modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../visualize_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visualize Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web UI Plan
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web UI Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-page-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a page works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jobs-and-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jobs and the GPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deployment-and-the-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment and the switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-rebuilt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is rebuilt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#risks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Risks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-page-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a page works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jobs-and-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jobs and the GPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deployment-and-the-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment and the switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-rebuilt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is rebuilt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#risks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Risks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="web-ui-migration-plan">Web UI migration plan</h1>
+<div class="admonition note">
+<p class="admonition-title">Status</p>
+<p>Plan agreed on 26 November 2026; phase 0 done the same day (see
+<a href="#phase-0-results">Phase 0 results</a>). Phase 1 built the foundation, the
+launcher and the redeployment files, and the mockups of Home and
+Transcription were agreed on 27 November (see
+<a href="#phase-1-progress">Phase 1 progress</a>). Phase 2, the pilot, was tried
+in the sandbox and committed on 27 November (see
+<a href="#phase-2-progress">Phase 2 progress</a>). Phase 3 started with Meeting
+Notes; every page followed, each tried in the sandbox and committed,
+the last, Knowledge Graph, on 27 November, followed by a
+<a href="#clean-up-before-the-switch">clean-up</a> (see
+<a href="#phase-3-progress">Phase 3 progress</a>). Phase 4, the switch, ended on
+1 December 2026 (see
+<a href="#phase-4-the-switch">Phase 4: the switch</a>): users work in the web UI,
+and Streamlit remains as a fallback. The page records how the
+migration went.</p>
+</div>
+<p>Text Lab's user interface moves from Streamlit to a web UI built with
+<a href="https://fastapi.tiangolo.com/">FastAPI</a>, Jinja2 templates and
+<a href="https://htmx.org/">HTMX</a>, with a fresh, modern and responsive design. The
+backend (<code>features/</code>, <code>common/</code>) stays as it is: since version 3.0.0 every
+page calls only its feature's <code>service.py</code>, and the new pages do the same.</p>
+<h2 id="why">Why</h2>
+<ul>
+<li><strong>Long runs tie up the page.</strong> A Streamlit page runs a transcription or
+  an OCR batch inside the page script: the tab has to stay open until the
+  run ends, and reloading the page loses its result.</li>
+<li><strong>Two runs can break each other.</strong> Starting a feature releases the GPU
+  for it (<code>gpu_manager.prepare_gpu</code>), which stops the GPU workers of other
+  features, including a run still going in another browser tab.</li>
+<li><strong>Every click reruns the page script</strong>, which makes pages slow and their
+  state fragile (session-state keys, <code>st.rerun</code>).</li>
+<li><strong>The look is Streamlit's.</strong> Layout, components and behaviour on small
+  screens can hardly be changed beyond what Streamlit offers.</li>
+<li><strong>Pages cannot be tested.</strong> Tests can only read the page sources; the
+  routes of a web app can be called and checked with FastAPI's test client.</li>
+</ul>
+<h2 id="decisions">Decisions</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Decision</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How users switch</td>
+<td><strong>At once</strong>, when every page exists in the new UI. Streamlit stays selectable for one release as a rollback, then it is removed</td>
+<td>A fresh design next to Streamlit pages would feel like two apps, and keeping two UIs doubles every UI change</td>
+</tr>
+<tr>
+<td>How it is built</td>
+<td><strong>Page by page on one local branch</strong> (<code>feat/web-ui</code>), committed per phase or page, merged into <code>main</code> once every page exists; then one release and one HPC redeploy</td>
+<td>One developer, no reviewers to wait for; production is stable and <code>main</code> sees no changes meanwhile (should a fix land on <code>main</code>, merge it into the branch)</td>
+</tr>
+<tr>
+<td>Design</td>
+<td><strong>Fresh</strong>: modern, responsive, easy to use, accessible</td>
+<td></td>
+</tr>
+<tr>
+<td>Long runs</td>
+<td><strong>Background jobs</strong>, one GPU job at a time, results kept for the session</td>
+<td>Users can leave or reload a page, and runs can no longer take the GPU from each other</td>
+</tr>
+<tr>
+<td>First pages</td>
+<td><strong>Home and Transcription</strong></td>
+<td>Transcription has the cleanest service: a worker process, progress reports and cancelling</td>
+</tr>
+</tbody>
+</table>
+<p>Considered and rejected:</p>
+<ul>
+<li><strong>Both UIs in one server.</strong> Streamlit 1.61's <code>st.App</code> can mount other
+  routes, so FastAPI pages could replace Streamlit pages one at a time. That
+  only helps a page-by-page switch, which mixes two designs.</li>
+<li><strong>Streamlit as a permanent second option</strong>: two UIs to keep working for
+  every change.</li>
+</ul>
+<p>During the migration the Streamlit pages get bug fixes only. New behaviour
+goes into the services, where both UIs use it, or into the new pages.</p>
+<h2 id="architecture">Architecture</h2>
+<div class="highlight"><pre><span></span><code>src/textlab/ui/
+├── launch.py          # starts the UI that TEXT_LAB_UI names
+├── streamlit/         # the current UI, removed after the switch
+└── web/
+    ├── app.py         # app factory: routes, middleware, static files
+    ├── auth.py        # login with the session password, cookie, CSRF
+    ├── jobs.py        # job queue, progress, cancelling, SSE
+    ├── uploads.py     # streams uploads into the job workspace
+    ├── render.py      # templates, icons, links from the base path
+    ├── settings.py    # the server's settings
+    ├── server.py      # uvicorn, started by the launcher
+    ├── pages/         # one module per page: its routes; the navigation
+    ├── templates/     # Jinja2: base layout, components, one folder per page
+    ├── static/
+    │   ├── css/       # tokens, layout; components/ shared, pages/ one per page
+    │   ├── js/        # app.js (live updates, forms), theme.js
+    │   └── vendor/    # htmx, icons, later plotly.js (pinned)
+    ├── tests/
+    └── README.md      # how a page is built
+</code></pre></div>
+<h3 id="how-a-page-works">How a page works</h3>
+<ol>
+<li><code>GET /transcription</code> returns the whole page: the base layout
+   (navigation, header, job indicator) around the page's template.</li>
+<li>The form is sent with HTMX (<code>hx-post</code>, multipart). The route checks the
+   options, streams the upload into the workspace, submits a job and returns
+   a job card for the page's result area.</li>
+<li>The page follows its jobs over server-sent events (SSE), in one stream
+   for all of them (<code>/events?page=&lt;id&gt;</code>; <a href="#phase-0-results">phase 0</a> shows
+   why). <code>static/js/app.js</code> opens it while one of the session's jobs waits
+   or runs, and closes it when the server says that none does. Each event
+   carries the changed job cards and the job indicator as out-of-band
+   fragments; the card of a finished job holds its result.</li>
+<li>Downloads are plain links (<code>/jobs/&lt;id&gt;/files/&lt;name&gt;</code>).</li>
+</ol>
+<p>Rules, checked by tests as for the Streamlit pages today:</p>
+<ul>
+<li>A page module imports only the features' <code>service</code> modules, and uses
+  only the names they export in <code>__all__</code>. What a page needs beyond that
+  goes into the service.</li>
+<li>No processing in routes or templates.</li>
+<li>No inline scripts: JavaScript lives in files under <code>static/</code>.</li>
+</ul>
+<h3 id="server">Server</h3>
+<ul>
+<li>uvicorn with one worker process: logins, jobs and results live in
+  memory, and each Open OnDemand session has one user.</li>
+<li>Routes that call services are plain <code>def</code> functions, which FastAPI runs
+  in a thread pool. The heavy work already runs in worker processes or in
+  Ollama.</li>
+</ul>
+<h2 id="design">Design</h2>
+<ul>
+<li><strong>A design system in plain CSS</strong>, typographic rather than boxy: ink on
+  paper, structure from rules and a grid instead of cards and shadows,
+  the red of the Text Lab logo as the one accent. IBM Plex Sans carries
+  the text (condensed for titles) and IBM Plex Mono the labels, numbers,
+  times and file names; both are vendored (SIL Open Font License), so no
+  fonts are loaded from elsewhere. Custom properties for colours, type,
+  spacing; light and dark themes that follow the system setting, with a
+  switch. The first draft used system fonts and rounded cards, and looked
+  like every other web app; the second (27 November 2026) gave the UI a
+  character of its own.</li>
+<li><strong>Responsive layout</strong>: the navigation is a numbered index of the tools,
+  grouped by what they work on (audio, documents, text, data), on the
+  left on wide screens and behind a menu button on narrow ones. A status
+  bar on top shows when the session ends (Slurm's <code>SLURM_JOB_END_TIME</code>),
+  the jobs, the theme and signing out. Text keeps a readable width; pages
+  work from a phone to a wide monitor.</li>
+<li><strong>Shared components</strong>: page masthead, forms as sheets of numbered
+  steps, file drop zone (drag and drop, the chosen files with their
+  sizes), options with their explanations, job records with status and
+  progress (current step, elapsed time, cancel), result tabs, file
+  listings for downloads, notices (information, warning, error with
+  details for support), "Models used" lists, job indicator.</li>
+<li><strong>Icons</strong>: few, from a vendored open-source SVG set (Lucide, ISC
+  licence), for arrows, downloads, playing and closing. No emojis.</li>
+<li><strong>Accessibility</strong>: WCAG 2.1 AA contrast, everything usable with the
+  keyboard, visible focus, labelled fields, progress announced to screen
+  readers, reduced motion respected.</li>
+<li><strong>No build step and no CDN.</strong> htmx 2.0.11 (the current release on npm,
+  where htmx 4 is tagged <code>next</code>, not <code>latest</code>), the Lucide icons (1.71.0,
+  only those used), the IBM Plex fonts (5.3.0) and later plotly.js are
+  vendored in <code>static/vendor/</code>.
+  Each is pinned and checked against the registry's checksum, with its
+  version, source and licence in <code>static/vendor/README.md</code>. Browsers fetch
+  nothing from outside the cluster. htmx's SSE extension is not used: the
+  page's one stream opens and closes with the session's active jobs, which
+  a few lines of <code>app.js</code> handle.</li>
+<li><strong>Mockups first.</strong> Static mockups of Home and Transcription are agreed
+  before the pilot pages are built.</li>
+</ul>
+<h2 id="jobs-and-the-gpu">Jobs and the GPU</h2>
+<ul>
+<li><strong>A job is one run</strong>: a recording or a ZIP batch to transcribe, a
+  document or a batch to read, a topic model to fit. A page submits it and
+  shows its progress; the user can leave the page or reload it and find the
+  result again.</li>
+<li><strong>One GPU job at a time.</strong> Further jobs wait in order, and their card
+  says so ("waiting, 1 job ahead"). The runner calls
+  <code>gpu_manager.prepare_gpu(&lt;feature&gt;)</code> when a job starts, not when it is
+  submitted, so a waiting job never stops a running one.</li>
+<li><strong>Short GPU requests</strong> (a chat message, the translation editor, a meeting
+  summary) also wait for a running job; the page says which job is running
+  and offers to cancel it. If this proves too strict, measure whether a
+  small LLM fits on the GPU next to a running job. The translation editor
+  and Chat run each request as a job that is not listed (<code>listed=False</code>)
+  and show it in place (their own <code>card_template</code>): a request held open
+  while a model loads could pass the proxy's timeout, and a job reports
+  progress and can be stopped.</li>
+<li><strong>Progress</strong> comes from the services' <code>on_progress</code> callbacks and reaches
+  the page over SSE, in the page's one event stream, which is open only
+  while one of its jobs runs or waits. After a reload, the page reconnects
+  to its jobs.</li>
+<li><strong>Cancelling</strong>: a waiting job is removed; a running one gets its
+  service's <code>cancel</code> event. Only Transcription and Topic Modeling take
+  <code>cancel</code> today; the other services get it when their page is built
+  (<code>common.jobs.run_worker</code> already stops workers).</li>
+<li><strong>Results</strong> stay in memory in the job, as they stay in Streamlit's
+  session state today, until the user removes them or the session ends.
+  Uploads are staged in the workspace and removed when the job ends, so
+  the privacy promises of the user guide stay true.</li>
+<li><strong>The job indicator</strong> in the header lists running and waiting jobs and
+  recent results, on every page.</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Login</strong> with the session password shown on the Open OnDemand dashboard
+  (<code>TOKEN</code>), compared in constant time, then a signed session cookie
+  (itsdangerous): <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code>, limited to the
+  session's path (<code>/node/&lt;host&gt;/&lt;port&gt;/</code>).</li>
+<li><strong>The user named by the proxy</strong> (<code>X-Forwarded-User</code>) is checked too: a
+  request naming another user is refused. The header cannot replace the
+  password: the server listens on the node's network so that the proxy
+  reaches it, and a direct connection can send any header.</li>
+<li><strong>Connect without copying the password</strong> (decided in phase 1): for the
+  web UI, the dashboard's <em>Connect</em> button posts the password to the login
+  route; only the session's owner sees the card that holds it. The card
+  needs to know the interface, which <code>before.sh.erb</code> reads from the
+  configuration (<code>template/config.sh</code>) and passes as <code>text_lab_ui</code>
+  (<code>conn_params</code>). Streamlit sessions show the password to copy, as now.
+  A login posted from another origin than the portal is refused.</li>
+<li><strong>A CSRF token</strong> on every request that changes something (HTMX sends it
+  as a header). All Open OnDemand apps share one origin, so the browser
+  alone does not keep other pages from sending requests to Text Lab.</li>
+<li><strong>A Content Security Policy</strong>: scripts only from the app's static files,
+  no inline scripts, htmx's <code>eval</code> turned off.</li>
+<li><strong>Uploads</strong>: a size limit (10 GB, as now), safe file names
+  (<code>common.upload_safety</code>), streamed to the workspace, never held in memory
+  whole.</li>
+<li><strong>Output</strong>: templates escape everything; text from models (Markdown,
+  HTML) is shown as text or sanitized (<code>common.html_safety</code>).</li>
+</ul>
+<h2 id="deployment-and-the-switch">Deployment and the switch</h2>
+<ul>
+<li><strong>One HPC redeploy, at the switch.</strong> <code>template/script.sh.erb</code> starts
+  <code>python -m textlab.ui.launch</code> instead of Streamlit. The launcher starts
+  the UI that <code>TEXT_LAB_UI</code> names (<code>streamlit</code> by default, or <code>web</code>), with
+  today's port, base path and upload limit, so production behaves as
+  before, and names its log (<code>streamlit.log</code> or <code>textlab.log</code>). For
+  releases without the launcher the script starts Streamlit directly, so
+  rollbacks keep working. The <em>Connect</em> change goes into the same
+  redeploy; <a href="../deployment/#the-launcher-and-the-connect-button">Deployment</a>
+  lists the files and the order.</li>
+<li><strong>Sandbox</strong>: <code>TEXT_LAB_UI=web</code> in <code>template/dev.env</code> shows the new UI.</li>
+<li><strong>The switch</strong>: the release with the whole UI, the HPC redeploy of its
+  Open OnDemand files, then <code>TEXT_LAB_UI=web</code> in the live <code>site.env</code>.
+  Rolling back means setting it back, without another redeploy.</li>
+<li><strong>Removal</strong>: one release later, the launcher starts only the web UI, and
+  Streamlit leaves the image at its next rebuild (<code>locks/main.txt</code> and
+  <code>text_lab.def</code>).</li>
+</ul>
+<h2 id="phases">Phases</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Content</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Spike (done)</td>
+<td>A minimal FastAPI app in the sandbox, behind the Open OnDemand proxy: base path, login cookie, SSE progress, a 2 GB upload streamed to the workspace, a download</td>
+<td>All of it works, or a fallback is chosen (HTMX polling every second instead of SSE)</td>
+</tr>
+<tr>
+<td>1. Foundation (done)</td>
+<td>The launcher and the redeployment files (deployed at the switch). In <code>ui/web/</code>: app factory, login, CSRF, CSP, layout, design system and components, job runner (queue, SSE, cancelling), upload and download helpers, error pages, test harness. Mockups of Home and Transcription</td>
+<td>An empty app with login, navigation and a demo job runs in the sandbox, with tests, and the mockups are agreed</td>
+</tr>
+<tr>
+<td>2. Pilot (done)</td>
+<td>Home and Transcription: a recording or a ZIP batch, language and model, voice activity detection, speaker identification with speaker counts, the audio player with word highlighting, every download</td>
+<td>Everything the Streamlit page does works, with tests, and the UI test passes</td>
+</tr>
+<tr>
+<td>3. Pages (done)</td>
+<td>One commit each, in this order: Meeting Notes, Translation, OCR (one page with a switcher, one commit per tool: Standard (the automatic pipeline), Choose an engine (the legacy engines), then historic handwriting and Hugging Face models together; survey extraction left out), Topic Modeling, Chat, Visualize Data, Knowledge Graph</td>
+<td>As in phase 2, with the page's user guide drafted</td>
+</tr>
+<tr>
+<td>4. Switch (done)</td>
+<td>The branch merged into <code>main</code>; the new user guide replaces the old one; a release, the HPC redeploy, <code>TEXT_LAB_UI=web</code> in production</td>
+<td>Users work in the new UI; Streamlit can still be selected as a rollback</td>
+</tr>
+<tr>
+<td>5. Removal</td>
+<td><code>ui/streamlit/</code> and its tests are removed; Streamlit leaves the image</td>
+<td>One release after the switch, without a rollback</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-is-rebuilt">What is rebuilt</h3>
+<p>The Streamlit code to replace, about 8,400 lines in all:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Lines</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>120</td>
+<td></td>
+</tr>
+<tr>
+<td>Transcription</td>
+<td>900</td>
+<td>with the audio player</td>
+</tr>
+<tr>
+<td>Meeting Notes</td>
+<td>1,270</td>
+<td>transcribes first, then summarizes with citations</td>
+</tr>
+<tr>
+<td>Translation</td>
+<td>900</td>
+<td>text editor with a model kept loaded, documents</td>
+</tr>
+<tr>
+<td>OCR</td>
+<td>2,310</td>
+<td>automatic mode, results, review, legacy engines, historic handwriting, Hugging Face models</td>
+</tr>
+<tr>
+<td>Topic Modeling</td>
+<td>1,060</td>
+<td>charts, editable tables</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>520</td>
+<td>streamed answers, documents, charts</td>
+</tr>
+<tr>
+<td>Visualize Data</td>
+<td>420</td>
+<td>analysis in the background, charts</td>
+</tr>
+<tr>
+<td>Knowledge Graph</td>
+<td>710</td>
+<td>Grobid, graph view</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td>200</td>
+<td>login, disclaimer, GPU notices, progress box</td>
+</tr>
+</tbody>
+</table>
+<h2 id="testing">Testing</h2>
+<ul>
+<li><strong>Page tests</strong> with FastAPI's test client (httpx is in the image), in
+  <code>src/textlab/ui/web/tests/</code>: every route renders, forms refuse bad input,
+  a job runs from submission to download with a fake service, nothing is
+  reachable without logging in, and requests without the CSRF token are
+  refused.</li>
+<li><strong>Import rules</strong>: pages use only the feature services; import-linter
+  already keeps the backend from importing any UI.</li>
+<li><strong>Manual checks</strong>: each page lists in this plan what to try in the sandbox, taken
+  from the features of the Streamlit page it replaces.</li>
+<li>Browser tests (Playwright) are not planned: the image has no browser.</li>
+</ul>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li>The developer guide and the feature READMEs change with each page's
+  commit, as usual.</li>
+<li>The user guide describes what production runs. During the migration,
+  each new page's guide was written with the page under <code>docs/next/</code>,
+  which the published site left out (<code>exclude_docs</code> in <code>mkdocs.yml</code>); the
+  guides replaced the user guide at the switch (1 December).</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The browser opens at most 6 connections to the proxy at a time (HTTP/1.1), for all its tabs on the site together</td>
+<td>One event stream per page, open only while jobs are active; one upload at a time</td>
+</tr>
+<tr>
+<td>Features are lost on the way</td>
+<td>A checklist per page, from the Streamlit page; the switch waits for every page</td>
+</tr>
+<tr>
+<td>New widgets are needed: editable tables (OCR review, Topic Modeling), charts, streamed chat, the graph view, the audio player</td>
+<td>HTML tables with inputs, or a vendored grid library; plotly.js vendored; SSE; pyvis output in a frame; the player's own JavaScript ported</td>
+</tr>
+<tr>
+<td>Most services cannot be cancelled yet</td>
+<td>Added with each page</td>
+</tr>
+<tr>
+<td>Features change in the Streamlit pages during the migration</td>
+<td>Streamlit pages get bug fixes only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>The command-line and batch tools (<code>cli.py</code>, <code>deploy/sbatch/</code>) stay
+  placeholders.</li>
+<li>More than one user per server: each Open OnDemand session keeps its own
+  app.</li>
+<li>Translating the interface: English only, as now.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
