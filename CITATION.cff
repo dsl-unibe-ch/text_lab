@@ -1,7 +1,3 @@
-# Citation metadata for Text Lab (https://citation-file-format.github.io/).
-# GitHub shows it as "Cite this repository"; Zenodo reads it when it
-# archives a GitHub release. The version and release date come from the
-# release itself, so they are not repeated here.
 cff-version: 1.2.0
 message: >-
   If you use Text Lab in your research, please cite it as below.
@@ -23,6 +19,7 @@ authors:
   - given-names: Ahmad
     family-names: Alhineidi
     affiliation: "Data Science Lab, University of Bern"
+doi: 10.5281/zenodo.24969289
 repository-code: "https://github.com/dsl-unibe-ch/text_lab"
 url: "https://text-lab.dsl.unibe.ch/"
 license: MIT

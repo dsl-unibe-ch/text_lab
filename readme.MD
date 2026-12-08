@@ -1,5 +1,7 @@
 # Text Lab
 
+[![DOI](https://zenodo.org/badge/github/962608065.svg)](https://doi.org/10.5281/zenodo.24969289)
+
 <p align="center">
   <img src="src/textlab/ui/streamlit/assets/text_lab_logo.png" alt="Text Lab Logo" width="200"/>
 </p>
@@ -89,8 +91,11 @@ Each feature's processing logic (backend) is separate from the pages (frontend).
 If you use Text Lab in your research, please cite it: see
 [Citing Text Lab](https://text-lab.dsl.unibe.ch/cite/) for the citation in
 text and BibTeX, or use **Cite this repository** on GitHub, which reads
-[`CITATION.cff`](CITATION.cff). Please also cite the models that made your
-results; Text Lab lists them with each result.
+[`CITATION.cff`](CITATION.cff). The DOI
+[10.5281/zenodo.24969289](https://doi.org/10.5281/zenodo.24969289)
+always points to the latest version; each version has its own DOI on
+Zenodo. Please also cite the models that made your results; Text Lab
+lists them with each result.
 
 ---
 

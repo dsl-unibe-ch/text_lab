@@ -13,7 +13,7 @@ page, for example **Text Lab 4.1.0**.
 
     Alhineidi, A. (2026). *Text Lab: Secure NLP and LLM Workflows for
     Researchers on HPC* (Version 4.1.0) [Computer software]. Data Science
-    Lab, University of Bern. https://github.com/dsl-unibe-ch/text_lab
+    Lab, University of Bern. https://doi.org/10.5281/zenodo.24969289
 
 === "BibTeX"
 
@@ -24,12 +24,16 @@ page, for example **Text Lab 4.1.0**.
       version = {4.1.0},
       year    = {2026},
       organization = {Data Science Lab, University of Bern},
-      url     = {https://github.com/dsl-unibe-ch/text_lab}
+      doi     = {10.5281/zenodo.24969289},
+      url     = {https://doi.org/10.5281/zenodo.24969289}
     }
     ```
 
-Replace the version with the one you used. The
-[repository on GitHub](https://github.com/dsl-unibe-ch/text_lab) also gives
+Replace the version with the one you used. The DOI
+[10.5281/zenodo.24969289](https://doi.org/10.5281/zenodo.24969289)
+always leads to the latest version of Text Lab on Zenodo, where each
+version also has a DOI of its own: to point to exactly the version you
+used, cite that one instead. The [repository on GitHub](https://github.com/dsl-unibe-ch/text_lab) also gives
 the citation, in APA and BibTeX, under **Cite this repository**.
 
 ## Cite the models
