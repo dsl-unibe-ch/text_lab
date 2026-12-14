@@ -29,6 +29,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `app.py` | Builds the app: the pages under the base path, security headers, the check of the proxy's user header, the upload limit, error pages |
 | `auth.py` | Login with the session password, the session cookie, CSRF tokens; `LoggedIn`, `Checked` and `protected_router()` for routes |
 | `jobs.py` | The job runner (one job at a time, GPU release at start, cancelling), job cards, downloads, the event stream |
+| `outputs.py` | The session's outputs: the files of every finished job as one ZIP (`/outputs`), offered in the status bar |
 | `uploads.py` | Reading forms with files, checking them, saving them into a job |
 | `render.py` | Templates, icons, links from the base path, number formats, Markdown from models (`markdown()`, also a template filter: raw HTML escaped, no images) |
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
@@ -131,7 +132,9 @@ list, such as the recording a player plays, are offered with
 `Download(..., listed=False)`; they are fetched from the same link. A
 download that may be out of date when it is asked for brings itself up to
 date first: `Download(..., prepare=...)` is called before the file is sent
-(Transcription packs the ZIP of a corrected transcript again). A page that
+(Transcription packs the ZIP of a corrected transcript again). The files a
+card lists are also the job's part of the session's outputs (below), so
+list what a user wants to keep and nothing else. A page that
 lets the user change a finished result replaces it with
 `runner.amend(job, result)`; that does not count as a change of the job,
 so event streams do not send its card again (a card replaced from a stream
@@ -142,6 +145,33 @@ message a chat reply belongs to (for its Again button). A job whose work
 keeps something when cancelled says so on its card with
 `page_data={"cancelled": "..."}` (Knowledge Graph: the papers read until
 then stay in the project).
+
+### Session outputs
+
+Everything a session made is deleted when its Slurm job ends, so the
+status bar offers it all at once: **Download outputs**
+(`templates/jobs/outputs_button.html`) fetches `/outputs`
+(`outputs.py`), a ZIP with one folder per finished job that lists files
+(`Job.has_outputs`), oldest first, named after the tool and the job
+(`01 Transcription - interview.mp3`). Each download is brought up to date
+(`prepare`) before it is packed. A `README.txt` lists the folders and
+what was left out: jobs still waiting or running, and files that could not
+be packed (the rest is packed anyway). The ZIP is packed in the
+workspace and removed once sent. Until a job has finished with files the
+button is shown but cannot be used; it is part of the job indicator's
+out-of-band parts, so it becomes ready when the event stream reports the
+job done.
+
+In the session's last ten minutes (`SESSION_WARNING_SECONDS` in
+`app.js`, from `SLURM_JOB_END_TIME`) the button turns red
+(`.statusbar.is-closing`) and a warning (the template `#session-warning` in
+`base.html`) says that the session is about to end, with the download if
+there is something to download. Once dismissed it stays away in that tab
+(`sessionStorage`, keyed by the base path, which is new for every
+session). To see it in a sandbox session, add
+`export SLURM_JOB_END_TIME=$(( $(date +%s) + 12 * 60 ))` to
+`template/dev.env` for one launch: the UI then counts down to a session
+end 12 minutes after the start (Slurm's real limit does not change).
 
 ### Chat
 

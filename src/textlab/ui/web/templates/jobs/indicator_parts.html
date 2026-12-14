@@ -1,5 +1,7 @@
-{#- The job indicator's count and list, swapped in out of band; on Home
-  also its list of recent jobs. -#}
+{#- The job indicator's count and list, and the status bar's link to the
+  session's outputs, swapped in out of band; on Home also its list of
+  recent jobs. -#}
 {% include "jobs/indicator_count.html" %}
 {% include "jobs/indicator_list.html" %}
+{% include "jobs/outputs_button.html" %}
 {% if page == "home" %}{% include "pages/home_jobs.html" %}{% endif %}

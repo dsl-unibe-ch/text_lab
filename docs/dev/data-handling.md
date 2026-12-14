@@ -81,6 +81,9 @@ into the job's `outputs/` too. When the user corrects a passage, the
 exports are written again in place and their ZIP is packed again when it
 is next downloaded; nothing else is kept, and the original files on the
 cluster are never changed.
+The status bar's **Download outputs** packs the files every finished job
+lists into one ZIP in `web-outputs/zip-*`, which is removed as soon as it
+is sent; the files themselves stay where they are.
 Temporary folders are removed even when a tool left read-only files in them
 (`storage.remove_tree`). Without `TEXT_LAB_WORKDIR` (tests, scripts run by
 hand), the workspace is a private folder under the system temporary

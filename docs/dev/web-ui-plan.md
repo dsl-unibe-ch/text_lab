@@ -130,7 +130,9 @@ Rules, checked by tests as for the Streamlit pages today:
   grouped by what they work on (audio, documents, text, data), on the
   left on wide screens and behind a menu button on narrow ones. A status
   bar on top shows when the session ends (Slurm's `SLURM_JOB_END_TIME`),
-  the jobs, the theme and signing out. Text keeps a readable width; pages
+  a download of the session's outputs (the files of all finished jobs as
+  one ZIP, with a warning in the session's last ten minutes), the jobs,
+  the theme and signing out. Text keeps a readable width; pages
   work from a phone to a wide monitor.
 - **Shared components**: page masthead, forms as sheets of numbered
   steps, file drop zone (drag and drop, the chosen files with their

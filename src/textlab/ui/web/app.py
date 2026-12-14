@@ -36,7 +36,7 @@ from starlette.exceptions import HTTPException
 from starlette.routing import Mount, Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from textlab.ui.web import auth, jobs, pages
+from textlab.ui.web import auth, jobs, outputs, pages
 from textlab.ui.web.render import (
     NOTICE_HEADER,
     STATIC_DIR,
@@ -318,6 +318,7 @@ def create_pages(settings: WebSettings, runner: jobs.JobRunner) -> FastAPI:
     app.mount("/static", StaticAssets(directory=STATIC_DIR), name="static")
     app.include_router(auth.router)
     app.include_router(jobs.router)
+    app.include_router(outputs.router)
     for router in pages.routers():
         app.include_router(router)
     install_error_handlers(app)

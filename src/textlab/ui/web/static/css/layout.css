@@ -406,6 +406,42 @@ code {
   text-underline-offset: 0.3em;
 }
 
+/* The session's outputs: framed, as the one action in the bar that keeps
+   work. Without a finished job it is shown but cannot be used; in the
+   session's last minutes (.is-closing, set by js/app.js) it turns red. */
+.statusbar__outputs {
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid var(--ink-3);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.statusbar__outputs:hover {
+  border-color: var(--ink);
+  background: var(--tint);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.statusbar__outputs[aria-disabled="true"] {
+  border-color: var(--rule);
+  background: none;
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.statusbar.is-closing .statusbar__outputs[href] {
+  border-color: var(--red-button);
+  background: var(--red-button);
+  color: var(--on-red);
+}
+
+.statusbar.is-closing .statusbar__outputs[href]:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
 /* The menu opens the index on narrow screens. Wide screens always show the
    index, so the button is hidden there; this rule comes after
    .statusbar__button, which would show it again. */
@@ -524,7 +560,8 @@ code {
     display: none;
   }
 
-  .statusbar__key--wide {
+  .statusbar__key--wide,
+  .statusbar__wide {
     display: none;
   }
 }

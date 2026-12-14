@@ -51,6 +51,12 @@ Each session has its own password, made when the session starts. Only you see it
 
 You stay signed in until you sign out, close the browser, or the session ends. If Text Lab asks you to sign in (for example in another browser), go back to **My Interactive Sessions** and click **Connect to Text Lab** again.
 
+## Before the Session Ends
+
+The bar at the top of Text Lab shows when your session ends and how much time is left. When the session ends, Text Lab stops: jobs still running are cancelled, and all results and files of the session are deleted.
+
+**Download outputs**, next to the time left, saves the files of all your finished jobs at once, as one ZIP with a folder per job. It can be used as soon as a job has finished with files to download. Ten minutes before the end, the button turns red and Text Lab reminds you to download what you want to keep.
+
 ## Reporting a Problem
 
 If something goes wrong in Text Lab, the session's log files help us find out what happened. Each session writes them to its own folder in your home directory:

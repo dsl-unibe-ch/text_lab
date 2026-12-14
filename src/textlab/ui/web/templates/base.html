@@ -74,6 +74,7 @@
           <span class="statusbar__key">/</span> <span data-session-countdown>{{ session_left | time_left }}</span> left
         </p>
         {% endif %}
+        {% with oob = false %}{% include "jobs/outputs_button.html" %}{% endwith %}
         <div class="statusbar__spacer"></div>
         {% include "jobs/indicator.html" %}
         <button class="statusbar__button" type="button" data-theme-toggle data-current="system" aria-label="Colour theme: as the system">
@@ -103,5 +104,21 @@
     </div>
   </div>
   <div class="toasts" id="notices" aria-live="polite"></div>
+  {% if session_left is not none %}
+  {#- Shown by app.js in the session's last minutes, until dismissed. -#}
+  <template id="session-warning">
+    <div class="notice notice--warning" role="alert" data-session-warning>
+      <p class="label notice__label">Warning</p>
+      <div class="notice__body">
+        <p class="notice__title">The session ends in <span data-session-countdown>a few minutes</span></p>
+        <div class="notice__text">
+          <p>When it ends, Text Lab stops: jobs still running are cancelled, and all results and files of this session are deleted. Download what you want to keep now.</p>
+          <p data-outputs-only><a class="btn btn--primary" href="{{ root }}/outputs" download>{{ icon("download", size="sm") }} Download outputs</a></p>
+        </div>
+      </div>
+      <button class="icon-button" type="button" data-dismiss aria-label="Dismiss">&times;</button>
+    </div>
+  </template>
+  {% endif %}
 </body>
 </html>

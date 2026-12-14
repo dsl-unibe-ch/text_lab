@@ -57,7 +57,7 @@ The app is accessible via [UBELIX Open OnDemand](https://ondemand.hpc.unibe.ch/)
 
 When launching the app from the *Data Science Lab Services* menu, you can specify several parameters to tailor its execution:
 
-- **Job Time (hours):** Specify the maximum duration for the app to be active. It will automatically terminate after this time to ensure fair resource allocation.
+- **Job Time (hours):** Specify the maximum duration for the app to be active. It will automatically terminate after this time to ensure fair resource allocation, and the session's results go with it: **Download outputs** at the top of Text Lab saves the files of all finished jobs as one ZIP, and Text Lab reminds you ten minutes before the end.
 - **GPU Type:** Request a specific GPU (e.g., RTX 4090, A100).
 - **SLURM Partition:** Select the `gpu` partition.
 - **Quality of Service (QoS):** `job_gratis` with the gratis account; `job_gpu` with a paygo account; `job_gpu_preemptable` on the `gpu-invest` partition, where idle investor GPUs can be reclaimed at any time. Any other QoS goes in the *Custom QoS* field.

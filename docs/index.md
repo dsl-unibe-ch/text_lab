@@ -12,7 +12,7 @@ One of the primary advantages of Text Lab is **data sovereignty**
 
 * **Internal Processing:** All processing happens within the University of Bern's infrastructure: on the UBELIX compute node of your session, or, only if you choose the GPUStack option in the Knowledge Graph, on the university's GPUStack service.
 * **No Third Parties:** Unlike commercial cloud services (like ChatGPT or Google Cloud), your data is **never** sent to external servers.
-* **Nothing Left Behind:** Files you upload and intermediate results are kept in a private workspace for your session, which only your user account can open, and are deleted when the session ends. What you keep is up to you: the files you download, and the output folder you choose in the Knowledge Graph. Each session also keeps technical log files in your home directory (see [Reporting a Problem](launch.md#reporting-a-problem)).
+* **Nothing Left Behind:** Files you upload and intermediate results are kept in a private workspace for your session, which only your user account can open, and are deleted when the session ends. What you keep is up to you: the files you download (**Download outputs** at the top saves those of all your jobs at once, see [Before the Session Ends](launch.md#before-the-session-ends)), and the output folder you choose in the Knowledge Graph. Each session also keeps technical log files in your home directory (see [Reporting a Problem](launch.md#reporting-a-problem)).
 * **Sensitive Data:** Text Lab is the better choice for working with potentially sensitive research data (e.g., for interviews and/or non-public documents).
 * **No coding required** Text lab offers advanced NLP models and tools without having to write code.
 
