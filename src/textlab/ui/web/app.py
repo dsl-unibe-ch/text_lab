@@ -39,6 +39,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from textlab.ui.web import auth, jobs, outputs, pages
 from textlab.ui.web.render import (
     NOTICE_HEADER,
+    SPECULATION_RULES,
     STATIC_DIR,
     Renderer,
     is_htmx,
@@ -63,6 +64,9 @@ SECURITY_HEADERS = {
     # browser's cache. Static files set their own header.
     "Cache-Control": "no-store",
 }
+
+#: The media type browsers require of speculation rules.
+SPECULATION_RULES_TYPE = "application/speculationrules+json"
 
 #: Titles of error pages, by status.
 ERROR_TITLES = {
@@ -147,6 +151,9 @@ class StaticAssets(StaticFiles):
     file, so a changed file gets a new link. Vendored files carry their
     release in their path (``vendor/ibm-plex-sans-5.3.0/``), so they are
     cached for good as well; style sheets link fonts that way.
+
+    The speculation rules are JSON, but browsers read them only when sent
+    as :data:`SPECULATION_RULES_TYPE`.
     """
 
     def file_response(
@@ -166,6 +173,8 @@ class StaticAssets(StaticFiles):
         response.headers["Cache-Control"] = (
             "public, max-age=31536000, immutable" if versioned else "no-cache"
         )
+        if os.path.basename(full_path) == SPECULATION_RULES:
+            response.headers["Content-Type"] = SPECULATION_RULES_TYPE
         return response
 
 

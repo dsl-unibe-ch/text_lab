@@ -1,0 +1,8 @@
+{
+  "prefetch": [
+    {
+      "where": { "selector_matches": ".index__link" },
+      "eagerness": "moderate"
+    }
+  ]
+}
