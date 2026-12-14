@@ -33,6 +33,13 @@ ICONS_DIR = STATIC_DIR / "vendor" / "lucide"
 #: Response header that marks an error notice for ``static/js/app.js``.
 NOTICE_HEADER = "X-Textlab-Notice"
 
+#: The speculation rules every page names in its ``Speculation-Rules``
+#: header, below ``static/``: they let the browser load a page of the
+#: navigation while the pointer rests on its link, so that the click
+#: finds it loaded. A header, not a ``<script>``, keeps the page free of
+#: inline scripts.
+SPECULATION_RULES = "speculation-rules.json"
+
 
 def root(request: Request) -> str:
     """Return the base path the app is mounted under, without a final slash.
@@ -320,6 +327,18 @@ class Renderer:
             return "0"
         return hashlib.sha256(content).hexdigest()[:10]
 
+    def static_link(self, base: str, path: str) -> str:
+        """Return the versioned link of a static file.
+
+        Args:
+            base: The base path the app is mounted under.
+            path: The file's path below ``static/``.
+
+        Returns:
+            The link, with ``?v=`` and a hash of the file.
+        """
+        return f"{base}/static/{path}?v={self.static_version(path)}"
+
     def context(self, request: Request) -> dict[str, Any]:
         """Return the values every template gets for ``request``.
 
@@ -335,7 +354,7 @@ class Renderer:
         current = path[len(base) :] if path.startswith(base) else path
 
         def static(file: str) -> str:
-            return f"{base}/static/{file}?v={self.static_version(file)}"
+            return self.static_link(base, file)
 
         runner = getattr(request.app.state, "runner", None)
         end = request.app.state.settings.session_end
@@ -384,8 +403,13 @@ class Renderer:
             **context: The template's own values.
 
         Returns:
-            The HTML response, a whole page or a fragment for htmx.
+            The HTML response, a whole page or a fragment for htmx. A
+            whole page names the :data:`SPECULATION_RULES` in its headers.
         """
+        headers = dict(headers or {})
+        if not is_htmx(request):
+            rules = self.static_link(root(request), SPECULATION_RULES)
+            headers.setdefault("Speculation-Rules", f'"{rules}"')
         return HTMLResponse(
             self.render(request, name, **context),
             status_code=status_code,

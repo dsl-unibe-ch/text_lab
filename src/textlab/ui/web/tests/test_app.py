@@ -85,6 +85,25 @@ def test_pages_are_not_cached_but_versioned_files_are(client):
     assert "immutable" in font.headers["cache-control"]
 
 
+def test_pages_name_the_speculation_rules_for_the_navigation(client):
+    header = client.get(f"{BASE}/transcription").headers["speculation-rules"]
+    link = header.strip('"')
+    assert header == f'"{link}"'
+    assert link.startswith(f"{BASE}/static/speculation-rules.json?v=")
+    rules = client.get(link)
+    assert rules.headers["content-type"] == (
+        "application/speculationrules+json"
+    )
+    assert "immutable" in rules.headers["cache-control"]
+    (rule,) = rules.json()["prefetch"]
+    assert rule["where"] == {"selector_matches": ".index__link"}
+    page = client.get(f"{BASE}/").text
+    assert 'class="index__link"' in page
+    # Fragments for htmx are not pages to navigate to.
+    fragment = client.get(f"{BASE}/nowhere", headers={"HX-Request": "true"})
+    assert "speculation-rules" not in fragment.headers
+
+
 def test_the_base_path_without_a_slash_redirects(anonymous):
     response = anonymous.get(BASE)
     assert response.status_code == 307

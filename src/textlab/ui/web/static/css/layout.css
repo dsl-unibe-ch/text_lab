@@ -620,7 +620,35 @@ code {
 
 /* ---- Motion ----------------------------------------------------------- */
 
+/*
+ * Going from page to page, the browser fades the old page into the new one
+ * instead of showing an empty window while the new one loads. The index
+ * and the status bar are named, so they stay in place and only the content
+ * fades. Browsers without cross-document view transitions load pages as
+ * before.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 120ms;
+}
+
+.sidebar {
+  view-transition-name: sidebar;
+}
+
+.statusbar {
+  view-transition-name: statusbar;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   *,
   *::before,
   *::after {

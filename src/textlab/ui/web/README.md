@@ -33,7 +33,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
 | `pages/` | One module per page (`home`, `transcription`, `meeting_notes`, `translation`, `ocr` with its tools `ocr_handwriting` and `ocr_huggingface` in modules of their own, `topic_modeling` with its charts in `topic_charts`, `chat`, `visualize_data`, `knowledge_graph`), and `TOOLS`, the navigation |
 | `templates/` | `base.html` (layout), `components/macros.html`, `components/player.html` (the audio player) and `components/analysis.html` (the data agents' charts and statistics), `jobs/`, one folder per page (`pages/` for Home, `transcription/`, `meeting_notes/`, `translation/`, `ocr/`, `topic_modeling/`, `chat/`, `visualize_data/`, `knowledge_graph/`) |
-| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `utilities.css`, `components/` shared by the pages, `pages/` one per page; see [Style sheets](#style-sheets)), `js/` (`app.js`, `theme.js`), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
+| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `utilities.css`, `components/` shared by the pages, `pages/` one per page; see [Style sheets](#style-sheets)), `js/` (`app.js`, `theme.js`), `speculation-rules.json` (see [Moving between pages](#moving-between-pages)), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
 
 ### Links
 
@@ -42,6 +42,24 @@ with the node's own host and scheme. Build every link from `root` (in
 templates `{{ root }}/...`, in Python `render.root(request)`), never with
 `request.url_for`. Static files go through `static('css/x.css')`, which adds
 a version so browsers can cache them.
+
+### Moving between pages
+
+The links of the navigation load whole pages; there is no client-side
+routing. Two things make that quick:
+
+- Every page names `static/speculation-rules.json` in its
+  `Speculation-Rules` header (`Renderer.response`). The rules let
+  Chromium browsers fetch a page of the navigation (`.index__link`) while
+  the pointer rests on its link, so the click finds it loaded. Browsers
+  without speculation rules ignore the header. A page's `GET` must
+  therefore change nothing the user would notice if they never open it.
+  Chat's comes closest: it starts a conversation if there is none, which is
+  what opening the page does anyway.
+- `layout.css` turns on cross-document view transitions: the old page
+  fades into the new one instead of an empty window, while the index and
+  the status bar stay in place. Browsers without them, and users who ask
+  for reduced motion, get a plain page load.
 
 ### Login and CSRF
 

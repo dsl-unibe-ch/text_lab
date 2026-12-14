@@ -77,6 +77,10 @@ src/textlab/ui/
 
 1. `GET /transcription` returns the whole page: the base layout
    (navigation, header, job indicator) around the page's template.
+   Following a link loads a whole page; the browser fetches the pages of
+   the navigation ahead while the pointer rests on their links
+   (speculation rules) and fades from page to page (view transitions);
+   see "Moving between pages" in `ui/web/README.md`.
 2. The form is sent with HTMX (`hx-post`, multipart). The route checks the
    options, streams the upload into the workspace, submits a job and returns
    a job card for the page's result area.
