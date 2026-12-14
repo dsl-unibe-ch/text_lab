@@ -2,8 +2,8 @@
 
 Backend functions never draw progress bars. They accept an ``on_progress``
 callback and call it with :class:`Progress` updates; each interface decides
-how to show them (a Streamlit status box, a log line in a batch job, a
-server-sent event in a web frontend). Work that can be stopped accepts a
+how to show them (a job's card in the web UI, updated by server-sent
+events, or a log line in a batch job). Work that can be stopped accepts a
 ``cancel`` event and calls :func:`check_cancelled` between steps.
 """
 

@@ -9,11 +9,9 @@ from pathlib import Path
 import pytest
 
 FEATURE_DIR = Path(__file__).resolve().parents[1]
-PACKAGE_DIR = FEATURE_DIR.parents[1]
 SOURCES = sorted(
     path for path in FEATURE_DIR.rglob("*.py") if "tests" not in path.parts
 )
-SOURCES.append(PACKAGE_DIR / "ui" / "streamlit" / "pages" / "Translate.py")
 
 
 def _check_syntax(source, filename):

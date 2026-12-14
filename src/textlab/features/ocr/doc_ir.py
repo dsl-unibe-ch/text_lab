@@ -4,8 +4,8 @@ A light version of the structured-document IR: ``Document -> Page -> Region``.
 Everything here is plain dataclasses that are JSON-serialisable, with no heavy
 runtime dependencies (only ``pandas`` for table parsing). The PaddleOCR-VL
 worker and the born-digital fast lane both produce ``Page`` objects through the
-adapters below; the Streamlit UI and the batch exporter consume the resulting
-``Document``.
+adapters below; the OCR service (for the web UI) and the batch exporter
+consume the resulting ``Document``.
 
 The IR is deliberately decoupled from any single engine: a region records
 where it came from (``source``), how confident the layout/recognition step was

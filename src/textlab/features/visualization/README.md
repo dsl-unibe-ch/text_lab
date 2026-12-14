@@ -9,7 +9,7 @@ data questions.
 ## Pipeline
 
 `runs.start_analysis` starts a run in a background thread, which the
-Streamlit page and Chat poll; `runs.analyze` runs it in the caller's
+caller polls; `runs.analyze` runs it in the caller's
 thread, for the web UI's jobs, and passes on each entry of the activity
 log as it comes. The run:
 
@@ -91,7 +91,7 @@ Interfaces use `service.py`:
 |---|---|
 | `preview_table(name, path)` | A table file's columns (`ColumnInfo`: type, filled, distinct, values) and first rows: a `TablePreview` |
 | `example_requests(preview)` | Requests that name the table's columns |
-| `read_preview(name, data)`, `column_profile(df)` | The same for an upload in memory, as data frames (Streamlit) |
+| `read_preview(name, data)`, `column_profile(df)` | The same for an upload in memory, as data frames |
 | `model_options()`, `server_ready()` | The models for the session's GPU (`ModelOptions`), and whether the Ollama server answers |
 | `AnalysisRequest` | Model, prompt, selected columns, R code, file name |
 | `start_analysis(request, data=` or `data_path=)` | Start a run in the background; returns an `AnalysisRun` |
@@ -180,7 +180,7 @@ image and nested Apptainer, as on a compute node):
   caller's thread (results, cleanup, timeout, cancel, model downloads and
   their errors), previews and their column types, the example requests,
   the ZIP, the report and the saved result.
-- `test_visualize_page.py`: the page imports only the service, and neither
+- `test_service_imports.py`: neither the Visualize Data nor the Chat
   service loads the agent or the MCP library.
 
 ## Batch use (planned)

@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/github/962608065.svg)](https://doi.org/10.5281/zenodo.24969289)
 
 <p align="center">
-  <img src="src/textlab/ui/streamlit/assets/text_lab_logo.png" alt="Text Lab Logo" width="200"/>
+  <img src="docs/assets/text_lab_logo.png" alt="Text Lab Logo" width="200"/>
 </p>
 
 **Text Lab** is a secure, interactive suite of advanced Artificial Intelligence and Natural Language Processing (NLP) tools designed to run directly on the University of Bern's High-Performance Computing cluster (UBELIX).
@@ -75,7 +75,6 @@ Each feature's processing logic (backend) is separate from the pages (frontend).
 - `src/textlab/features/`: backend, one package per feature (transcription, OCR, translation, ...).
 - `src/textlab/common/`: backend code shared by several features.
 - `src/textlab/ui/web/`: the web UI (FastAPI, Jinja2 templates and HTMX), which sessions run.
-- `src/textlab/ui/streamlit/`: the Streamlit app (`Home.py` and `pages/`), the interface before it, kept as a fallback (`TEXT_LAB_UI=streamlit`).
 - `deploy/container/`: Apptainer definition of the image that holds all dependencies.
 - `deploy/sbatch/`: batch job templates (planned).
 - `scripts/`: developer scripts, such as running the tests on a compute node.

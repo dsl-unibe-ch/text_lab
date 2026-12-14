@@ -51,9 +51,6 @@ extend-exclude = [
     "src/textlab/common/tests/test_gpu_manager.py",
     "src/textlab/common/tests/test_html_safety.py",
     "src/textlab/common/tests/test_upload_safety.py",
-    # Streamlit app
-    "src/textlab/ui/streamlit/Home.py",
-    "src/textlab/ui/streamlit/auth.py",
 ]
 
 [tool.ruff.lint]
@@ -74,9 +71,6 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 # Test functions are documented by their names.
 "**/tests/**" = ["D"]
-# Streamlit derives page titles from file names such as
-# Meeting_Notes_Generator.py, which cannot be PEP 8 module names.
-"src/textlab/ui/streamlit/pages/*.py" = ["N999"]
 # Image height and width are H and W, beside the lowercase h and w of boxes.
 "src/textlab/features/ocr/markup_detect.py" = ["N803", "N806"]
 # A homography is H and a scaling matrix S, as in OpenCV's documentation.
@@ -121,9 +115,3 @@ name = "Backend never imports a user interface"
 type = "forbidden"
 source_modules = ["textlab.features", "textlab.common"]
 forbidden_modules = ["streamlit", "textlab.ui"]
-
-[[tool.importlinter.contracts]]
-name = "The web UI never imports Streamlit"
-type = "forbidden"
-source_modules = ["textlab.ui.web"]
-forbidden_modules = ["streamlit", "textlab.ui.streamlit"]

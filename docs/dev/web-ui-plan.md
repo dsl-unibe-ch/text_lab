@@ -1,23 +1,14 @@
 # Web UI migration plan
 
 !!! note "Status"
-    Plan agreed on 26 November 2026; phase 0 done the same day (see
-    [Phase 0 results](#phase-0-results)). Phase 1 built the foundation, the
-    launcher and the redeployment files, and the mockups of Home and
-    Transcription were agreed on 27 November (see
-    [Phase 1 progress](#phase-1-progress)). Phase 2, the pilot, was tried
-    in the sandbox and committed on 27 November (see
-    [Phase 2 progress](#phase-2-progress)). Phase 3 started with Meeting
-    Notes; every page followed, each tried in the sandbox and committed,
-    the last, Knowledge Graph, on 27 November, followed by a
-    [clean-up](#clean-up-before-the-switch) (see
-    [Phase 3 progress](#phase-3-progress)). Phase 4, the switch, ended on
-    1 December 2026 (see
-    [Phase 4: the switch](#phase-4-the-switch)): users work in the web UI,
-    and Streamlit remains as a fallback. The page records how the
-    migration went.
+    Done. The plan was agreed on 26 November 2026. Phases 0 to 3 (spike,
+    foundation, pilot, every page) were built on one branch and each page
+    tried in the sandbox by 27 November. Phase 4, the switch, ended on
+    1 December 2026: users work in the web UI. Phase 5 removed the
+    Streamlit app after one release as a fallback. The page records how
+    the migration went.
 
-Text Lab's user interface moves from Streamlit to a web UI built with
+Text Lab's user interface moved from Streamlit to a web UI built with
 [FastAPI](https://fastapi.tiangolo.com/), Jinja2 templates and
 [HTMX](https://htmx.org/), with a fresh, modern and responsive design. The
 backend (`features/`, `common/`) stays as it is: since version 3.0.0 every
@@ -63,8 +54,7 @@ goes into the services, where both UIs use it, or into the new pages.
 
 ```
 src/textlab/ui/
-├── launch.py          # starts the UI that TEXT_LAB_UI names
-├── streamlit/         # the current UI, removed after the switch
+├── launch.py          # starts the web UI (until phase 5: the UI TEXT_LAB_UI named)
 └── web/
     ├── app.py         # app factory: routes, middleware, static files
     ├── auth.py        # login with the session password, cookie, CSRF
@@ -98,7 +88,7 @@ src/textlab/ui/
    fragments; the card of a finished job holds its result.
 4. Downloads are plain links (`/jobs/<id>/files/<name>`).
 
-Rules, checked by tests as for the Streamlit pages today:
+Rules, checked by tests (`ui/web/tests/test_rules.py`):
 
 - A page module imports only the features' `service` modules, and uses
   only the names they export in `__all__`. What a page needs beyond that
@@ -183,8 +173,8 @@ Rules, checked by tests as for the Streamlit pages today:
   service's `cancel` event. Only Transcription and Topic Modeling take
   `cancel` today; the other services get it when their page is built
   (`common.jobs.run_worker` already stops workers).
-- **Results** stay in memory in the job, as they stay in Streamlit's
-  session state today, until the user removes them or the session ends.
+- **Results** stay in memory in the job, as they stayed in Streamlit's
+  session state, until the user removes them or the session ends.
   Uploads are staged in the workspace and removed when the job ends, so
   the privacy promises of the user guide stay true.
 - **The job indicator** in the header lists running and waiting jobs and
@@ -202,10 +192,10 @@ Rules, checked by tests as for the Streamlit pages today:
   reaches it, and a direct connection can send any header.
 - **Connect without copying the password** (decided in phase 1): for the
   web UI, the dashboard's *Connect* button posts the password to the login
-  route; only the session's owner sees the card that holds it. The card
-  needs to know the interface, which `before.sh.erb` reads from the
-  configuration (`template/config.sh`) and passes as `text_lab_ui`
-  (`conn_params`). Streamlit sessions show the password to copy, as now.
+  route; only the session's owner sees the card that holds it. While
+  both UIs existed, the card needed to know the interface, which
+  `before.sh.erb` read from the configuration and passed as `text_lab_ui`
+  (`conn_params`), and Streamlit sessions showed the password to copy.
   A login posted from another origin than the portal is refused.
 - **A CSRF token** on every request that changes something (HTMX sends it
   as a header). All Open OnDemand apps share one origin, so the browser
@@ -235,7 +225,10 @@ Rules, checked by tests as for the Streamlit pages today:
   Rolling back means setting it back, without another redeploy.
 - **Removal**: one release later, the launcher starts only the web UI, and
   Streamlit leaves the image at its next rebuild (`locks/main.txt` and
-  `text_lab.def`).
+  `text_lab.def`). The Open OnDemand files lose the Streamlit fallback at
+  the next redeploy the HPC team does anyway; until then `site.env` keeps
+  `TEXT_LAB_UI=web` for the deployed *Connect* button
+  ([Deployment](deployment.md#removing-the-streamlit-fallback-next-redeployment)).
 
 ## Phases
 
@@ -246,11 +239,11 @@ Rules, checked by tests as for the Streamlit pages today:
 | 2. Pilot (done) | Home and Transcription: a recording or a ZIP batch, language and model, voice activity detection, speaker identification with speaker counts, the audio player with word highlighting, every download | Everything the Streamlit page does works, with tests, and the UI test passes |
 | 3. Pages (done) | One commit each, in this order: Meeting Notes, Translation, OCR (one page with a switcher, one commit per tool: Standard (the automatic pipeline), Choose an engine (the legacy engines), then historic handwriting and Hugging Face models together; survey extraction left out), Topic Modeling, Chat, Visualize Data, Knowledge Graph | As in phase 2, with the page's user guide drafted |
 | 4. Switch (done) | The branch merged into `main`; the new user guide replaces the old one; a release, the HPC redeploy, `TEXT_LAB_UI=web` in production | Users work in the new UI; Streamlit can still be selected as a rollback |
-| 5. Removal | `ui/streamlit/` and its tests are removed; Streamlit leaves the image | One release after the switch, without a rollback |
+| 5. Removal (done) | `ui/streamlit/` and its tests are removed; the launcher starts only the web UI; the Open OnDemand files lose the Streamlit fallback (deployed with the next redeploy); Streamlit leaves the image at its next rebuild | One release after the switch, without a rollback |
 
 ### What is rebuilt
 
-The Streamlit code to replace, about 8,400 lines in all:
+The Streamlit code that was replaced, about 8,400 lines in all:
 
 | Page | Lines | Notes |
 |---|---|---|

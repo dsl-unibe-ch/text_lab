@@ -4,7 +4,7 @@ Translates pasted text and whole documents with local models: Hugging Face
 translation models (NLLB-200, MADLAD-400, OPUS-MT) on the session's GPU, or
 an LLM on the session's Ollama server. Documents come back in their own
 format (Markdown, plain text, subtitles, Word, Excel, PowerPoint, PDF). Used
-by the Translate page (Streamlit) and the Translation page (web UI).
+by the Translation page of the web UI.
 
 ## Pipeline
 
@@ -38,8 +38,8 @@ Documents (`service.translate_documents`), for each file:
 4. **Review file**: the source and translation side by side, as HTML and
    Word (`review`).
 
-Translation runs in the Streamlit process, not in a worker: the text editor
-relies on a model that stays loaded between clicks. Another feature that
+Translation runs in the app's process, not in a worker: the text editor
+relies on a model that stays loaded between translations. Another feature that
 needs the GPU releases it through `common.gpu_manager`, which calls
 `engine.free_translation_vram`.
 
@@ -161,7 +161,6 @@ In `tests/`, all without models, GPU or Ollama:
 - `test_translation_documents.py`, `test_translation_pdf.py`: Office and
   PDF formats, page routing, OCR subsets, layout checks.
 - `test_translation_review.py`: review files, language detection, messages.
-- `test_translation_page.py`: the page's imports resolve.
 - `test_translation_syntax.py`: the sources parse as Python 3.11.
 
 ## Batch use (planned)

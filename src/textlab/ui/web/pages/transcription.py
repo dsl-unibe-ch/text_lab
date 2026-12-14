@@ -1,6 +1,6 @@
 """The Transcription page: recordings to text, with the speakers told apart.
 
-Three ways to use it, as on the Streamlit page:
+Three ways to use it:
 
 - **One recording** is transcribed as a job. Its result shows the recording
   in a player beside the transcript, with the word being spoken marked; the

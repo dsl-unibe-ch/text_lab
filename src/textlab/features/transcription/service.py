@@ -666,8 +666,7 @@ def prepare_playback(
         source: The recording, in any format ffmpeg reads.
         folder: Where to write the MP3 (and the WAV).
         name: Stem of the files' names.
-        wav: Also write a 16 kHz WAV copy, as the Streamlit page offered
-            for ELAN.
+        wav: Also write a 16 kHz WAV copy, for ELAN.
         cancel: Checked between the steps.
 
     Returns:

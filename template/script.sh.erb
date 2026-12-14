@@ -17,7 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # The developer overrides (sandbox apps only) and the site configuration.
 # config.sh also holds the location of the live site configuration
-# (TEXT_LAB_SITE_ENV); before.sh.erb reads the same files.
+# (TEXT_LAB_SITE_ENV).
 # shellcheck source=/dev/null
 source "$SCRIPT_DIR/config.sh"
 
@@ -33,6 +33,12 @@ if (( ${#missing[@]} )); then
 fi
 if [[ ! -f "$TEXT_LAB_SRC/textlab/__init__.py" ]]; then
   echo "Error: TEXT_LAB_SRC=$TEXT_LAB_SRC does not hold the textlab package" >&2
+  exit 1
+fi
+# Releases before v4.0.0 have no launcher; this script cannot start them.
+if [[ ! -f "$TEXT_LAB_SRC/textlab/ui/launch.py" ]]; then
+  echo "Error: TEXT_LAB_SRC=$TEXT_LAB_SRC is a release without the web UI" \
+       "launcher (before v4.0.0); this launch script needs v4.0.0 or later" >&2
   exit 1
 fi
 if [[ ! -f "$TL_CONTAINER" ]]; then
@@ -85,8 +91,7 @@ trap 'exit 130' INT
 
 # Logs stay with the session, in the user's own job directory next to
 # output.log, where the user can find them and send them with a problem
-# report (see the user guide). The app's log is streamlit.log or
-# textlab.log, depending on the interface.
+# report (see the user guide). The app's log is textlab.log.
 TEXT_LAB_LOG_DIR="${TEXT_LAB_LOG_DIR:-$SCRIPT_DIR}"
 OLLAMA_LOG="$TEXT_LAB_LOG_DIR/ollama.log"
 
@@ -117,7 +122,6 @@ echo "Site configuration: $TEXT_LAB_SITE_ENV"
 echo "Source tree: $TEXT_LAB_SRC"
 echo "Container: $TL_CONTAINER"
 echo "Workspace: $TEXT_LAB_WORKDIR"
-echo "Interface: ${TEXT_LAB_UI:-streamlit}"
 echo "Logs: $TEXT_LAB_LOG_DIR"
 echo "Ollama host: $OLLAMA_HOST"
 echo "Grobid port: $GROBID_PORT"
@@ -143,28 +147,13 @@ if [[ -n "${TEXT_LAB_EXTRA_BINDS:-}" ]]; then
   binds+=(--bind "$TEXT_LAB_EXTRA_BINDS")
 fi
 
-# The launcher starts the interface that TEXT_LAB_UI names, Streamlit by
-# default, and writes its log. Releases from before the launcher start
-# Streamlit directly, as this script did then, so a rollback to one works.
+# The launcher starts the web UI and writes its log.
 PYTHON="/opt/conda/envs/text_lab_main/bin/python"
-if [[ -f "$TEXT_LAB_SRC/textlab/ui/launch.py" ]]; then
-  start_app="$PYTHON -u -m textlab.ui.launch \
-    --port '$TEXT_LAB_PORT' \
-    --base-path '$SERVER_BASEURLPATH' \
-    --public-host '$TEXT_LAB_OOD_HOST' \
-    --log-dir '$TEXT_LAB_LOG_DIR'"
-else
-  start_app="$PYTHON -u -m streamlit run '$TEXT_LAB_SRC/textlab/ui/streamlit/Home.py' \
-    --server.address 0.0.0.0 \
-    --server.port '$TEXT_LAB_PORT' \
-    --server.baseUrlPath '$SERVER_BASEURLPATH' \
-    --server.headless true \
-    --server.maxUploadSize 10000 \
-    --browser.serverAddress '$TEXT_LAB_OOD_HOST' \
-    --browser.gatherUsageStats false \
-    --logger.level info \
-    --client.showErrorDetails true > '$TEXT_LAB_LOG_DIR/streamlit.log' 2>&1"
-fi
+start_app="$PYTHON -u -m textlab.ui.launch \
+  --port '$TEXT_LAB_PORT' \
+  --base-path '$SERVER_BASEURLPATH' \
+  --public-host '$TEXT_LAB_OOD_HOST' \
+  --log-dir '$TEXT_LAB_LOG_DIR'"
 
 # Exported variables, including the app settings from the site
 # configuration and the session TOKEN from before.sh, pass into the image.

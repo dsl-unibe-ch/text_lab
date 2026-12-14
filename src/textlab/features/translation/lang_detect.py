@@ -23,7 +23,8 @@ coverage, ``flores_code`` and ``display_name`` may be ``None`` while the
 raw ISO code is still returned. Callers should fall back to a manual
 source-language pick in that case.
 
-The module is Streamlit-free and safe to import from MCP or CLI code.
+The module imports no user interface and is safe to import from MCP or CLI
+code.
 """
 
 from __future__ import annotations

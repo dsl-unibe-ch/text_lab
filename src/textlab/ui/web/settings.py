@@ -7,7 +7,7 @@ import os
 import secrets
 from collections.abc import Mapping
 
-#: Largest request body by default: 10 GB, the Streamlit UI's limit.
+#: Largest request body by default: 10 GB.
 DEFAULT_UPLOAD_LIMIT = 10_000 * 1000 * 1000
 
 

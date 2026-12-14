@@ -3,8 +3,7 @@
 Transcribes recordings with WhisperX: speech to text with word-level
 timestamps, optional voice activity detection (VAD), and speaker
 identification (diarization). Swiss German has its own models. Used by the
-Transcribe page and the Meeting Notes Generator, in the Streamlit UI and
-the web UI.
+Transcription and Meeting Notes pages of the web UI.
 
 ## Pipeline
 
@@ -55,7 +54,7 @@ exported there when they live in another module.
 | `TranscriptionOptions`, `AudioFile`, `Transcript`, `TranscriptionResult` | `models` | Inputs and outputs; convert to and from JSON |
 | `default_model(language)`, `alignment_language(language)`, `converted_model_missing(...)` | `whisper_models` | Model choice per language |
 | `transcript_files(transcript, base_name)`, `batch_zip(...)`, `load_transcript_items(...)` | `formats` | Exports (segment, word and ELAN tables, SRT, VTT, text) and readers |
-| `convert_audio_to_wav_bytes(...)`, `detect_language_from_bytes(...)` | `audio` | Decoding and language detection for the Streamlit pages |
+| `convert_audio_to_wav_bytes(...)`, `detect_language_from_bytes(...)` | `audio` | Decoding and language detection of a recording held in memory |
 | `LANGUAGES`, `language_name(code)`, `writes_spaces(code)` | `service` | The languages to choose from, their names, whether words are separated by spaces |
 | `zip_recordings(archive)` | `service` | The recordings a ZIP holds, from its table of contents, to check an upload before queueing it |
 | `save_transcript_files(transcript, folder, name, words=)`, `save_zip(files, target, stored=)` | `service` | The exports written to disk (each file written beside its place and moved there, so a download never reads half a file; `words=False` leaves out the word table of a transcript without word times), and packed from disk (`stored` names entries kept uncompressed, such as a WAV) |
@@ -98,10 +97,9 @@ ELAN tables and its text are the same as those of the original transcript
 unaligned segment). Its subtitles have one cue per passage, so a segment
 in which two people speak becomes two cues.
 
-The browser players (`ui/streamlit/components/audio_player.py`, and the
-web UI's `templates/transcription/result.html` with `static/js/app.js`)
-and the Streamlit status box (`ui/streamlit/components/progress.py`)
-belong to the user interfaces, not to this package.
+The browser player (the web UI's `templates/transcription/result.html`
+with `static/js/app.js`) and the progress shown on a job's card belong to
+the user interface, not to this package.
 
 ## Files written
 

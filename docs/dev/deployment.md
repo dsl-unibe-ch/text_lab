@@ -2,10 +2,9 @@
 
 Text Lab is an Open OnDemand interactive app. A session is a Slurm job that
 runs `template/script.sh.erb`, which starts Ollama and the app inside an
-Apptainer image. The app's interface is the web UI (since 1 December 2026), or the
-Streamlit app before it, kept as a fallback (see the
-[Web UI Plan](web-ui-plan.md)): `TEXT_LAB_UI` in the site configuration
-chooses.
+Apptainer image. The app's interface is the web UI (since 1 December 2026;
+the Streamlit app before it has been removed, see the
+[Web UI Plan](web-ui-plan.md)).
 
 ## What lives where
 
@@ -40,13 +39,12 @@ text_lab/
 1. The user fills in the launch form (`form.yml`) and Open OnDemand submits
    a Slurm job (`submit.yml.erb`).
 2. On the compute node, Open OnDemand copies `template/` into the session's
-   job folder in the user's home directory and runs `before.sh.erb` (port,
-   session password `TOKEN`, and `text_lab_ui`, the interface the
-   configuration names) and then `script.sh.erb`.
+   job folder in the user's home directory and runs `before.sh.erb` (port
+   and session password `TOKEN`) and then `script.sh.erb`.
 3. The launch script loads the configuration with `config.sh`: `dev.env`
    if one is next to it (sandbox apps only), then the site configuration.
    It checks that the release, the image and the model stores it names
-   exist.
+   exist, and that the release has the launcher (v4.0.0 or later).
 4. It resolves `current` to the release folder once, so the session keeps
    the version it started with even if `current` changes meanwhile.
 5. It creates the private job workspace, with a trap that deletes it when
@@ -54,17 +52,11 @@ text_lab/
 6. It starts the image with the model stores and the workspace bound, runs
    `ollama serve` and, once Ollama answers, the launcher
    (`python -m textlab.ui.launch`) from the release folder. The launcher
-   starts the interface `TEXT_LAB_UI` names: the web UI (`textlab.ui.web`,
-   served by uvicorn; `site.env` names it) or the Streamlit app
-   (`textlab/ui/streamlit/Home.py`, the launcher's default when nothing is
-   set). Releases from before the
-   launcher start Streamlit directly.
+   starts the web UI (`textlab.ui.web`), served by uvicorn.
 7. `after.sh` waits for the app's port; the session card then shows
-   **Connect** (`view.html.erb`). Both interfaces require the session
-   password. For the web UI the button posts it to the app's login, so the
-   user does not copy it; for Streamlit the card shows it to copy into the
-   app's login form (`ui/streamlit/auth.py`). Only the session's owner sees
-   the card.
+   **Connect** (`view.html.erb`). The web UI requires the session password;
+   the button posts it to the app's login, so the user does not copy it.
+   Only the session's owner sees the card.
 
 The top of `output.log` in the job folder lists the site configuration,
 source tree, image, workspace and ports the session used.
@@ -78,7 +70,6 @@ source tree, image, workspace and ports the session used.
 | Use a new image | Build it, copy it to `container/`, set `TL_CONTAINER` in `site.env` | No |
 | Add or update a model | The model store (see [Model stores](#model-stores)) | No |
 | Change a setting (paths, endpoints, approved models) | `site.env` | No |
-| Switch between Streamlit and the web UI | `TEXT_LAB_UI` in `site.env` | No |
 | Change the launch form (GPU types, partitions, QoS, time limits) | `form.yml`, `submit.yml.erb` | Yes |
 | Change how a session starts (binds, ports, Ollama options) | `template/` | Yes |
 | Move the site configuration | `TEXT_LAB_SITE_ENV` in `template/config.sh` | Yes |
@@ -146,7 +137,6 @@ in your sandbox checkout and set what you want to test:
 | Your code and a changed `site.env` | `TEXT_LAB_SRC`, `TEXT_LAB_SITE_ENV` (the repository's `deploy/site.env`) | |
 | A new image with the released code | `TL_CONTAINER` | `TEXT_LAB_SRC` |
 | A new image with your code | `TEXT_LAB_SRC`, `TL_CONTAINER` | |
-| The web UI | `TEXT_LAB_UI=web` | |
 | Exactly what production runs (before a release goes live) | Nothing: remove `dev.env` | Everything |
 
 Open OnDemand copies `template/` into the session's job folder, and
@@ -213,8 +203,8 @@ A single command that downloads everything the code names is planned (see
 
 Each session writes the app's log and `ollama.log` next to Open OnDemand's
 `output.log`, in the session's job folder in the user's home directory. The
-app's log is `streamlit.log` for the Streamlit app and `textlab.log` for
-the web UI; the launcher names it (`textlab.ui.launch`). Users
+app's log is `textlab.log`; the launcher names it (`textlab.ui.launch`).
+Users
 find the folder through the **Session ID** link on their session card and
 send the logs with a problem report (see the user guide,
 [Reporting a Problem](../launch.md#reporting-a-problem)).
@@ -266,6 +256,11 @@ also changed `site.env`, restore the previous copy too.
 If a release needed the HPC team (changed Open OnDemand files), rolling it
 back needs them as well: they redeploy the files of the previous tag.
 
+The launch script starts only releases with the launcher, v4.0.0 or later.
+Once the Open OnDemand files without the Streamlit fallback are deployed
+(see below), `current` cannot be rolled back to a 3.x release without
+redeploying older Open OnDemand files too.
+
 ### A new image
 
 1. Change `deploy/container/text_lab.def` (dependencies) or
@@ -281,41 +276,53 @@ back needs them as well: they redeploy the files of the previous tag.
 
 ## The launcher and the Connect button
 
-The first release with the launcher (`textlab/ui/launch.py`) needs one
-redeployment of the Open OnDemand files, for the web UI. Afterwards the
-switch between the interfaces is `TEXT_LAB_UI` in `site.env`, without the
-HPC team. The redeployment changes:
+Version 4.0.0 introduced the launcher (`textlab/ui/launch.py`) and needed
+one redeployment of the Open OnDemand files: `template/config.sh` (new;
+loads `dev.env` and the site configuration and holds `TEXT_LAB_SITE_ENV`),
+the launch script calling the launcher, and a *Connect* button that posts
+the session password to the web UI's login. In the same redeployment,
+`form.yml` and `submit.yml.erb` gained *Email on start* (Open OnDemand's
+`bc_email_on_started`), the partition `teaching` and an optional *Custom
+QoS* under the advanced options, which applies only while they are ticked,
+as Open OnDemand keeps hidden fields' values.
+
+Until the Streamlit app was removed, `TEXT_LAB_UI` in `site.env` chose
+between the two interfaces, and the deployed Open OnDemand files still read
+it (see the next section).
+
+For the HPC team: the session stays protected by its password, as they
+require. What changes is who types it: the dashboard posts it, from the
+card only the session's owner can see. The app also refuses requests that
+the proxy marks as another user's (`X-Forwarded-User`).
+
+## Removing the Streamlit fallback (next redeployment)
+
+The release that removed the Streamlit app also simplified the Open
+OnDemand files. They need no redeployment of their own: the HPC team
+deploys them with the next change that needs one. Until then the deployed
+files keep working with the new release, under one condition.
 
 | File | Change |
 |---|---|
-| `template/config.sh` (new) | Loads `dev.env` and the site configuration, for both scripts below; it now holds `TEXT_LAB_SITE_ENV` |
-| `template/script.sh.erb` | Starts the launcher instead of Streamlit, unless the release has none |
-| `template/before.sh.erb` | Sets `text_lab_ui`, the interface the configuration names |
-| `submit.yml.erb` | Passes `text_lab_ui` to the session card (`conn_params`) |
-| `view.html.erb` | For the web UI, *Connect* posts the password to the app's login; for Streamlit, the card is as before |
-| `form.yml`, `submit.yml.erb` | *Email on start* under the job time: Open OnDemand's `bc_email_on_started`, a Slurm mail when the session starts. Under the advanced options, the partition `teaching` (the only one that allows `job_teaching`) and an optional *Custom QoS* that replaces the listed QoS, for QoS the list lacks such as investors' `job_gpu_<group>`; it applies only while the advanced options are ticked, as Open OnDemand keeps hidden fields' values. Neither depends on the interface |
+| `template/script.sh.erb` | Always starts the launcher; refuses a release without one (before v4.0.0) instead of starting Streamlit |
+| `template/before.sh.erb` | No longer sets `text_lab_ui` |
+| `template/config.sh` | Comment only: `before.sh.erb` no longer sources it |
+| `submit.yml.erb` | No `conn_params`: the card needs only host, port and password |
+| `view.html.erb` | Only the web UI's *Connect* button, which posts the password |
 
-With `TEXT_LAB_UI` unset or `streamlit`, users see no difference: the same
-Streamlit app with the same options, the same card, the same
-`streamlit.log`. The order:
+The condition: **keep `TEXT_LAB_UI=web` in the live `site.env`** until the
+new files are deployed. The deployed `before.sh.erb` reads it for the
+*Connect* button and, without it, falls back to Streamlit's card, which
+shows the password to copy instead of posting it. The launcher accepts
+`web` or no value and refuses anything else, with a message in
+`output.log`.
 
-1. Release the version with the launcher and switch `current` to it, as
-   usual. The deployed launch script still starts Streamlit directly, which
-   that release still has.
-2. Rehearse in a sandbox app without `dev.env`, then with
-   `TEXT_LAB_UI=web` in `dev.env`.
-3. Ask the HPC team to deploy the Open OnDemand files from the release's
-   tag. The redeployed launch script falls back to starting Streamlit
-   directly for releases without the launcher, so rolling `current` back
-   to one keeps working.
-4. Start a session on the production app and check that `output.log` names
-   the interface (`Interface: streamlit`) and that Streamlit works as
-   before.
+After the redeployment:
 
-For the HPC team: the session stays protected by its password, as they
-require. What changes is who types it: for the web UI the dashboard posts
-it, from the card only the session's owner can see. The app also refuses
-requests that the proxy marks as another user's (`X-Forwarded-User`).
+1. Start a session on the production app and check *Connect* logs in
+   without asking for the password.
+2. Delete the `TEXT_LAB_UI` line from `deploy/site.env` and from the live
+   copy.
 
 ## First release of this layout (3.0.0)
 

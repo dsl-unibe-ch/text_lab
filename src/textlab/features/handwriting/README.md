@@ -7,11 +7,7 @@ University of Bern ([dh-unibe](https://huggingface.co/dh-unibe)) reads
 each line. It is separate from the OCR feature, whose pipeline reads
 printed documents; the two share no code.
 
-Users reach it on the OCR page, in the **Historic German handwriting**
-expander below the legacy engines. The UI is in `ui/streamlit/handwriting/`
-(`panel.handwriting_expander`), which shows the models a run will use
-(`HandwritingModel.models_used`) before the user uploads anything. In the
-new web interface it is the OCR page's **Historic handwriting** tool
+Users reach it on the OCR page, as its **Historic handwriting** tool
 (`ui/web/pages/ocr_handwriting.py`).
 
 ## Pipeline
@@ -169,6 +165,6 @@ In `tests/`, without GPU or models:
   worker run through `common.jobs` with fake `kraken` and `torch`
   modules; reading kraken's line boundaries; the recognition worker with
   a fake model.
-- `test_handwriting_page.py`: the panel imports only the service and uses
-  only the names it exports; there is no separate page; the OCR page draws
-  it last, below the legacy engines.
+- The web page's tests are in `ui/web/tests/test_ocr_handwriting_page.py`,
+  including that the tool uses no other OCR feature; that it uses only the
+  service's exports is checked for every page in `ui/web/tests/test_rules.py`.

@@ -3,8 +3,7 @@
 Interactive graphs of a collection of scientific papers: Grobid parses the
 PDFs into metadata, references and text, an LLM extracts research topics
 from each abstract, and the papers are drawn with their authors, topics and
-citations. Used by the Knowledge Graph page, in the web UI and in
-Streamlit.
+citations. Used by the Knowledge Graph page of the web UI.
 
 ## Pipeline
 
@@ -52,10 +51,10 @@ with topics, whether the topics are of another set of papers).
 Grobid runs as its own Apptainer container, started on a build or update
 (detached, so page reloads find it running); the models run in Ollama or on
 GPUStack. The steps therefore run in the app process, without a worker.
-NetworkX, Pyvis and the OpenAI client are imported only when used. The page
-keeps the selected project and displayed graph in session state. Switching
-projects resets the graph; project-specific form keys isolate paper filters.
-Session state is temporary; saved corpus files remain the source of truth.
+NetworkX, Pyvis and the OpenAI client are imported only when used. The web
+page keeps the session's open projects and the graph views drawn for them
+in the server's memory. That is temporary; the saved corpus files remain
+the source of truth.
 
 Session model choices use `common.model_config.get_available_models` and
 `common.gpu_manager.get_gpu_name`, matching Chat, Visualize Data and Meeting
@@ -127,8 +126,12 @@ written.
 | What | Where | Removed |
 |---|---|---|
 | The corpus: per paper `P0001/` etc. with `fulltext.tei.xml`, `fulltext.txt`, `metadata.json` or `error.txt`; `corpus_metadata.json`, `corpus_table.csv`, `corpus_table.jsonl`, `corpus_table.with_topics.jsonl` | `<papers folder>_project_corpus` in the location the user chooses | When the user deletes it |
-| Graph pages (`<paper>_ego_graph.html`, `full_corpus_graph.html`), Streamlit page | The corpus folder | When the user deletes them |
 | PDFs Grobid is processing | `grobid` area of the job workspace (Grobid's tmp folder) | When the session ends |
+
+Graph pages are not written: the web page sends a view's self-contained
+page when the user downloads it. Projects made with the Streamlit app may
+still hold its graph pages (`<paper>_ego_graph.html`,
+`full_corpus_graph.html`); nothing reads them.
 
 PDFs from cluster folders are read where they are and not copied. Uploaded
 PDFs and ZIP contents use `knowledge_graph/upload-*` in the private job
@@ -170,14 +173,13 @@ In `tests/`, without Grobid, models or GPU:
   saved extractions, and project name validation.
 - `test_model_selection.py`: shared GPU-based model lists, local overrides,
   and independence from the installed Ollama model list.
-- `test_knowledge_graph_page.py`: the page imports only the service, and
-  the service loads neither NetworkX, Pyvis nor the OpenAI client.
+- `test_service_imports.py`: the service loads neither NetworkX, Pyvis nor
+  the OpenAI client.
 
-UI interaction tests live in `tests/test_knowledge_graph_interface.py`,
-outside the backend package to preserve its import boundary. They cover
-opening saved and partial projects without processing services, persistent
-graph views, project switching, and reusing saved papers after a topic model
-failure, plus building and reopening uploaded PDF and ZIP projects.
+The web page's tests are in `ui/web/tests/test_knowledge_graph_page.py`:
+building from an upload or a folder, failed topics with the saved papers,
+finding and opening saved projects, the graph views, and the project's
+tools as jobs.
 
 ## Batch use (planned)
 

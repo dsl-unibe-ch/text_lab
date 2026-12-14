@@ -10,6 +10,7 @@ import io
 import re
 import threading
 import zipfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -198,3 +199,13 @@ def test_bad_requests_are_explained(client, workers, name, fields, message):
     response = submit(client, name, b"x", **fields)
     assert response.status_code == 422
     assert message in response.text
+
+
+def test_the_tool_uses_no_other_ocr_feature():
+    # Historic handwriting shares no code with the OCR feature or the
+    # Hugging Face models tool; only its own service is imported.
+    from textlab.ui.web.pages import ocr_handwriting
+
+    source = Path(ocr_handwriting.__file__).read_text(encoding="utf-8")
+    assert "features.ocr" not in source
+    assert "features.hf_ocr" not in source

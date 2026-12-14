@@ -3,9 +3,9 @@
 Finds the topics of a collection of texts (a table with a text column, or a
 ZIP of text files) with BERTopic, Top2Vec or LDA, evaluates them, and
 returns a topic table, interactive charts and a download with every
-document's topic. Used by the Topic Modeling page (Streamlit's
-`Topic_Modeling.py`, and `ui/web/pages/topic_modeling.py` in the new
-interface, which draws the run's overview instead of the charts).
+document's topic. Used by the Topic Modeling page of the web UI
+(`ui/web/pages/topic_modeling.py`), which draws the run's overview instead
+of the charts.
 
 ## Pipeline
 
@@ -155,8 +155,7 @@ In `tests/`, without GPU or models:
   timeline per year and per interval; pyLDAvis's data and the mixtures for
   LDA, the words per interval for BERTopic, the word clouds for Top2Vec,
   the document map and its sample, the hierarchy.
-- `test_topic_modeling_page.py`: the page imports only the service, and the
-  service loads no modeling library.
+- `test_service_imports.py`: the service loads no modeling library.
 
 ## Batch use (planned)
 

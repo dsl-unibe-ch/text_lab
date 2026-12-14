@@ -23,28 +23,15 @@ HOME_ALLOWED = {
         "custom embedding models the user picks are downloaded to their own "
         "Hugging Face cache; these are model files, not user data"
     ),
-    "ui/streamlit/pages/OCR.py": (
-        "PaddleX model cache default (~/.paddlex); the launch script mounts "
-        "the shared model store there"
-    ),
-    "ui/streamlit/pages/Knowledge_Graph.py": (
-        "suggests ~/papers as the folder holding the user's own papers and "
-        "lets the user choose where to save the output"
-    ),
     "ui/web/pages/knowledge_graph.py": (
-        "as the Streamlit page: suggests the home folder for the user's own "
-        "papers and projects, and saves a project there only when the user "
-        "names no other place; projects are output the user keeps"
+        "suggests the home folder for the user's own papers and projects, "
+        "and saves a project there only when the user names no other place; "
+        "projects are output the user keeps"
     ),
 }
 
 #: Files allowed to contain site-specific strings, with the reason.
-SITE_ALLOWED = {
-    "ui/streamlit/Home.py": (
-        "support e-mail, documentation and mailing-list links on the home "
-        "page; to be moved to the site configuration"
-    ),
-}
+SITE_ALLOWED = {}
 
 #: Strings that identify the UBELIX deployment.
 SITE_MARKERS = ("/storage/", "unibe.ch", "ubelix")
