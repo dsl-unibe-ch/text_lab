@@ -4,8 +4,8 @@ Text, tables, figures, formulas and layout from PDFs and images, with an
 automatic pipeline that picks the route per page, plus searchable-PDF export
 and optional figure descriptions. Manual engine selection runs one chosen
 engine instead (EasyOCR, PaddleOCR, OlmOCR or GLM-OCR) for its plain text.
-Used by the OCR pages (Streamlit and web UI) and, for scanned PDF pages,
-by Translation.
+Used by the OCR page of the web UI and, for scanned PDF pages, by
+Translation.
 
 ## Pipeline
 
@@ -206,8 +206,9 @@ In `tests/`, without GPU or models unless marked:
 - `test_manual.py`: manual engine runs and batches with a fake engine:
   outputs, ZIP layout, table CSVs, the batch overview, cancelling,
   cleanup, and what `save_engine_run` gives.
-- `test_ocr_page.py`: the page and `ui/streamlit/ocr/` import only the
-  service and `doc_ir`, and use only names the service exports.
+- The web page's tests are in `ui/web/tests/test_ocr_page.py`; that it
+  uses only the service's exports is checked for every page in
+  `ui/web/tests/test_rules.py`.
 
 Stub workers are scripts that speak the worker's protocol; pass them as
 `worker_path` with `backend_python=sys.executable`.

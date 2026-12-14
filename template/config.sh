@@ -1,10 +1,8 @@
 # Load a Text Lab session's configuration: the developer overrides in
 # dev.env (sandbox apps only), then the site configuration.
 #
-# Open OnDemand copies template/ into the session's job folder. Two scripts
-# there source this file: script.sh.erb, which starts the app, and
-# before.sh.erb, which only needs to know the interface the session runs
-# (TEXT_LAB_UI) for the Connect button.
+# Open OnDemand copies template/ into the session's job folder, where
+# script.sh.erb, which starts the app, sources this file.
 #
 # Nothing here is specific to a cluster except the default location of the
 # live site configuration (TEXT_LAB_SITE_ENV below), the only site-specific

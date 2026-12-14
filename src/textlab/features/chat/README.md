@@ -80,14 +80,14 @@ Interfaces use `service.py`:
 |---|---|
 | `respond(model, history, question, context=, table=, on_progress=, on_draft=, cancel=)` | The reply to a message (`Reply`: text, thinking, the agents' charts and statistics, stopped, timings), from the agents or the chat model; `Draft`s while it is written. Raises `AnalysisError` when the agents fail |
 | `reply(model, history, question, context, on_progress=, cancel=)` | The chat model's reply, streamed as `Piece`s (thinking or answer) |
-| `answer(model, history, question, context, on_progress=)` | The answer's text, streamed (the Streamlit page) |
+| `answer(model, history, question, context, on_progress=)` | The answer's text, streamed |
 | `read_document(name, data)`, `document_context(documents)` | One attachment read (`Document`: text, or the `problem`), and the context block of several |
 | `read_documents(files)` | Context block and warnings from `(name, bytes)` pairs |
 | `DOCUMENT_TYPES`, `MAX_FILES`, `MAX_FILE_MB` | What a conversation can have attached |
 | `keep_table(name, data, folder)`, `discard_table(table)` | Keep an attached table for the agents (`DataTable`: path and column summary), each in a folder of its own |
 | `context_usage(history, context)` | `ContextUsage`: estimated share of the context window the next message uses |
 | `decide_tool_use(model, text, schema, chat_history=)` | `(use_tools, instruction)` |
-| `prepare_data_file`, `start_data_analysis` | Keep the attached table; answer with the agents (the Streamlit page) |
+| `prepare_data_file`, `start_data_analysis` | Keep the attached table; answer with the agents |
 | `conversation_folder()`, `discard_conversation_folder(folder)` | The conversation's private folder |
 | `format_chat_history`, `format_chat_history_html`, `has_analysis_plots` | Exports |
 | `model_options()` | `ModelOptions`: the models for this session's GPU, the GPU, whether large models are offered (from `common.model_config`, shared with Visualize Data) |
@@ -115,11 +115,11 @@ chat/
 
 | What | Where | Removed |
 |---|---|---|
-| The attached tables and the charts made from them | `chat/conversation-*/table-*` in the job workspace (the web page; the Streamlit page keeps its one table in `chat/conversation-*`) | When the table is removed or the conversation deleted (the Streamlit page: a new chat), and always when the session ends |
+| The attached tables and the charts made from them | `chat/conversation-*/table-*` in the job workspace | When the table is removed or the conversation deleted, and always when the session ends |
 
 Documents attached as context are read in memory and not written to disk
-by Chat. Their text is kept in the page's memory (the web server's, or
-Streamlit's session state) while they stay attached.
+by Chat. Their text is kept in the web server's memory while they stay
+attached.
 
 ## Configuration
 
@@ -141,5 +141,6 @@ In `tests/`, without a model:
   with the chat model and the agents (downloading the model, stopping,
   failing agents), kept tables, exports, conversation folders, starting an
   analysis, the models per GPU.
-- `test_chat_page.py`: the Streamlit page imports only the service. The
-  web page's tests are in `ui/web/tests/test_chat_page.py`.
+- The web page's tests are in `ui/web/tests/test_chat_page.py`; that it
+  uses only the service's exports is checked for every page in
+  `ui/web/tests/test_rules.py`.

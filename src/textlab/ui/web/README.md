@@ -1,9 +1,8 @@
 # Web UI
 
 Text Lab's web UI: [FastAPI](https://fastapi.tiangolo.com/), Jinja2
-templates and [htmx](https://htmx.org/). It replaces the Streamlit UI page by
-page; until the switch, sessions run it only with `TEXT_LAB_UI=web` (see
-`docs/dev/web-ui-plan.md`).
+templates and [htmx](https://htmx.org/). It replaced the Streamlit app,
+which has been removed (see `docs/dev/web-ui-plan.md`).
 
 ## Running it
 
@@ -11,7 +10,6 @@ In a sandbox app, set in `template/dev.env`:
 
 ```bash
 TEXT_LAB_SRC="$HOME/ondemand/dev/text_lab/src"
-TEXT_LAB_UI=web
 ```
 
 Launch the sandbox app and press **Connect to Text Lab**: the button posts

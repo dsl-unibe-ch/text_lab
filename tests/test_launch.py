@@ -1,19 +1,16 @@
 """The launcher and the Open OnDemand files that start a session.
 
-``template/script.sh.erb`` starts the interface through the launcher
-(``textlab.ui.launch``), which picks it from ``TEXT_LAB_UI``. The *Connect*
-button (``view.html.erb``) depends on the interface too, which
-``template/before.sh.erb`` reads from the same configuration
-(``template/config.sh``) and passes on through ``conn_params``.
+``template/script.sh.erb`` starts the web UI through the launcher
+(``textlab.ui.launch``). The *Connect* button (``view.html.erb``) posts the
+session password, which ``template/before.sh.erb`` makes, to the web UI's
+login.
 """
 
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -28,67 +25,18 @@ TEMPLATE = REPO / "template"
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [("", "streamlit"), ("streamlit", "streamlit"), (" Web ", "web")],
-)
-def test_the_interface_comes_from_text_lab_ui(value, expected):
-    assert launch.chosen_interface({"TEXT_LAB_UI": value}) == expected
-    assert launch.chosen_interface({}) == "streamlit"
+@pytest.mark.parametrize("value", ["", "web", " Web "])
+def test_the_web_ui_may_be_named_or_not(value):
+    # The site configuration keeps TEXT_LAB_UI=web while Open OnDemand files
+    # that read it are deployed.
+    launch.check_interface({"TEXT_LAB_UI": value})
+    launch.check_interface({})
 
 
-def test_an_unknown_interface_is_refused():
-    with pytest.raises(launch.LaunchError, match="streamlit or web"):
-        launch.chosen_interface({"TEXT_LAB_UI": "gradio"})
-
-
-def test_streamlit_starts_as_the_launch_script_started_it():
-    # The launch script keeps the command for releases without the
-    # launcher; both must give Streamlit the same options.
-    script = (TEMPLATE / "script.sh.erb").read_text()
-    legacy = script[
-        script.index("streamlit run") : script.index(
-            "fi\n", script.index("streamlit run")
-        )
-    ]
-    legacy_options = re.findall(r"(--[a-zA-Z.]+)", legacy)
-    args = SimpleNamespace(
-        port=31234, base_path="/node/n/31234/", public_host="portal"
-    )
-    command = launch.streamlit_command(args, python="/env/python")
-    assert command[:6] == [
-        "/env/python",
-        "-u",
-        "-m",
-        "streamlit",
-        "run",
-        str(launch.STREAMLIT_HOME),
-    ]
-    options = [item for item in command[6:] if item.startswith("--")]
-    assert options == legacy_options
-    assert command[command.index("--server.port") + 1] == "31234"
-    assert (
-        command[command.index("--server.baseUrlPath") + 1] == "/node/n/31234/"
-    )
-    assert command[command.index("--server.maxUploadSize") + 1] == "10000"
-    assert launch.STREAMLIT_HOME.is_file()
-
-
-def test_main_starts_streamlit_with_its_log(monkeypatch, tmp_path):
-    started, logs = [], []
-
-    def execv(path, args):
-        # The real one replaces the process and never returns.
-        started.append(args)
-        raise SystemExit(0)
-
-    monkeypatch.setenv("TEXT_LAB_UI", "streamlit")
-    monkeypatch.setattr(launch, "redirect_output", logs.append)
-    monkeypatch.setattr(launch.os, "execv", execv)
-    with pytest.raises(SystemExit):
-        launch.main(["--port", "4000", "--log-dir", str(tmp_path)])
-    assert logs == [tmp_path / "streamlit.log"]
-    assert started[0][started[0].index("--server.port") + 1] == "4000"
+@pytest.mark.parametrize("value", ["streamlit", "gradio"])
+def test_any_other_interface_is_refused(value):
+    with pytest.raises(launch.LaunchError, match="only the web UI"):
+        launch.check_interface({"TEXT_LAB_UI": value})
 
 
 def test_main_serves_the_web_ui(monkeypatch, tmp_path):
@@ -116,10 +64,29 @@ def test_main_serves_the_web_ui(monkeypatch, tmp_path):
     ]
 
 
-def test_main_reports_a_wrong_interface(monkeypatch, capsys):
-    monkeypatch.setenv("TEXT_LAB_UI", "nonsense")
+def test_main_serves_the_web_ui_without_text_lab_ui(monkeypatch):
+    import textlab.ui.web.server as server
+
+    served = []
+    monkeypatch.delenv("TEXT_LAB_UI", raising=False)
+    monkeypatch.setattr(
+        server, "serve", lambda **options: served.append(options)
+    )
+    assert launch.main(["--port", "4000"]) == 0
+    assert served[0]["port"] == 4000
+
+
+def test_main_reports_a_request_for_streamlit(monkeypatch, capsys):
+    import textlab.ui.web.server as server
+
+    monkeypatch.setenv("TEXT_LAB_UI", "streamlit")
+    monkeypatch.setattr(
+        server, "serve", lambda **options: pytest.fail("must not serve")
+    )
     assert launch.main(["--port", "4000"]) == 2
-    assert "TEXT_LAB_UI" in capsys.readouterr().err
+    error = capsys.readouterr().err
+    assert "TEXT_LAB_UI" in error
+    assert "Streamlit app was removed" in error
 
 
 def test_the_log_takes_the_output_of_the_process(tmp_path):
@@ -150,56 +117,56 @@ def test_the_launch_script_starts_the_launcher():
         assert option in script
 
 
-def test_the_connect_button_depends_on_the_interface():
-    submit = (REPO / "submit.yml.erb").read_text()
-    assert re.search(r"conn_params:\s*\n\s*- text_lab_ui", submit)
-    view = (REPO / "view.html.erb").read_text()
-    web, _, streamlit = view.partition("<% else %>")
-    assert 'text_lab_ui.to_s == "web"' in web
-    assert 'action="/node/<%= host %>/<%= port %>/login" method="post"' in web
-    assert (
-        '<input type="hidden" name="password" value="<%= password %>">' in web
+def test_the_launch_script_starts_nothing_else():
+    script = (TEMPLATE / "script.sh.erb").read_text().lower()
+    assert "streamlit" not in script
+    assert "text_lab_ui" not in script
+
+
+def test_a_release_without_the_launcher_is_refused():
+    script = (TEMPLATE / "script.sh.erb").read_text()
+    assert re.search(
+        r'if \[\[ ! -f "\$TEXT_LAB_SRC/textlab/ui/launch.py" \]\]; then\n'
+        r"(.*\n)*?\s*exit 1\n",
+        script,
     )
-    assert "Copy the session password" in streamlit
+    assert script.index("textlab/ui/launch.py") < script.index(
+        "apptainer exec"
+    )
 
 
-def run_before_script(tmp_path, dev_env="", site_env=None):
-    """Run before.sh.erb as Open OnDemand would; return text_lab_ui."""
+def test_the_connect_button_posts_the_password_to_the_login():
+    view = (REPO / "view.html.erb").read_text()
+    assert 'action="/node/<%= host %>/<%= port %>/login" method="post"' in view
+    assert (
+        '<input type="hidden" name="password" value="<%= password %>">' in view
+    )
+    assert "<% if" not in view
+    assert "text_lab_ui" not in view
+
+
+def test_no_connection_parameter_is_passed_but_the_defaults():
+    submit = (REPO / "submit.yml.erb").read_text()
+    assert "conn_params" not in submit
+    assert "text_lab_ui" not in (TEMPLATE / "before.sh.erb").read_text()
+
+
+def test_before_script_sets_the_port_path_and_password(tmp_path):
     folder = tmp_path / "job"
     folder.mkdir()
-    shutil.copy(TEMPLATE / "config.sh", folder)
-    shutil.copy(TEMPLATE / "before.sh.erb", folder / "before.sh")
-    site = tmp_path / "site.env"
-    if site_env is not None:
-        site.write_text(site_env)
-    (folder / "dev.env").write_text(f'TEXT_LAB_SITE_ENV="{site}"\n{dev_env}')
+    (folder / "before.sh").write_text((TEMPLATE / "before.sh.erb").read_text())
     environment = {
         name: value
         for name, value in os.environ.items()
-        if not name.startswith("TEXT_LAB_")
+        if not name.startswith(("TEXT_LAB_", "SERVER_", "TOKEN"))
     }
     result = subprocess.run(
         ["bash", "-c", 'find_port() { echo 4000; }; host=node; '
-         'source ./before.sh; echo "ui=$text_lab_ui"'],
+         'source ./before.sh; echo "$SERVER_PORT|$SERVER_BASEURLPATH|'
+         '$([[ "$TOKEN" == "$password" ]] && echo same)"'],
         cwd=folder, env=environment, capture_output=True, text=True,
         check=True,
     )  # fmt: skip
-    return result.stdout.strip().splitlines()[-1]
-
-
-SITE_ENV = 'export TEXT_LAB_UI="${TEXT_LAB_UI:-streamlit}"\n'
-
-
-@pytest.mark.parametrize(
-    ("dev_env", "site_env", "expected"),
-    [
-        ("", SITE_ENV, "ui=streamlit"),
-        ("TEXT_LAB_UI=Web\n", SITE_ENV, "ui=web"),
-        ("", "", "ui=streamlit"),
-        ("", None, "ui="),
-    ],
-)
-def test_before_script_reads_the_interface(
-    tmp_path, dev_env, site_env, expected
-):
-    assert run_before_script(tmp_path, dev_env, site_env) == expected
+    assert result.stdout.strip().splitlines()[-1] == (
+        "4000|/node/node/4000/|same"
+    )

@@ -1,8 +1,8 @@
 """Text Lab's web UI: FastAPI, Jinja2 templates and htmx.
 
-It replaces the Streamlit UI (``textlab.ui.streamlit``) page by page; see
-``docs/dev/web-ui-plan.md``. Until the switch, the launcher
-(:mod:`textlab.ui.launch`) starts it only when ``TEXT_LAB_UI=web``.
+It replaced the Streamlit app, which was removed after the switch; see
+``docs/dev/web-ui-plan.md``. The launcher (:mod:`textlab.ui.launch`) starts
+it.
 
 - :mod:`~textlab.ui.web.app`: the app factory, middleware, error pages.
 - :mod:`~textlab.ui.web.auth`: login with the session password, the session

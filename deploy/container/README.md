@@ -8,7 +8,7 @@ holds every runtime dependency of the app; nothing is installed on the host.
 
 | Environment | Used for |
 |---|---|
-| `text_lab_main` | The Streamlit app, the FastAPI web UI and most features (default `python`) |
+| `text_lab_main` | The FastAPI web UI and most features (default `python`) |
 | `paddle_backend` | PaddleOCR worker |
 | `paddle_vl_backend` | PaddleOCR-VL worker of the automatic OCR pipeline |
 | `olmocr_backend` | olmOCR (vLLM) |
@@ -66,8 +66,8 @@ So `locks/<env>.txt` pins every package of an environment:
 `main.txt` is used as a constraint: new packages (the web UI's fastapi, ...)
 resolve within it. It leaves out numpy, protobuf and torchmetrics: the
 unbabel-comet step needs numpy<2, protobuf<5 and torchmetrics<0.11 and
-installs those itself, after streamlit and whisperx 3.7 have pulled in newer
-ones. Pinning them makes the first install step unresolvable; `pip check`
+installs those itself, after the first step's packages (whisperx 3.7 among
+them) have pulled in newer ones. Pinning them makes the first install step unresolvable; `pip check`
 reports the same conflicts in the production image. The Paddle and olmOCR
 locks are installed as requirements and followed by `pip check`.
 

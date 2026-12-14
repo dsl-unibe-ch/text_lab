@@ -1,6 +1,6 @@
 """The Meeting Notes page: a recording or a transcript to cited notes.
 
-Two ways to use it, as on the Streamlit page:
+Two ways to use it:
 
 - **From a recording**: a job transcribes it (as Transcription does), then
   releases the GPU for the language model and summarizes the transcript.

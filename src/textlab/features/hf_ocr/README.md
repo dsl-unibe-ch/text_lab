@@ -5,10 +5,8 @@ Hugging Face Hub. The model reads each page as a whole and returns its
 text. It is separate from the OCR feature and from historic handwriting;
 the three share no code apart from `common/`.
 
-Users reach it on the OCR page, in the **Hugging Face OCR models**
-expander below historic handwriting. The UI is in `ui/streamlit/hf_ocr/`
-(`panel.hf_ocr_expander`). In the new web interface it is the OCR page's
-**Hugging Face model** tool (`ui/web/pages/ocr_huggingface.py`).
+Users reach it on the OCR page, as its **Hugging Face model** tool
+(`ui/web/pages/ocr_huggingface.py`).
 
 ## Pipeline
 
@@ -114,7 +112,9 @@ In `tests/`, without GPU, network or models:
 - `test_service.py`: the service with a fake worker: outputs, batch
   layout and overview, errors for users, the interpreter, cancelling,
   what `save_run` gives, the model folder through the service.
-- `test_panel.py`: the panel uses only the service and the store.
+- The web page's tests are in `ui/web/tests/test_ocr_huggingface_page.py`,
+  including that the tool uses no other OCR feature; that it uses only the
+  service's exports is checked for every page in `ui/web/tests/test_rules.py`.
 
 ## Possible extensions
 

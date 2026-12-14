@@ -1,4 +1,4 @@
-r"""Start Text Lab's user interface: the one ``TEXT_LAB_UI`` names.
+r"""Start Text Lab's user interface, the web UI.
 
 A session's launch script (``template/script.sh.erb``) runs, inside the
 image::
@@ -6,19 +6,17 @@ image::
     python -u -m textlab.ui.launch --port PORT \\
         --base-path /node/HOST/PORT/ --public-host PORTAL --log-dir JOB_FOLDER
 
-``TEXT_LAB_UI`` comes from the site configuration (``deploy/site.env``) or a
-sandbox app's ``template/dev.env``:
-
-``streamlit`` (the default)
-    The Streamlit app, started with the options the launch script gave it
-    before the launcher existed.
-``web``
-    The web UI (:mod:`textlab.ui.web`), served by uvicorn.
-
-The interface writes its output to its log in the job folder,
-``streamlit.log`` or ``textlab.log``. The launcher's own messages before
+The web UI (:mod:`textlab.ui.web`) is served by uvicorn and writes its output
+to ``textlab.log`` in the job folder. The launcher's own messages before
 that, such as an error about ``TEXT_LAB_UI``, go to Open OnDemand's
 ``output.log``.
+
+``TEXT_LAB_UI`` chose between the web UI and the Streamlit app until the
+Streamlit app was removed. Open OnDemand files deployed before then still
+read it, so the site configuration keeps ``TEXT_LAB_UI=web`` until they are
+redeployed. The launcher accepts ``web`` or nothing and refuses any other
+value, so a configuration that still asks for Streamlit fails visibly
+instead of starting something else.
 """
 
 from __future__ import annotations
@@ -29,26 +27,18 @@ import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-#: The interfaces ``TEXT_LAB_UI`` can name.
-STREAMLIT = "streamlit"
+#: The only value ``TEXT_LAB_UI`` may have, besides being unset or empty.
 WEB = "web"
-INTERFACES = (STREAMLIT, WEB)
 
-#: The interface started when ``TEXT_LAB_UI`` is not set.
-DEFAULT_INTERFACE = STREAMLIT
-
-#: Largest upload in either interface, in megabytes.
+#: Largest upload, in megabytes.
 UPLOAD_LIMIT_MB = 10_000
 
-#: Each interface's log file, in the folder given with ``--log-dir``.
-LOG_FILES = {STREAMLIT: "streamlit.log", WEB: "textlab.log"}
-
-#: The Streamlit app's entry page.
-STREAMLIT_HOME = Path(__file__).resolve().parent / "streamlit" / "Home.py"
+#: The web UI's log file, in the folder given with ``--log-dir``.
+LOG_FILE = "textlab.log"
 
 
 class LaunchError(RuntimeError):
-    """The interface to start cannot be determined."""
+    """The configuration asks for an interface that does not exist."""
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -64,10 +54,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="python -m textlab.ui.launch",
-        description=(
-            "Start the Text Lab interface that TEXT_LAB_UI names "
-            f"({' or '.join(INTERFACES)}; default {DEFAULT_INTERFACE})."
-        ),
+        description="Start the Text Lab web UI.",
     )
     parser.add_argument(
         "--port",
@@ -88,73 +75,38 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--log-dir",
         type=Path,
-        help="folder for the interface's log; without it, output stays here",
+        help="folder for the web UI's log; without it, output stays here",
     )
     return parser.parse_args(argv)
 
 
-def chosen_interface(environ: Mapping[str, str] | None = None) -> str:
-    """Return the interface ``TEXT_LAB_UI`` names.
+def check_interface(environ: Mapping[str, str] | None = None) -> None:
+    """Make sure ``TEXT_LAB_UI`` asks for the web UI, if for anything.
 
     Args:
         environ: Mapping to read from; defaults to ``os.environ``.
 
-    Returns:
-        One of :data:`INTERFACES`; :data:`DEFAULT_INTERFACE` when the
-        variable is unset or empty. Case and surrounding spaces are
-        ignored.
-
     Raises:
-        LaunchError: If the variable names no interface.
+        LaunchError: If the variable names anything but ``web``. Case and
+            surrounding spaces are ignored.
     """
     environ = os.environ if environ is None else environ
     value = environ.get("TEXT_LAB_UI", "").strip().lower()
-    if not value:
-        return DEFAULT_INTERFACE
-    if value not in INTERFACES:
-        raise LaunchError(
-            f"TEXT_LAB_UI={value!r} names no interface; set it to "
-            f"{' or '.join(INTERFACES)} in the site configuration."
-        )
-    return value
-
-
-def streamlit_command(
-    args: argparse.Namespace, python: str = sys.executable
-) -> list[str]:
-    """Return the command that starts the Streamlit app.
-
-    Args:
-        args: The options from :func:`parse_args`.
-        python: The interpreter to run Streamlit with.
-
-    Returns:
-        The command, with the options the launch script used before the
-        launcher existed.
-    """
-    command = [
-        python, "-u", "-m", "streamlit", "run", str(STREAMLIT_HOME),
-        "--server.address", "0.0.0.0",
-        "--server.port", str(args.port),
-        "--server.baseUrlPath", args.base_path,
-        "--server.headless", "true",
-        "--server.maxUploadSize", str(UPLOAD_LIMIT_MB),
-    ]  # fmt: skip
-    if args.public_host:
-        command += ["--browser.serverAddress", args.public_host]
-    command += [
-        "--browser.gatherUsageStats", "false",
-        "--logger.level", "info",
-        "--client.showErrorDetails", "true",
-    ]  # fmt: skip
-    return command
+    if value in ("", WEB):
+        return
+    raise LaunchError(
+        f"TEXT_LAB_UI={value!r}: Text Lab has only the web UI now (the "
+        "Streamlit app was removed). Set TEXT_LAB_UI=web in the site "
+        "configuration, or remove it once the Open OnDemand files no "
+        "longer read it."
+    )
 
 
 def redirect_output(log_file: Path) -> None:
     """Send this process's standard output and error to ``log_file``.
 
-    The file descriptors themselves are redirected, so the redirection also
-    holds for a program this process becomes with :func:`os.execv`.
+    The file descriptors themselves are redirected, so the output of
+    libraries that write to them directly lands in the log too.
 
     Args:
         log_file: The log; created readable by the owner only, or appended
@@ -171,33 +123,30 @@ def redirect_output(log_file: Path) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Start the interface; return only for the web UI or on errors.
+    """Start the web UI and return when it stops.
 
     Args:
         argv: The command-line arguments; see :func:`parse_args`.
 
     Returns:
         The exit status: 0 after the web UI stopped, 2 on a configuration
-        error. Streamlit replaces this process and does not return.
+        error.
     """
     args = parse_args(argv)
     try:
-        interface = chosen_interface()
+        check_interface()
     except LaunchError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
 
-    log_file = args.log_dir / LOG_FILES[interface] if args.log_dir else None
+    log_file = args.log_dir / LOG_FILE if args.log_dir else None
     where = f"; log: {log_file}" if log_file else ""
-    print(f"Starting the {interface} interface on port {args.port}{where}")
+    print(f"Starting the web UI on port {args.port}{where}")
     if log_file is not None:
         redirect_output(log_file)
 
-    if interface == STREAMLIT:
-        command = streamlit_command(args)
-        os.execv(command[0], command)
-
-    # Imported here: only the web UI needs FastAPI and uvicorn.
+    # Imported here, after the output is redirected, so that messages from
+    # loading the app land in the log.
     from textlab.ui.web.server import serve
 
     serve(

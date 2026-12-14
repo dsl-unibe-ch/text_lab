@@ -9,7 +9,7 @@ promise and what a developer must do to keep it true.
 | Data | Location | Removed |
 |---|---|---|
 | Uploads, intermediate files, generated charts | The job workspace (`textlab.common.storage`) | By the feature when a run ends, and always when the session ends |
-| Results shown to the user | Streamlit session state | When the page is reloaded or closed, or the session ends |
+| Results shown to the user | The job in the app's memory, its files in the job workspace (`web-jobs/<id>/outputs`) | When the user removes the job, or the session ends |
 | Output the user deliberately saves | A location the user chooses (Knowledge Graph output folder) | When the user deletes it |
 | Logs | The session's job folder in the user's home directory | When the user deletes it |
 | Model files the user downloads (custom Topic Modeling embeddings) | The user's Hugging Face cache | When the user deletes them |
@@ -32,8 +32,8 @@ the job and exports its path as `TEXT_LAB_WORKDIR`:
 
 The launch script also points `TMPDIR` inside the container at
 `$TEXT_LAB_WORKDIR/tmp`. Code that uses Python's `tempfile` module with its
-defaults, Ollama and Streamlit's own temporary files therefore all land in
-the workspace.
+defaults and Ollama's temporary files therefore all land in the
+workspace.
 
 ### Using it in code
 
@@ -69,8 +69,9 @@ tool its upload and page images in `hf_ocr/run-*` or `hf_ocr/batch-*`
 `~/.cache/textlab/hf_ocr_models`, never their documents), and Topic
 Modeling writes the table it hands to its worker, and the result ZIP, to
 `topic_modeling/run-*`. Visualize Data keeps each run's table and charts in
-`visualization/run-*`, and Chat a conversation's table and charts in
-`chat/conversation-*`, removed when the user starts a new chat.
+`visualization/run-*`, and Chat a conversation's tables and charts in
+`chat/conversation-*/table-*`, removed when the table is removed or the
+conversation deleted.
 The web UI keeps each job in `web-jobs/<id>`: its uploads in `inputs/`,
 removed when the job ends, and its results in `outputs/` (for a
 transcription the exports, their ZIP and the MP3 its player plays),

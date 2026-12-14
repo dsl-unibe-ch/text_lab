@@ -1,7 +1,6 @@
 """The Translation page: an editor for text, and jobs for documents.
 
-Two ways to use it, as on the Streamlit page, sharing the languages, the
-engine and the glossary:
+Two ways to use it, sharing the languages, the engine and the glossary:
 
 - **Text**: the source on the left, the translation on the right. Each
   translation is a short job that is not listed with the others

@@ -6,9 +6,9 @@ The rest of the site is the user guide.
 
 !!! note "Restructured in version 3.0.0"
     Since version 3.0.0, each feature's processing logic (the backend) is
-    separate from the Streamlit pages (the frontend). The few parts not
-    restructured yet are listed under
-    [known issues](architecture.md#migration-status).
+    separate from the pages (the frontend), which made the move to the web
+    UI possible. The few parts not restructured yet are listed under
+    [migration status](architecture.md#migration-status).
 
 ## Contents
 
@@ -22,8 +22,8 @@ The rest of the site is the user guide.
   model stores, logs, releases and rollbacks.
 - [Data handling](data-handling.md): where user data may be written, the
   job workspace, and the tests that keep the privacy promise true.
-- [Web UI plan](web-ui-plan.md): the planned move from Streamlit to a web
-  UI built with FastAPI and HTMX: decisions, architecture, phases.
+- [Web UI plan](web-ui-plan.md): the move from Streamlit to the web UI
+  built with FastAPI and HTMX: decisions, architecture, phases.
 
 ## Repository at a glance
 
@@ -32,7 +32,7 @@ The rest of the site is the user guide.
 | `manifest.yml`, `form.yml`, `submit.yml.erb`, `view.html.erb`, `template/` | Open OnDemand app files: the launch form and the job script that starts the app |
 | `src/textlab/features/` | Backend, one package per feature |
 | `src/textlab/common/` | Backend code shared by several features |
-| `src/textlab/ui/streamlit/` | The Streamlit app: `Home.py`, `pages/`, `auth.py`, `assets/` |
+| `src/textlab/ui/web/` | The web UI: app, login, jobs, `pages/`, `templates/`, `static/`; `src/textlab/ui/launch.py` starts it |
 | `deploy/site.env` | Site configuration: paths, images, model stores and settings for one cluster |
 | `deploy/container/` | Apptainer definition of the image that holds all dependencies |
 | `deploy/sbatch/` | Batch job templates (planned) |

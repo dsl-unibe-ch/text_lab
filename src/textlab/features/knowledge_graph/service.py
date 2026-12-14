@@ -5,8 +5,8 @@ read and write, so work can resume in a later session:
 :func:`build_project` reads the PDFs of a folder with Grobid and extracts
 each paper's topics with an LLM (or, step by step, :func:`build_corpus`
 and :func:`extract_topics`); :func:`read_project` reads a project back;
-:func:`draw_graph` gives a view of it to draw (or, for the Streamlit page,
-:func:`build_paper_ego_graph` and :func:`build_full_corpus_graph`).
+:func:`draw_graph` gives a view of it to draw (built with
+:func:`build_paper_ego_graph` or :func:`build_full_corpus_graph`).
 Uploaded PDFs and ZIPs are staged with :func:`stage_papers`.
 
 The work happens outside the app process (Grobid and the model run in

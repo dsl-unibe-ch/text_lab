@@ -15,7 +15,7 @@ GPU memory lives in three places, each released differently:
   transcription worker) -- stopped through their owner's
   release hook; as a last resort a leftover worker still holding GPU memory
   is terminated. Only descendants of this process are ever touched.
-* **This Streamlit process** (translation models, EasyOCR, Whisper language
+* **This app's own process** (translation models, EasyOCR, Whisper language
   detection, WhisperX during Transcribe) -- caches are cleared through
   registered hooks, then PyTorch's allocator cache is emptied.
 
@@ -71,8 +71,8 @@ _LOCK = threading.RLock()
 def register(owner: str, name: str, release: Callable[[], object]) -> None:
     """Register ``release`` to free one of ``owner``'s GPU resources.
 
-    ``name`` identifies the hook, so re-registering (Streamlit re-executes
-    pages on every rerun) replaces it instead of adding a duplicate.
+    ``name`` identifies the hook, so registering the same name again
+    replaces it instead of adding a duplicate.
     """
     with _LOCK:
         _RELEASERS.setdefault(owner, {})[name] = release

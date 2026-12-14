@@ -2,27 +2,25 @@
 
 Text Lab is a web app started by an Open OnDemand job inside an Apptainer
 image. Its interface is a web UI built with FastAPI and htmx, which
-replaced a Streamlit app on 1 December 2026; the Streamlit app remains as a fallback
-(see the [Web UI Plan](web-ui-plan.md)). This
-page describes how the code is organized and the rules that keep it
-maintainable.
+replaced a Streamlit app on 1 December 2026 (see the
+[Web UI Plan](web-ui-plan.md)). This page describes how the code is
+organized and the rules that keep it maintainable.
 
 ## Layers
 
-The code is split into a backend and user interfaces:
+The code is split into a backend and a user interface:
 
 - **Backend** (`textlab.features`, `textlab.common`): the processing logic.
   It takes plain inputs (file paths, bytes, option objects) and returns plain
-  results. It never renders anything and never reads Streamlit's session
-  state.
-- **User interfaces** (`textlab.ui`): the web UI (`textlab.ui.web`) and
-  the Streamlit app before it (`textlab.ui.streamlit`), kept as a
-  fallback. The pages collect input, call the backend and display
-  the result. `textlab.ui.launch` starts the one that `TEXT_LAB_UI` names.
+  results. It never renders anything and never reads an interface's
+  session state.
+- **User interface** (`textlab.ui`): the web UI (`textlab.ui.web`). Its
+  pages collect input, call the backend and display the result.
+  `textlab.ui.launch` starts it.
 
-Because the backend does not depend on Streamlit, the same functions serve
-both interfaces, and later command-line tools that run as Slurm batch jobs,
-without copying any logic.
+Because the backend does not depend on the interface, the same functions
+serve the web UI and, later, command-line tools that run as Slurm batch
+jobs, without copying any logic.
 
 ## Repository layout
 
@@ -54,8 +52,7 @@ text_lab/
 │   │   └── knowledge_graph/
 │   ├── cli.py                 # `textlab` command (planned)
 │   └── ui/
-│       ├── launch.py          # starts the interface TEXT_LAB_UI names
-│       ├── streamlit/         # Home.py, pages/, components/, assets/
+│       ├── launch.py          # starts the web UI
 │       └── web/               # web UI: app, auth, jobs, pages/, templates/,
 │                              #   static/ (see its README.md)
 ├── tests/                     # cross-cutting tests only
@@ -89,13 +86,10 @@ These rules apply to all code in `src/textlab/`.
    take down the app.
 7. **Heavy libraries are imported lazily** (inside functions), so modules can
    be imported and tested without a GPU or the full image.
-8. **Pages stay thin.** A page holds layout, widgets, session state and calls
-   to the backend; anything else belongs in the backend. Every Streamlit
-   page calls `check_token()` and then `render_disclaimer()`
-   (`ui/streamlit/components/disclaimer.py`), which shows the disclaimer
-   about AI output in the sidebar. In the web UI, the login protects every
-   route and the page layout shows the disclaimer
-   (`ui/web/README.md`).
+8. **Pages stay thin.** A page module holds its routes, form handling and
+   templates and calls the backend; anything else belongs in the backend.
+   The login protects every route and the page layout shows the
+   disclaimer about AI output (`ui/web/README.md`).
 
 Rules 1, 4 and 5 are checked automatically: rule 1 by import-linter, rules 4
 and 5 by `tests/test_data_footprint.py`. Rules 3 and 6 have shared modules in
@@ -123,8 +117,8 @@ Each feature package under `src/textlab/features/` holds:
 A feature may split its service into more modules when it grows (OCR has one
 adapter per engine, for example), but interfaces only import from
 `service.py` and `models.py`. A service re-exports the few other names its
-interfaces need and lists them in `__all__`; for Translation and OCR a test
-checks that the pages use nothing else.
+interfaces need and lists them in `__all__`; a test
+(`ui/web/tests/test_rules.py`) checks that the pages use nothing else.
 
 A feature that uses another feature calls its service: Translation calls
 `ocr.service` for scanned PDF pages, and the OCR batch calls
@@ -161,25 +155,29 @@ features/transcription/
 └── tests/
 ```
 
-What happens when a user transcribes a recording on the Transcribe page:
+What happens when a user transcribes a recording on the Transcription page
+(`ui/web/pages/transcription.py`):
 
-1. The page builds `TranscriptionOptions` from its widgets and writes the
-   upload to the job workspace with `staged_uploads()`.
-2. It calls `run_transcription(files, options, on_progress=status)`, where
-   `status` is a `StatusBox` from `ui/streamlit/components/progress.py`.
+1. The page reads `TranscriptionOptions` from the form, creates a job
+   (`ui/web/jobs.py`) and saves the upload into the job's folder in the
+   workspace.
+2. The job runs in the background, one GPU job at a time, and calls
+   `run_transcription(files, options, on_progress=context.report,
+   cancel=context.cancel)`. Its progress reaches the browser over
+   server-sent events.
 3. `run_transcription` hands the request to `common.jobs.run_worker`, which
    starts `python -m textlab.features.transcription.worker` with a job
    folder in the workspace, using the interpreter of the image's
    `transcription_backend` environment (WhisperX 3.8, pyannote 4).
 4. The worker runs `transcribe_files()`, the WhisperX pipeline, and reports
-   progress through a file the parent polls and passes to `status`.
+   progress through a file the parent polls and passes to the callback.
 5. The worker writes its result and exits, which releases all GPU memory.
-   The page receives a `TranscriptionResult`, the staged files are deleted,
-   and the page shows the transcript and the downloads from `formats`.
+   The job receives a `TranscriptionResult`, writes the exports from
+   `formats` to its outputs, and the page shows the transcript and the
+   downloads.
 
-A batch job would call `transcribe_files()` directly, and a web frontend
-would call `run_transcription()` with its own progress callback; neither
-needs the Streamlit page.
+A batch job would call `transcribe_files()` directly; it needs nothing from
+the web UI.
 
 An exception in a worker reaches the caller as `common.jobs.WorkerError`,
 with the worker's traceback in `details` and the exception's class name and
@@ -191,7 +189,7 @@ column) with its message, and the page shows it without a traceback.
 ### When a feature runs in the app process: translation
 
 Not every feature uses a worker process. Translation keeps its model loaded
-in the Streamlit process between clicks, because the text editor must
+in the app's process between translations, because the text editor must
 answer in a second or two and a worker would reload the model every time.
 Its GPU memory is released through `common.gpu_manager` when another
 feature needs the GPU. The service is the same kind of API either way:
@@ -200,12 +198,12 @@ options and an `on_progress` callback, and the page imports nothing else
 from the feature. Use a worker when a feature's models are only needed for
 one run; keep it in-process when keeping a model loaded is the point.
 
-Visualization is a third case: its analysis runs in a background thread
-of the app (`visualization.runs.AnalysisRun`), which the page polls,
-because the heavy work is already elsewhere. The models run in the Ollama
+Visualization is a third case: its analysis runs in the app's process,
+in the job's own thread (`visualization.service.analyze`), because the
+heavy work is already elsewhere. The models run in the Ollama
 server, and the plotting and statistics tools in an MCP server process
-started with `python -m` for each run. Chat reuses the same runs for data
-questions.
+started with `python -m` for each run. Chat runs the same analysis for
+questions about an attached table.
 
 ### Workers in another environment: OCR
 
@@ -232,15 +230,12 @@ Transcription in `transcription_backend`.
 
 ### A large page
 
-A page too large for one file keeps the Streamlit script in `pages/` and
-moves its parts to a package of the same name in `ui/streamlit/`: the OCR
-page has `ui/streamlit/ocr/` with the result tabs, the response review and
-its session state. These modules are UI code like the page itself. The OCR
-page also hosts two more features: expanders below the legacy engines
-draw historic handwriting from `ui/streamlit/handwriting/` and the
-Hugging Face OCR models tool from `ui/streamlit/hf_ocr/`, packages of
-their own because they use `features/handwriting/` and `features/hf_ocr/`
-rather than the OCR feature. The page helpers both tools need (PDF
+A page too large for one module is split by tool: the OCR page
+(`ui/web/pages/ocr.py`) has the historic handwriting and Hugging Face OCR
+models tools in `ocr_handwriting.py` and `ocr_huggingface.py`, with routes
+of their own, because they use `features/handwriting/` and
+`features/hf_ocr/` rather than the OCR feature; `ocr.py` draws their forms
+from their `form_context()`. The helpers both features need (PDF
 rendering, ZIP in and out) are in `common/pages.py`.
 
 ## Migration status
@@ -251,34 +246,28 @@ package with only import and path updates: the page still holds backend
 logic, and the module names are still the old ones. "Refactored" means the
 feature follows the rules above. Every feature is now refactored.
 
-| Feature | Backend | Page | Status |
+| Feature | Backend | Web page | Status |
 |---|---|---|---|
-| Transcription | `features/transcription/` | `Transcribe.py` | Refactored |
-| Meeting Notes | `features/meeting_notes/` | `Meeting_Notes_Generator.py` | Refactored |
-| OCR | `features/ocr/` | `OCR.py` | Refactored |
-| Historic Handwriting | `features/handwriting/` | part of `OCR.py` (expander below the legacy engines; `ui/streamlit/handwriting/`) | New, follows the rules |
-| Hugging Face OCR models | `features/hf_ocr/` | part of `OCR.py` (expander below historic handwriting; `ui/streamlit/hf_ocr/`) | New, follows the rules |
-| Survey | `features/survey/` | part of `OCR.py` (partly hidden) | Refactored |
-| Translation | `features/translation/` | `Translate.py` | Refactored |
-| Topic Modeling | `features/topic_modeling/` | `Topic_Modeling.py` | Refactored |
-| Visualization | `features/visualization/` | `Visualize_Data.py` | Refactored |
-| Chat | `features/chat/` | `Chat.py` | Refactored |
-| Knowledge Graph | `features/knowledge_graph/` | `Knowledge_Graph.py` | Refactored |
+| Transcription | `features/transcription/` | `transcription.py` | Refactored |
+| Meeting Notes | `features/meeting_notes/` | `meeting_notes.py` | Refactored |
+| OCR | `features/ocr/` | `ocr.py` | Refactored |
+| Historic Handwriting | `features/handwriting/` | `ocr_handwriting.py` (a tool of the OCR page) | New, follows the rules |
+| Hugging Face OCR models | `features/hf_ocr/` | `ocr_huggingface.py` (a tool of the OCR page) | New, follows the rules |
+| Survey | `features/survey/` | None: left out of the web UI; the OCR batch uses it | Refactored |
+| Translation | `features/translation/` | `translation.py` | Refactored |
+| Topic Modeling | `features/topic_modeling/` | `topic_modeling.py` | Refactored |
+| Visualization | `features/visualization/` | `visualize_data.py` | Refactored |
+| Chat | `features/chat/` | `chat.py` | Refactored |
+| Knowledge Graph | `features/knowledge_graph/` | `knowledge_graph.py` | Refactored |
 
 Backend paths are relative to `src/textlab/`, pages to
-`src/textlab/ui/streamlit/pages/`. Shared code (settings, workspace, worker
+`src/textlab/ui/web/pages/`. Shared code (settings, workspace, worker
 processes, progress, Ollama, GPU management, upload and HTML safety, model
 and language configuration, the files a result writes for an interface) is
 in `src/textlab/common/`.
 
-Known issues:
+Functional symbols such as the checkbox glyphs in `markup_detect` are not
+emojis and stay.
 
-- The home page still names the University of Bern and UBELIX in its text
-  (allow-listed in `tests/test_data_footprint.py`).
-- A few emojis remain in the login check (`auth.py`), which is not
-  refactored yet; functional symbols such as the checkbox glyphs in
-  `markup_detect` stay.
-
-Code not refactored yet (`Home.py`, `auth.py` and a few modules in
-`common/`) is excluded from ruff (`extend-exclude` in `pyproject.toml`);
+Code not refactored yet (a few modules in `common/`) is excluded from ruff (`extend-exclude` in `pyproject.toml`);
 refactoring a module removes its entry.

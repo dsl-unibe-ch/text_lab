@@ -6,8 +6,8 @@ The package is split into a backend and user interfaces:
   translation, ...). Each holds the feature's processing logic and never
   imports a user interface.
 - ``textlab.common``: code shared by several features.
-- ``textlab.ui``: user interfaces. Today that is the Streamlit app; a web
-  frontend or other interfaces can be added next to it later.
+- ``textlab.ui``: the user interface, a web UI (``textlab.ui.web``), and
+  the launcher that starts it.
 
 See ``docs/dev/architecture.md`` for the rules that keep these layers apart.
 """

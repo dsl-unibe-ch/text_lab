@@ -8,7 +8,7 @@
   written outside the job workspace and that no site-specific values are
   hardcoded (`test_data_footprint.py`), that the site configuration
   provides every setting (`test_site_config.py`), and that the launcher and
-  the Open OnDemand files start the interface `TEXT_LAB_UI` names
+  the Open OnDemand files start the web UI and log the user in
   (`test_launch.py`).
 - **Web UI tests** live in `src/textlab/ui/web/tests/`. They call the
   routes with FastAPI's test client, logged in or not: login, CSRF tokens,
