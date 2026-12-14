@@ -6,7 +6,8 @@
  *   data-job-active is on the page). Browsers allow only six connections
  *   to the portal for all its tabs, so a page never holds more than one.
  * - The navigation on narrow screens, the job indicator's popover, the
- *   colour theme switch and the session's time left.
+ *   colour theme switch and the session's time left, with a warning to
+ *   download the session's outputs in its last ten minutes.
  * - Form helpers: drop zones, upload progress, switches that reveal
  *   settings, choices that show parts of a form, range values, readouts
  *   that follow a choice, tabs.
@@ -214,16 +215,68 @@
     return minutes + " min";
   }
 
+  /* In the session's last minutes the status bar's outputs turn red and a
+     warning (the template #session-warning) asks to download them. Once
+     dismissed, it stays away in this tab; the key names the session by its
+     base path, which is new for every session. */
+  var SESSION_WARNING_SECONDS = 10 * 60;
+  var warningKey = "textlab-session-warning:" + root;
+
+  function warningDismissed() {
+    try {
+      return window.sessionStorage.getItem(warningKey) === "dismissed";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function dismissWarning() {
+    try {
+      window.sessionStorage.setItem(warningKey, "dismissed");
+    } catch (error) {
+      // The warning then comes back on the next page.
+    }
+  }
+
+  function showSessionWarning(left) {
+    var warning = document.querySelector("[data-session-warning]");
+    if (!warning) {
+      var template = document.getElementById("session-warning");
+      if (!template || !notices || warningDismissed()) {
+        return;
+      }
+      notices.prepend(template.content.cloneNode(true));
+      warning = notices.querySelector("[data-session-warning]");
+    }
+    var countdown = warning.querySelector("[data-session-countdown]");
+    if (countdown) {
+      countdown.textContent = timeLeft(left);
+    }
+    // The download is offered once a job has finished with files.
+    var download = warning.querySelector("[data-outputs-only]");
+    if (download) {
+      download.hidden = !document.querySelector("#session-outputs[href]");
+    }
+  }
+
   var session = document.querySelector("[data-session-left]");
   if (session) {
     var sessionEnd = Date.now() + Number(session.getAttribute("data-session-left")) * 1000;
     var countdown = session.querySelector("[data-session-countdown]");
+    var statusbar = session.closest(".statusbar");
     var showTimeLeft = function () {
       var left = (sessionEnd - Date.now()) / 1000;
       if (countdown) {
         countdown.textContent = timeLeft(left);
       }
       session.classList.toggle("is-ending", left < 15 * 60);
+      var closing = left < SESSION_WARNING_SECONDS;
+      if (statusbar) {
+        statusbar.classList.toggle("is-closing", closing);
+      }
+      if (closing) {
+        showSessionWarning(left);
+      }
     };
     showTimeLeft();
     window.setInterval(showTimeLeft, 30000);
@@ -338,6 +391,9 @@
     if (dismiss) {
       var notice = dismiss.closest(".notice");
       if (notice) {
+        if (notice.hasAttribute("data-session-warning")) {
+          dismissWarning();
+        }
         notice.remove();
       }
       return;

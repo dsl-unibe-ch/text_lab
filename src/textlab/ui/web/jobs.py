@@ -248,6 +248,14 @@ class Job:
         """The downloads the card lists."""
         return [item for item in self.downloads if item.listed]
 
+    @property
+    def has_outputs(self) -> bool:
+        """Whether the job finished and lists files to download.
+
+        These are the jobs the session's outputs (``outputs.py``) pack.
+        """
+        return self.state is JobState.DONE and bool(self.listed_downloads)
+
     def download(self, name: str) -> Download | None:
         """Return the download called ``name``, if the job offers one.
 
@@ -428,6 +436,11 @@ class JobRunner:
         self._closed = False
         self.version = 0
 
+    @property
+    def workspace(self) -> Workspace:
+        """The workspace that holds the jobs' folders."""
+        return self._workspace or get_workspace()
+
     # -- Submitting ---------------------------------------------------------
 
     def create(
@@ -469,7 +482,7 @@ class JobRunner:
         Returns:
             The job, not yet listed or queued.
         """
-        workspace = self._workspace or get_workspace()
+        workspace = self.workspace
         job_id = secrets.token_hex(6)
         folder = workspace.dir(WORKSPACE_AREA, job_id)
         workspace.dir(WORKSPACE_AREA, job_id, "inputs")

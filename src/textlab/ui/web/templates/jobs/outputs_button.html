@@ -1,0 +1,14 @@
+{#- The status bar's link to the session's outputs: the files of every
+  finished job as one ZIP (outputs.py). Without such a job it is shown but
+  cannot be used. Replaced out of band with the job indicator
+  (jobs/indicator_parts.html), so it is ready as soon as a job is done. -#}
+{% set ready = session_jobs | selectattr("has_outputs") | list %}
+{% if ready %}
+<a class="statusbar__button statusbar__outputs" id="session-outputs" href="{{ root }}/outputs" download title="The files of {{ ready | length }} finished job{{ '' if ready | length == 1 else 's' }}, as one ZIP"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {{ icon("download", size="sm") }}<span class="statusbar__wide">Download</span> outputs
+</a>
+{% else %}
+<span class="statusbar__button statusbar__outputs" id="session-outputs" aria-disabled="true" title="No job has finished with files to download yet"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {{ icon("download", size="sm") }}<span class="statusbar__wide">Download</span> outputs
+</span>
+{% endif %}
