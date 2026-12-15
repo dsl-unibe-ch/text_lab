@@ -3,22 +3,22 @@
   holds the ZIP of the results, a folder per file. -#}
 {% set batch = job.result %}
 <div class="result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ batch.files | length }} file{{ "s" if batch.files | length != 1 }}</li>
-    <li>{{ batch.pages }} page{{ "s" if batch.pages != 1 }}</li>
-    {% if batch.options.searchable_pdf %}<li>With searchable PDFs</li>{% endif %}
-    {% if batch.options.describe_images %}<li>Figures described</li>{% endif %}
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{% trans count=batch.files | length %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}</li>
+    <li>{% trans count=batch.pages %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
+    {% if batch.options.searchable_pdf %}<li>{% trans %}With searchable PDFs{% endtrans %}</li>{% endif %}
+    {% if batch.options.describe_images %}<li>{% trans %}Figures described{% endtrans %}</li>{% endif %}
   </ul>
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">The files of {{ job.title }}</caption>
+      <caption class="visually-hidden">{% trans title=job.title %}The files of {{ title }}{% endtrans %}</caption>
       <thead>
         <tr>
-          <th scope="col">File</th>
-          <th scope="col" class="table__num">Pages</th>
-          <th scope="col" class="table__num">From text layer</th>
-          <th scope="col">Found</th>
-          <th scope="col" class="table__num">Took</th>
+          <th scope="col">{% trans %}File{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Pages{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}From text layer{% endtrans %}</th>
+          <th scope="col">{% trans %}Found{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Took{% endtrans %}</th>
         </tr>
       </thead>
       <tbody>
@@ -34,5 +34,5 @@
       </tbody>
     </table>
   </div>
-  <p class="muted">The ZIP has a folder per file. <code>models_used.txt</code> lists the models.</p>
+  <p class="muted">{% trans %}The ZIP has a folder per file. <code>models_used.txt</code> lists the models.{% endtrans %}</p>
 </div>

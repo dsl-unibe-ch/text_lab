@@ -4,16 +4,16 @@
 {% from "topic_modeling/macros.html" import topic_list %}
 <div class="topic-view">
   <figure class="topic-map">
-    <svg viewBox="0 0 100 100" role="img" aria-label="Intertopic distance map: alike topics lie close; larger bubbles have more documents">
+    <svg viewBox="0 0 100 100" role="img" aria-label="{{ _("Intertopic distance map: alike topics lie close; larger bubbles have more documents") }}">
       {% for topic in topics | sort(attribute="r", reverse=true) %}
       <g class="box topic-dot" data-region="{{ topic.region }}">
         <circle cx="{{ topic.x }}" cy="{{ topic.y }}" r="{{ topic.r }}"/>
         <text x="{{ topic.x }}" y="{{ topic.y }}" text-anchor="middle" dominant-baseline="central">{{ topic.topic }}</text>
-        <title>Topic {{ topic.topic }}: {{ topic.title }}, {{ topic.documents }} document{{ "s" if topic.documents != 1 }}</title>
+        <title>{% trans number=topic.topic %}Topic {{ number }}{% endtrans %}: {{ topic.title }}, {% trans count=topic.documents %}{{ count }} document{% pluralize %}{{ count }} documents{% endtrans %}</title>
       </g>
       {% endfor %}
     </svg>
-    <figcaption class="label">Alike topics lie close; bubble area: documents</figcaption>
+    <figcaption class="label">{% trans %}Alike topics lie close; bubble area: documents{% endtrans %}</figcaption>
   </figure>
   {{ topic_list(topics) }}
 </div>

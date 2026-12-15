@@ -41,6 +41,13 @@ from textlab.common.progress import Progress
 from textlab.features.ocr import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import (
+    N_,
+    named_languages,
+    ngettext,
+    ngettext_noop,
+)
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import Download, JobContext, render_card, runner_of
 from textlab.ui.web.pages import ocr_handwriting, ocr_huggingface
 from textlab.ui.web.render import renderer
@@ -52,10 +59,10 @@ PAGE = "ocr"
 
 #: The OCR tools: their switcher value and name.
 OCR_TOOLS = (
-    ("standard", "Standard"),
-    ("engine", "Choose an engine"),
-    ("handwriting", "Historic handwriting"),
-    ("huggingface", "Hugging Face model"),
+    ("standard", N_("Standard")),
+    ("engine", N_("Choose an engine")),
+    ("handwriting", N_("Historic handwriting")),
+    ("huggingface", N_("Hugging Face model")),
 )
 
 #: What the Standard and engine tools read: documents and images, or a ZIP.
@@ -67,21 +74,61 @@ DETECT = "auto"
 #: The engine tool's form: the engine's field.
 ENGINE_FIELD = "engine"
 
-#: The region types: their name, and how a count of them reads.
+#: The region types: their name, and how a count of them reads (in
+#: English; :func:`region_label` and :func:`region_count` translate).
 REGION_LABELS = {
-    "text": ("Text", "text block", "text blocks"),
-    "title": ("Title", "title", "titles"),
-    "table": ("Table", "table", "tables"),
-    "figure": ("Figure", "figure", "figures"),
-    "formula": ("Formula", "formula", "formulas"),
-    "footnote": ("Footnote", "footnote", "footnotes"),
-    "header": ("Header", "header", "headers"),
-    "footer": ("Footer", "footer", "footers"),
-    "seal": ("Seal", "seal", "seals"),
-    "checkbox": ("Check box", "check box", "check boxes"),
-    "list": ("List", "list", "lists"),
-    "reference": ("Reference", "reference", "references"),
-    "other": ("Other", "other region", "other regions"),
+    "text": (
+        N_("Text"),
+        *ngettext_noop("%(count)s text block", "%(count)s text blocks"),
+    ),
+    "title": (
+        N_("Title"),
+        *ngettext_noop("%(count)s title", "%(count)s titles"),
+    ),
+    "table": (
+        N_("Table"),
+        *ngettext_noop("%(count)s table", "%(count)s tables"),
+    ),
+    "figure": (
+        N_("Figure"),
+        *ngettext_noop("%(count)s figure", "%(count)s figures"),
+    ),
+    "formula": (
+        N_("Formula"),
+        *ngettext_noop("%(count)s formula", "%(count)s formulas"),
+    ),
+    "footnote": (
+        N_("Footnote"),
+        *ngettext_noop("%(count)s footnote", "%(count)s footnotes"),
+    ),
+    "header": (
+        N_("Header"),
+        *ngettext_noop("%(count)s header", "%(count)s headers"),
+    ),
+    "footer": (
+        N_("Footer"),
+        *ngettext_noop("%(count)s footer", "%(count)s footers"),
+    ),
+    "seal": (
+        N_("Seal"),
+        *ngettext_noop("%(count)s seal", "%(count)s seals"),
+    ),
+    "checkbox": (
+        N_("Check box"),
+        *ngettext_noop("%(count)s check box", "%(count)s check boxes"),
+    ),
+    "list": (
+        N_("List"),
+        *ngettext_noop("%(count)s list", "%(count)s lists"),
+    ),
+    "reference": (
+        N_("Reference"),
+        *ngettext_noop("%(count)s reference", "%(count)s references"),
+    ),
+    "other": (
+        N_("Other"),
+        *ngettext_noop("%(count)s other region", "%(count)s other regions"),
+    ),
 }
 
 
@@ -95,7 +142,7 @@ def region_label(region_type: str) -> str:
         For example "Table".
     """
     if region_type in REGION_LABELS:
-        return REGION_LABELS[region_type][0]
+        return _(REGION_LABELS[region_type][0])
     return region_type.capitalize()
 
 
@@ -109,10 +156,10 @@ def region_count(region_type: str, count: int) -> str:
     Returns:
         For example "12 text blocks" or "1 table".
     """
-    _, one, many = REGION_LABELS.get(
-        region_type, ("", region_type, region_type)
-    )
-    return f"{count} {one if count == 1 else many}"
+    if region_type not in REGION_LABELS:
+        return f"{count} {region_type}"
+    _label, one, many = REGION_LABELS[region_type]
+    return ngettext(one, many, count, count=count)
 
 
 def region_counts(counts: dict[str, int]) -> list[str]:
@@ -141,7 +188,8 @@ class EngineChoice:
         slug: Its name in field names and ids, such as ``"glm_ocr"``.
         description: What it is good at.
         languages: The languages to choose from, as name and code, by
-            name; empty when it has no language choice.
+            name in the language of the request; empty when it has no
+            choice.
         language: The code of the language chosen first.
         modes: What it can be asked to read; empty when there is no
             choice.
@@ -189,7 +237,9 @@ def engine_choice(name: str) -> EngineChoice:
         The engine's choice, with whether it can run now.
     """
     engine = service.ENGINES[name]
-    languages = tuple(sorted(engine.languages.items()))
+    languages = tuple(
+        (label, code) for code, label in named_languages(engine.languages)
+    )
     language = ""
     if engine.languages:
         label = engine.default_language
@@ -215,8 +265,8 @@ def engine_setting(name: str, options: service.EngineOptions) -> str:
         options: Its settings.
 
     Returns:
-        The language's name or the mode, or "" for an engine without
-        either.
+        The language's name or the mode, in English, or "" for an engine
+        without either.
     """
     engine = service.ENGINES[name]
     if engine.modes:
@@ -249,9 +299,11 @@ def page(request: Request) -> HTMLResponse:
         page_id=PAGE,
         ocr_tools=OCR_TOOLS,
         accept=",".join(DOCUMENT_EXTENSIONS),
-        formats=uploads.format_names(service.INPUT_EXTENSIONS)
-        + ", or a ZIP of them",
-        languages=sorted(service.TESSERACT_LANGUAGES.items()),
+        formats=_(
+            "%(formats)s, or a ZIP of them",
+            formats=uploads.format_names(service.INPUT_EXTENSIONS),
+        ),
+        languages=named_languages(service.TESSERACT_LANGUAGES),
         engines=[engine_choice(name) for name in service.ENGINES],
         **ocr_handwriting.form_context(),
         **ocr_huggingface.form_context(),
@@ -356,21 +408,27 @@ def read_engine_options(form: FormData) -> tuple[str, service.EngineOptions]:
     """
     name = str(form.get(ENGINE_FIELD) or "")
     if name not in service.ENGINES:
-        raise uploads.UploadError("Choose an engine from the list.")
+        raise uploads.UploadError(_("Choose an engine from the list."))
     choice = engine_choice(name)
     if choice.problem:
-        raise uploads.UploadError(f"{name} cannot run now. {choice.problem}")
+        raise uploads.UploadError(
+            _(
+                "%(name)s cannot run now. %(reason)s",
+                name=name,
+                reason=choice.problem,
+            )
+        )
     language, mode = service.EngineOptions().language, ""
     if choice.languages:
         language = str(form.get(choice.language_field) or choice.language)
         if language not in dict(choice.languages).values():
             raise uploads.UploadError(
-                "Choose the document's language from the list."
+                _("Choose the document's language from the list.")
             )
     if choice.modes:
         mode = str(form.get(choice.mode_field) or choice.modes[0])
         if mode not in choice.modes:
-            raise uploads.UploadError("Choose what to read from the list.")
+            raise uploads.UploadError(_("Choose what to read from the list."))
     return name, service.EngineOptions(
         language=language, mode=mode, previews=False
     )
@@ -396,7 +454,7 @@ def read_options(form: FormData) -> service.OcrOptions:
             language not in service.TESSERACT_LANGUAGES.values()
         ):
             raise uploads.UploadError(
-                "Choose the document's language from the list."
+                _("Choose the document's language from the list.")
             )
     return service.OcrOptions(
         native_fast_lane=not form.get("highest_quality"),
@@ -436,16 +494,26 @@ class Recognized:
         if summary.get("n_uncertain_marks"):
             count = summary["n_uncertain_marks"]
             found.append(
-                f"{count} check box{'es' if count != 1 else ''} or mark"
-                f"{'s' if count != 1 else ''} could not be read with "
-                "certainty."
+                ngettext(
+                    "%(count)s check box or mark could not be read with "
+                    "certainty.",
+                    "%(count)s check boxes or marks could not be read with "
+                    "certainty.",
+                    count,
+                    count=count,
+                )
             )
         if summary.get("n_markup_disagreements"):
             count = summary["n_markup_disagreements"]
             found.append(
-                f"For {count} mark{'s' if count != 1 else ''}, the text "
-                "recognition and the shape of the mark disagree; the text "
-                "was kept."
+                ngettext(
+                    "For %(count)s mark, the text recognition and the shape "
+                    "of the mark disagree; the text was kept.",
+                    "For %(count)s marks, the text recognition and the shape "
+                    "of the mark disagree; the text was kept.",
+                    count,
+                    count=count,
+                )
             )
         return found
 
@@ -568,7 +636,9 @@ def read_archive(
     target = context.outputs / f"{PurePosixPath(name).stem}_ocr.zip"
     target.write_bytes(result.zip_bytes)
     context.offer(
-        Download(target.name, "All results", "application/zip", path=target)
+        Download(
+            target.name, N_("All results"), "application/zip", path=target
+        )
     )
     return ReadArchive(
         files=tuple(result.files), seconds=result.elapsed, options=options
@@ -684,7 +754,9 @@ def read_archive_with_engine(
     target = context.outputs / f"{stem}_{engine_slug(name)}.zip"
     target.write_bytes(batch.zip_bytes)
     context.offer(
-        Download(target.name, "All results", "application/zip", path=target)
+        Download(
+            target.name, N_("All results"), "application/zip", path=target
+        )
     )
     return EngineArchive(
         engine=name,

@@ -10,45 +10,45 @@
 {% set pages = run.pages %}
 {% set files = root ~ "/jobs/" ~ job.id ~ "/files/" %}
 <div class="result ocr-result">
-  <ul class="facts" aria-label="About the result">
+  <ul class="facts" aria-label="{{ _("About the result") }}">
     <li>{{ run.model }}</li>
-    <li>{{ pages | length }} page{{ "s" if pages | length != 1 }}</li>
-    <li>{{ run.lines }} line{{ "s" if run.lines != 1 }}</li>
+    <li>{% trans count=pages | length %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
+    <li>{% trans count=run.lines %}{{ count }} line{% pluralize %}{{ count }} lines{% endtrans %}</li>
   </ul>
 
   <div class="pager" data-pager>
     {{ pager_bar(job.id, pages) }}
 
     {% for item in pages %}
-    <section class="ocr-page" data-pager-page="{{ loop.index0 }}" aria-label="Page {{ item.number }}"{% if not loop.first %} hidden{% endif %}>
+    <section class="ocr-page" data-pager-page="{{ loop.index0 }}" aria-label="{{ _("Page %(number)s", number=item.number) }}"{% if not loop.first %} hidden{% endif %}>
       <div class="ocr-page__scan">
         {% if item.image %}
         <div class="scan">
-          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="Page {{ item.number }} as an image" loading="lazy">
+          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ _("Page %(number)s as an image", number=item.number) }}" loading="lazy">
           {% if item.lines %}
           <svg class="scan__boxes" viewBox="0 0 {{ item.width }} {{ item.height }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             {% for line in item.lines %}
-            <rect class="box rt-text" x="{{ line.box[0] }}" y="{{ line.box[1] }}" width="{{ line.box[2] }}" height="{{ line.box[3] }}" data-region="{{ job.id }}-{{ line.id }}"><title>Line {{ line.number }}</title></rect>
+            <rect class="box rt-text" x="{{ line.box[0] }}" y="{{ line.box[1] }}" width="{{ line.box[2] }}" height="{{ line.box[3] }}" data-region="{{ job.id }}-{{ line.id }}"><title>{% trans number=line.number %}Line {{ number }}{% endtrans %}</title></rect>
             {% endfor %}
           </svg>
           {% endif %}
         </div>
-        {% if item.lines %}<p class="label ocr-page__route">Each line found is outlined</p>{% endif %}
+        {% if item.lines %}<p class="label ocr-page__route">{% trans %}Each line found is outlined{% endtrans %}</p>{% endif %}
         {% else %}
-        <p class="muted">There is no image of this page.</p>
+        <p class="muted">{% trans %}There is no image of this page.{% endtrans %}</p>
         {% endif %}
       </div>
 
       <div class="ocr-page__text">
         <div class="ocr-page__head">
-          <span class="label">Page {{ item.number }}</span>
-          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} Copy</button>{% endif %}
+          <span class="label">{% trans number=item.number %}Page {{ number }}{% endtrans %}</span>
+          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} {% trans %}Copy{% endtrans %}</button>{% endif %}
         </div>
         <pre id="{{ job.id }}-text-{{ item.number }}" hidden>{{ item.text }}</pre>
         {% for line in item.lines %}
         <p class="ocr-line ocr-line--numbered rt-text" data-region="{{ job.id }}-{{ line.id }}"><span class="ocr-line__number">{{ line.number }}</span><span>{{ line.text }}</span></p>
         {% else %}
-        <p class="muted ocr-part">No text lines were found on this page.</p>
+        <p class="muted ocr-part">{% trans %}No text lines were found on this page.{% endtrans %}</p>
         {% endfor %}
       </div>
     </section>
@@ -56,8 +56,8 @@
   </div>
 
   <div class="stack">
-    <h4 class="label">Models used, for citation</h4>
+    <h4 class="label">{% trans %}Models used, for citation{% endtrans %}</h4>
     {{ spec(run.models, mono=true) }}
-    <p class="muted">Check the lines against the page: each is read on its own.</p>
+    <p class="muted">{% trans %}Check the lines against the page: each is read on its own.{% endtrans %}</p>
   </div>
 </div>

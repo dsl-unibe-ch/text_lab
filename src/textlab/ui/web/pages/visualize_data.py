@@ -33,6 +33,7 @@ from textlab.common.progress import CancelledError, Progress
 from textlab.features.visualization import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -188,7 +189,9 @@ async def upload_table(request: Request, session: Checked) -> HTMLResponse:
     draft = runner.create(title=name, page=PAGE)
     try:
         path = await run_in_threadpool(uploads.save, upload, draft.inputs)
-        preview = await run_in_threadpool(service.preview_table, name, path)
+        preview = await run_in_threadpool(
+            service.preview_table, name, path, say=_
+        )
     except ValueError as error:
         runner.discard(draft)
         raise uploads.UploadError(str(error)) from error
@@ -208,7 +211,7 @@ async def upload_table(request: Request, session: Checked) -> HTMLResponse:
         "visualize_data/table.html",
         table_id=draft.id,
         table=table,
-        examples=service.example_requests(preview),
+        examples=service.example_requests(preview, say=_),
         max_rows=service.MAX_ROWS,
     )
 
@@ -236,14 +239,16 @@ async def start_analysis(request: Request, session: Checked) -> HTMLResponse:
     draft = runner.draft(key) if table else None
     if table is None or draft is None:
         raise uploads.UploadError(
-            "Choose the table first: a CSV, TSV, Excel or JSON file."
+            _("Choose the table first: a CSV, TSV, Excel or JSON file.")
         )
     asked = read_request(form, table, service.model_options())
     if not await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS):
         raise uploads.UploadError(
-            "The language model server (Ollama) does not answer. Try again "
-            "in a minute; if it keeps failing, send ollama.log from the "
-            "session's folder to support."
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute; if it keeps failing, send ollama.log "
+                "from the session's folder to support."
+            )
         )
     job = runner.create(
         title=job_title(table.name, asked.prompt),
@@ -307,16 +312,20 @@ def read_request(
     """
     if not options.models:
         raise uploads.UploadError(
-            "No language models are set up for Visualize Data. Please tell "
-            "support."
+            _(
+                "No language models are set up for Visualize Data. Please "
+                "tell support."
+            )
         )
     model = str(form.get("model") or options.models[0])
     if model not in options.models:
-        raise uploads.UploadError("Choose one of the models offered.")
+        raise uploads.UploadError(_("Choose one of the models offered."))
     names = table.preview.names
     ticked = {str(value) for value in form.getlist("columns")}
     if not ticked <= set(names):
-        raise uploads.UploadError("Choose the columns from the table's list.")
+        raise uploads.UploadError(
+            _("Choose the columns from the table's list.")
+        )
     columns = ()
     if ticked and ticked != set(names):
         columns = tuple(name for name in names if name in ticked)
@@ -331,7 +340,7 @@ def read_request(
 
 def job_title(name: str, prompt: str) -> str:
     """Return an analysis's title: the table, and the request in short."""
-    return f"{name}: {shorten(prompt or 'explore the table', TITLE_CHARS)}"
+    return f"{name}: {shorten(prompt or _('explore the table'), TITLE_CHARS)}"
 
 
 def last_model(jobs: list[Job], options: service.ModelOptions) -> str:

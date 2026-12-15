@@ -8,11 +8,7 @@
   stream_page, if its jobs are named otherwise, as Chat's by their
   conversation). A page that
   shows the disclaimer itself, as Chat does under its message box,
-  empties the block "footer".
-
-  A page whose own texts are not translated yet (i18n.TRANSLATED_PAGES)
-  marks its content as English, for screen readers. -#}
-{% set english_only = ui_language != "en" and page_id is defined and page_id not in translated_pages %}
+  empties the block "footer". -#}
 <!doctype html>
 <html lang="{{ ui_language }}">
 <head>
@@ -107,7 +103,7 @@
         </form>
       </header>
 
-      <main class="main" id="main" tabindex="-1"{% if english_only %} lang="en"{% endif %}>
+      <main class="main" id="main" tabindex="-1">
         {% block content %}{% endblock %}
       </main>
 
@@ -151,7 +147,7 @@
       <div class="notice__body">
         <p class="notice__title">{% trans %}This translation was made by a machine{% endtrans %}</p>
         <div class="notice__text">
-          <p>{% trans %}It may contain mistakes; in doubt, the English version applies. Some pages are in English only so far.{% endtrans %}</p>
+          <p>{% trans %}It may contain mistakes; in doubt, the English version applies.{% endtrans %}</p>
           <p><a href="mailto:support.dsl@unibe.ch?subject=Text%20Lab%20translation">{% trans %}Report a mistake{% endtrans %}</a></p>
         </div>
       </div>

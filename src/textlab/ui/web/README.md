@@ -30,7 +30,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `outputs.py` | The session's outputs: the files of every finished job as one ZIP (`/outputs`), offered in the status bar |
 | `uploads.py` | Reading forms with files, checking them, saving them into a job |
 | `render.py` | Templates, icons, links from the base path, number formats, Markdown from models (`markdown()`, also a template filter: raw HTML escaped, no images) |
-| `i18n.py`, `language.py`, `locales/` | The languages of the UI, the route behind the language menu, the translations (see [Languages](#languages)) |
+| `i18n.py`, `language.py`, `service_texts.py`, `locales/` | The languages of the UI, the route behind the language menu, the services' texts that pages show, the translations (see [Languages](#languages)) |
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
 | `pages/` | One module per page (`home`, `transcription`, `meeting_notes`, `translation`, `ocr` with its tools `ocr_handwriting` and `ocr_huggingface` in modules of their own, `topic_modeling` with its charts in `topic_charts`, `chat`, `visualize_data`, `knowledge_graph`), and `TOOLS`, the navigation |
 | `templates/` | `base.html` (layout), `components/macros.html`, `components/player.html` (the audio player) and `components/analysis.html` (the data agents' charts and statistics), `jobs/`, one folder per page (`pages/` for Home, `transcription/`, `meeting_notes/`, `translation/`, `ocr/`, `topic_modeling/`, `chat/`, `visualize_data/`, `knowledge_graph/`) |
@@ -80,7 +80,9 @@ every text a user reads:
 | Template, text | `{% trans %}Your jobs{% endtrans %}`; with values `{% trans count=n %}{{ count }} job{% pluralize %}{{ count }} jobs{% endtrans %}` |
 | Template, attribute or argument | `{{ _("Dismiss") }}`, `{{ _("Play from %(time)s", time=t) }}` |
 | Python, in a request | `_("%(name)s holds no passages.", name=name)`, `ngettext(...)`; never an f-string |
-| Python, constants and what a job keeps (a download's label) | `N_("Subtitles")`, shown with the filter `translated` |
+| Python, constants and what a job keeps (a download's label) | `N_("Subtitles")`, shown with the filter `translated`; plurals `ngettext_noop(one, many)` |
+| A service's text that a page shows (an engine's description) | the same text as `N_("...")` in `service_texts.py`, shown with the filter `translated` |
+| Names of languages | the filter `language_label`; `i18n.named_languages` for a list to choose from, sorted by the translated names |
 | Script | `TextLab.t("Uploading: {done} of {total}", {done: ..., total: ...})` |
 
 Then bring the files up to date and fill in the empty entries:
@@ -98,11 +100,16 @@ with "ss", as in Switzerland, and both languages address users formally.
   stays English, and so do exports, logs and prompts.
 - Do not call `_()` at the top level of a file of macros: it is worked out
   once, for the first request's language. Inside a macro it is fine.
-- `i18n.TRANSLATED_PAGES` names the pages whose own texts are translated
-  (Home and Transcription so far). The others show the navigation and the
-  shared parts in the chosen language, and mark their content as English
-  for screen readers. To translate a page, mark its texts, fill in the
-  files and add its id there.
+- Services do not know the UI's languages. Their labels that a page shows
+  are repeated in `service_texts.py`; a test compares the two, so a changed
+  or new label is not left in English unnoticed. A service that puts values
+  into a text for a page takes a function for it
+  (`preview_table(..., say=_)`).
+- Translated texts go into attributes as they are: no straight quotes or
+  apostrophes in a translation (use „…“, « … » and ’), and no `%` but that
+  of a place. Give a percentage as a value.
+- An `<option>` whose text is translated needs a `value`, or the form sends
+  the translation.
 - The translations were made by a machine. A note says so on the first
   page shown in a language, until it is dismissed
   (`js/components/language.js`, kept in `localStorage`); the language menu

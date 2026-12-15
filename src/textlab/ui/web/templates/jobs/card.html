@@ -63,7 +63,7 @@
     {% elif state == "failed" %}
     {% call notice("error", _("The job failed"), details=job.error_details) %}{{ job.error }}{% endcall %}
     {% elif state == "cancelled" %}
-    <p class="record__line">{{ job.page_data.get("cancelled") or _("Cancelled. Its uploads were deleted and nothing was kept.") }}</p>
+    <p class="record__line">{{ (job.page_data.get("cancelled") or _("Cancelled. Its uploads were deleted and nothing was kept.")) | translated }}</p>
     {% endif %}
   </div>
 

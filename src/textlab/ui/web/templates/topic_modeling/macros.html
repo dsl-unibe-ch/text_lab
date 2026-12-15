@@ -21,9 +21,9 @@
   {% for topic in topics %}
   <li class="topic topic--compact" data-region="{{ topic.region }}">
     <div class="topic__head">
-      <span class="label topic__number">Topic {{ topic.topic }}</span>
+      <span class="label topic__number">{% trans number=topic.topic %}Topic {{ number }}{% endtrans %}</span>
       <span class="topic__title">{{ topic.title }}</span>
-      <span class="label topic__size">{{ "{:,}".format(topic.documents) }} · {{ "%.0f" | format(topic.share * 100) }}%</span>
+      <span class="label topic__size">{{ topic.documents | number }} · {{ "%.0f" | format(topic.share * 100) }}%</span>
     </div>
     <svg class="bar topic__bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="{{ topic.bar }}" height="2"/></svg>
   </li>
@@ -35,7 +35,7 @@
 {% macro examples(topic) %}
 {% if topic.examples %}
 <details class="disclosure topic__examples">
-  <summary>Examples ({{ topic.examples | length }})</summary>
+  <summary>{% trans count=topic.examples | length %}Examples ({{ count }}){% endtrans %}</summary>
   {% for text in topic.examples %}<blockquote class="topic__example">{{ text }}</blockquote>{% endfor %}
 </details>
 {% endif %}

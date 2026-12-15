@@ -320,7 +320,6 @@ class Renderer:
             settings=settings,
             version=textlab_version(),
             ui_languages=i18n.LANGUAGES,
-            translated_pages=i18n.TRANSLATED_PAGES,
             script_messages=i18n.script_messages,
         )
         self.environment.filters.update(

@@ -55,7 +55,7 @@ You stay signed in until you sign out, close the browser, or the session ends. I
 
 Text Lab is available in English, German and French. It follows the language of your browser; to choose another, click the language code (**EN**, **DE** or **FR**) in the bar at the top, or a language below the sign-in form. Text Lab remembers the choice for later sessions. The page is loaded again, so choose the language before you fill in a form or while nothing is being uploaded; jobs that are running are not affected.
 
-The German and French texts were translated by a machine and may contain mistakes; in doubt, the English version applies. So far they cover the navigation, the **Home** page and **Transcription**; the other pages are in English. Progress messages and technical error messages are always in English. The language of the interface does not change your results. If you find a mistake, please write to [support.dsl@unibe.ch](mailto:support.dsl@unibe.ch).
+The German and French texts were translated by a machine and may contain mistakes; in doubt, the English version applies. What the tools report while they work, such as progress, notes and the reason of a failure, is always in English, and so are the **Models** tab and the files you download. The language of the interface does not change your results. If you find a mistake, please write to [support.dsl@unibe.ch](mailto:support.dsl@unibe.ch).
 
 ## Before the Session Ends
 

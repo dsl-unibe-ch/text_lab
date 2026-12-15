@@ -4,19 +4,19 @@
 {% from "components/macros.html" import spec %}
 {% set batch = job.result %}
 <div class="result">
-  <ul class="facts" aria-label="About the result">
+  <ul class="facts" aria-label="{{ _("About the result") }}">
     <li>{{ batch.model.repo_id }}</li>
-    <li>{{ batch.files | length }} file{{ "s" if batch.files | length != 1 }}</li>
-    <li>{{ batch.pages }} page{{ "s" if batch.pages != 1 }}</li>
+    <li>{% trans count=batch.files | length %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}</li>
+    <li>{% trans count=batch.pages %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
   </ul>
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">The files of {{ job.title }}</caption>
+      <caption class="visually-hidden">{% trans title=job.title %}The files of {{ title }}{% endtrans %}</caption>
       <thead>
         <tr>
-          <th scope="col">File</th>
-          <th scope="col" class="table__num">Pages</th>
-          <th scope="col" class="table__num">Characters</th>
+          <th scope="col">{% trans %}File{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Pages{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Characters{% endtrans %}</th>
         </tr>
       </thead>
       <tbody>
@@ -24,15 +24,15 @@
         <tr>
           <td class="table__mono">{{ item.name }}</td>
           <td class="table__num">{{ item.pages }}</td>
-          <td class="table__num">{{ "{:,}".format(item.characters) }}</td>
+          <td class="table__num">{{ item.characters | number }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   <div class="stack">
-    <h4 class="label">Model used, for citation</h4>
-    {{ spec([("Model", batch.model.citation()), ("Prompt", batch.prompt or "(none)")], mono=true) }}
-    <p class="muted">The ZIP has a folder per file. <code>model_used.txt</code> names the model and the prompt.</p>
+    <h4 class="label">{% trans %}Model used, for citation{% endtrans %}</h4>
+    {{ spec([(_("Model"), batch.model.citation()), (_("Prompt"), batch.prompt or _("(none)"))], mono=true) }}
+    <p class="muted">{% trans %}The ZIP has a folder per file. <code>model_used.txt</code> names the model and the prompt.{% endtrans %}</p>
   </div>
 </div>

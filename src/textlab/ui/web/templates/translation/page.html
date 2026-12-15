@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import masthead, help, section_head, dropzone with context %}
-{% block title %}Translation{% endblock %}
+{% block title %}{% trans %}Translation{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/translation.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/translation.js') }}" defer></script>{% endblock %}
 {% block content %}
@@ -12,37 +12,37 @@
   shared; the switcher shows the editor or the documents' steps, and only
   the shown part's controls are sent. Each part has its own submit button
   with its own route. -#}
-<form class="sheet translator" id="translator" data-switch="mode" data-upload-form data-translator aria-label="Translate">
-  <div class="switcher" role="radiogroup" aria-label="What to translate">
-    <label class="switcher__option"><input type="radio" name="mode" value="text" checked><span>Text</span></label>
-    <label class="switcher__option"><input type="radio" name="mode" value="documents"><span>Documents</span></label>
+<form class="sheet translator" id="translator" data-switch="mode" data-upload-form data-translator aria-label="{{ _("Translate") }}">
+  <div class="switcher" role="radiogroup" aria-label="{{ _("What to translate") }}">
+    <label class="switcher__option"><input type="radio" name="mode" value="text" checked><span>{% trans %}Text{% endtrans %}</span></label>
+    <label class="switcher__option"><input type="radio" name="mode" value="documents"><span>{% trans %}Documents{% endtrans %}</span></label>
   </div>
 
   <div class="langbar">
     <div class="langbar__side">
-      <label class="label langbar__label" for="source">From</label>
+      <label class="label langbar__label" for="source">{% trans %}From{% endtrans %}</label>
       <div class="select-wrap">
         <select class="select langbar__select" id="source" name="source" data-source-language>
-          <option value="auto"{% if not saved.source %} selected{% endif %}>Detect language</option>
-          <optgroup label="Most used">
+          <option value="auto"{% if not saved.source %} selected{% endif %}>{% trans %}Detect language{% endtrans %}</option>
+          <optgroup label="{{ _("Most used") }}">
             {% for code, name in common_languages %}<option value="{{ code }}"{% if code == saved.source %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </optgroup>
-          <optgroup label="All languages">
+          <optgroup label="{{ _("All languages") }}">
             {% for code, name in all_languages %}<option value="{{ code }}"{% if code == saved.source and code not in common_codes %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </optgroup>
         </select>
         {{ icon("chevron-down", size="sm") }}
       </div>
     </div>
-    <button class="langbar__swap" type="button" data-swap-languages aria-label="Swap the languages" title="Swap the languages and translate back">{{ icon("arrow-left-right", size="sm") }}</button>
+    <button class="langbar__swap" type="button" data-swap-languages aria-label="{{ _("Swap the languages") }}" title="{{ _("Swap the languages and translate back") }}">{{ icon("arrow-left-right", size="sm") }}</button>
     <div class="langbar__side">
-      <label class="label langbar__label" for="target">To</label>
+      <label class="label langbar__label" for="target">{% trans %}To{% endtrans %}</label>
       <div class="select-wrap">
         <select class="select langbar__select" id="target" name="target" data-target-language>
-          <optgroup label="Most used">
+          <optgroup label="{{ _("Most used") }}">
             {% for code, name in common_languages %}<option value="{{ code }}"{% if code == saved.target %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </optgroup>
-          <optgroup label="All languages">
+          <optgroup label="{{ _("All languages") }}">
             {% for code, name in all_languages %}<option value="{{ code }}"{% if code == saved.target and code not in common_codes %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </optgroup>
         </select>
@@ -55,26 +55,26 @@
     {% set chosen = engines | selectattr("0", "equalto", saved.backend) | first %}
     <details class="setting" data-switch="backend">
       <summary class="setting__summary">
-        <span class="label setting__name">Engine</span>
+        <span class="label setting__name">{% trans %}Engine{% endtrans %}</span>
         <span class="setting__value" id="engine-value">{{ chosen[1].name }}</span>
-        <span class="setting__change">Change</span>
+        <span class="setting__change">{% trans %}Change{% endtrans %}</span>
       </summary>
       <div class="setting__body">
         <fieldset class="field">
-          <legend class="visually-hidden">Engine</legend>
+          <legend class="visually-hidden">{% trans %}Engine{% endtrans %}</legend>
           <div class="choices">
             {% for key, backend, problem in engines %}
             <label class="choice{% if problem %} choice--off{% endif %}">
               <input class="radio" type="radio" name="backend" value="{{ key }}" data-readout="engine-value" data-readout-text="{{ backend.name }}"{% if key == saved.backend %} checked{% endif %}{% if problem %} disabled{% endif %}>
               <span class="choice__title">{{ backend.name }}</span>
-              <span class="choice__text">{{ backend.description }}{% if problem %} <strong>{{ problem }}</strong>{% endif %}</span>
+              <span class="choice__text">{{ backend.description | translated }}{% if problem %} <strong>{{ problem }}</strong>{% endif %}</span>
             </label>
             {% endfor %}
           </div>
         </fieldset>
         <div class="form-grid" data-when="ollama"{% if saved.backend != "ollama" %} hidden{% endif %}>
           <div class="field">
-            <label class="field__label" for="llm">Language model</label>
+            <label class="field__label" for="llm">{% trans %}Language model{% endtrans %}</label>
             <div class="select-wrap">
               <select class="select" id="llm" name="llm">
                 {% for model in models %}<option{% if model == saved.ollama_model or (not saved.ollama_model and loop.first) %} selected{% endif %}>{{ model }}</option>{% endfor %}
@@ -83,10 +83,10 @@
             </div>
           </div>
           <fieldset class="field">
-            <legend class="field__label">Formality</legend>
+            <legend class="field__label">{% trans %}Formality{% endtrans %}</legend>
             <div class="switcher switcher--inline">
               {% for choice in formality %}
-              <label class="switcher__option"><input type="radio" name="formality" value="{{ choice }}"{% if choice == saved.formality %} checked{% endif %}><span>{{ choice | capitalize }}</span></label>
+              <label class="switcher__option"><input type="radio" name="formality" value="{{ choice }}"{% if choice == saved.formality %} checked{% endif %}><span>{{ choice | capitalize | translated }}</span></label>
               {% endfor %}
             </div>
           </fieldset>
@@ -96,21 +96,21 @@
 
     <details class="setting" data-glossary{% if saved.glossary %} open{% endif %}>
       <summary class="setting__summary">
-        <span class="label setting__name">Glossary</span>
-        <span class="setting__value" data-glossary-count>{% if saved.glossary %}{{ saved.glossary | length }} term{{ "s" if saved.glossary | length != 1 }}{% else %}No terms{% endif %}</span>
-        <span class="setting__change">Edit</span>
+        <span class="label setting__name">{% trans %}Glossary{% endtrans %}</span>
+        <span class="setting__value" data-glossary-count>{% if saved.glossary %}{% trans count=saved.glossary | length %}{{ count }} term{% pluralize %}{{ count }} terms{% endtrans %}{% else %}{% trans %}No terms{% endtrans %}{% endif %}</span>
+        <span class="setting__change">{% trans %}Edit{% endtrans %}</span>
       </summary>
       <div class="setting__body">
-        <p class="field__help">Names and terms that must always be translated the same way.</p>
+        <p class="field__help">{% trans %}Names and terms that must always be translated the same way.{% endtrans %}</p>
         <div class="glossary" data-glossary-rows data-glossary-limit="{{ glossary_limit }}">
-          <p class="label glossary__head" aria-hidden="true"><span>Term</span><span></span><span>Always translated as</span><span></span></p>
+          <p class="label glossary__head" aria-hidden="true"><span>{% trans %}Term{% endtrans %}</span><span></span><span>{% trans %}Always translated as{% endtrans %}</span><span></span></p>
           {% for term, translation in saved.glossary %}{% include "translation/glossary_row.html" %}{% endfor %}
           {% if not saved.glossary %}{% with term = "", translation = "" %}{% include "translation/glossary_row.html" %}{% endwith %}{% endif %}
         </div>
         <template data-glossary-template>{% with term = "", translation = "" %}{% include "translation/glossary_row.html" %}{% endwith %}</template>
         <div class="cluster">
-          <button class="text-button" type="button" data-glossary-add>Add a term</button>
-          <label class="check"><input class="checkbox" type="checkbox" name="glossary_case" value="1"{% if saved.glossary_case_sensitive %} checked{% endif %}><span>Match upper and lower case exactly</span></label>
+          <button class="text-button" type="button" data-glossary-add>{% trans %}Add a term{% endtrans %}</button>
+          <label class="check"><input class="checkbox" type="checkbox" name="glossary_case" value="1"{% if saved.glossary_case_sensitive %} checked{% endif %}><span>{% trans %}Match upper and lower case exactly{% endtrans %}</span></label>
         </div>
       </div>
     </details>
@@ -119,18 +119,18 @@
   {#- Text: the editor. -#}
   <div class="workspace" data-when="text">
     <div class="pane pane--source">
-      <label class="visually-hidden" for="text">Text to translate</label>
-      <textarea class="pane__text" id="text" name="text" maxlength="{{ text_limit }}" placeholder="Type or paste text to translate" data-text-source data-count="text-count">{{ text }}</textarea>
+      <label class="visually-hidden" for="text">{% trans %}Text to translate{% endtrans %}</label>
+      <textarea class="pane__text" id="text" name="text" maxlength="{{ text_limit }}" placeholder="{{ _("Type or paste text to translate") }}" data-text-source data-count="text-count">{{ text }}</textarea>
       <div class="pane__foot">
-        <span class="pane__count" id="text-count" data-limit="{{ text_limit }}">{{ "{:,}".format(text | length) }} / {{ "{:,}".format(text_limit) }}</span>
-        <button class="text-button" type="button" data-clear-text>Clear</button>
+        <span class="pane__count" id="text-count" data-limit="{{ text_limit }}">{{ text | length | number }} / {{ text_limit | number }}</span>
+        <button class="text-button" type="button" data-clear-text>{% trans %}Clear{% endtrans %}</button>
       </div>
     </div>
     <div class="pane pane--output" id="text-output">
       {% if editor_card %}{{ editor_card }}{% else %}
       <div class="output output--empty">
-        <p class="output__placeholder">The translation appears here.</p>
-        <p class="output__hint">The first one can take a minute or two.</p>
+        <p class="output__placeholder">{% trans %}The translation appears here.{% endtrans %}</p>
+        <p class="output__hint">{% trans %}The first one can take a minute or two.{% endtrans %}</p>
       </div>
       {% endif %}
     </div>
@@ -141,40 +141,40 @@
     <li class="step">
       <div>
         <span class="label step__num">01</span>
-        <h2 class="step__title">Documents</h2>
-        {% call help("Documents", "translate/#documents") %}
-        <p>Each document comes back in its own format, with its layout.</p>
-        <p>With <strong>Detect language</strong>, the language of each document is detected on its own.</p>
+        <h2 class="step__title">{% trans %}Documents{% endtrans %}</h2>
+        {% call help(_("Documents"), "translate/#documents") %}
+        <p>{% trans %}Each document comes back in its own format, with its layout.{% endtrans %}</p>
+        <p>{% trans %}With <strong>Detect language</strong>, the language of each document is detected on its own.{% endtrans %}</p>
         {% endcall %}
       </div>
       <div class="step__body">
-        {{ dropzone("files", "Drop documents here", document_formats, accept=document_accept, multiple=true) }}
+        {{ dropzone("files", _("Drop documents here"), document_formats, accept=document_accept, multiple=true) }}
       </div>
     </li>
     <li class="step">
       <div>
         <span class="label step__num">02</span>
-        <h2 class="step__title">Outputs</h2>
-        {% call help("Outputs", "translate/#outputs") %}
-        <p><strong>Markdown</strong> is the best to read and reuse. <strong>PDF</strong> keeps the original layout as far as the text fits.</p>
-        <p>Scanned pages are read with OCR first. So are pages with equations if you want them as LaTeX, which is slower.</p>
-        <p>The <strong>side-by-side file</strong> shows source and translation paragraph by paragraph, as HTML and Word.</p>
+        <h2 class="step__title">{% trans %}Outputs{% endtrans %}</h2>
+        {% call help(_("Outputs"), "translate/#outputs") %}
+        <p>{% trans %}<strong>Markdown</strong> is the best to read and reuse. <strong>PDF</strong> keeps the original layout as far as the text fits.{% endtrans %}</p>
+        <p>{% trans %}Scanned pages are read with OCR first. So are pages with equations if you want them as LaTeX, which is slower.{% endtrans %}</p>
+        <p>{% trans %}The <strong>side-by-side file</strong> shows source and translation paragraph by paragraph, as HTML and Word.{% endtrans %}</p>
         {% endcall %}
       </div>
       <div class="step__body options">
         <div class="option">
           <span class="option__mark" aria-hidden="true"></span>
-          <p class="option__title">PDF files become</p>
+          <p class="option__title">{% trans %}PDF files become{% endtrans %}</p>
           <div class="option__more">
-            <label class="check"><input class="checkbox" type="checkbox" name="pdf_markdown" value="1" data-reveal="math-ocr"{% if "markdown" in saved.pdf_outputs %} checked{% endif %}><span>Markdown, with tables and figures</span></label>
-            <label class="check check--sub" id="math-ocr"{% if "markdown" not in saved.pdf_outputs %} hidden{% endif %}><input class="checkbox" type="checkbox" name="math_ocr" value="1"{% if saved.math_ocr %} checked{% endif %}><span>Equations as LaTeX (slower)</span></label>
-            <label class="check"><input class="checkbox" type="checkbox" name="pdf_pdf" value="1"{% if "pdf" in saved.pdf_outputs %} checked{% endif %}><span>PDF, in the original layout</span></label>
+            <label class="check"><input class="checkbox" type="checkbox" name="pdf_markdown" value="1" data-reveal="math-ocr"{% if "markdown" in saved.pdf_outputs %} checked{% endif %}><span>{% trans %}Markdown, with tables and figures{% endtrans %}</span></label>
+            <label class="check check--sub" id="math-ocr"{% if "markdown" not in saved.pdf_outputs %} hidden{% endif %}><input class="checkbox" type="checkbox" name="math_ocr" value="1"{% if saved.math_ocr %} checked{% endif %}><span>{% trans %}Equations as LaTeX (slower){% endtrans %}</span></label>
+            <label class="check"><input class="checkbox" type="checkbox" name="pdf_pdf" value="1"{% if "pdf" in saved.pdf_outputs %} checked{% endif %}><span>{% trans %}PDF, in the original layout{% endtrans %}</span></label>
           </div>
         </div>
         <div class="option">
           <input class="checkbox" type="checkbox" id="review" name="review" value="1" aria-describedby="review-text"{% if saved.review %} checked{% endif %}>
-          <label class="option__title" for="review">Side-by-side file</label>
-          <p class="option__text" id="review-text">The easiest way to check a translation.</p>
+          <label class="option__title" for="review">{% trans %}Side-by-side file{% endtrans %}</label>
+          <p class="option__text" id="review-text">{% trans %}The easiest way to check a translation.{% endtrans %}</p>
         </div>
       </div>
     </li>
@@ -182,28 +182,28 @@
 
   <div class="upload-progress" data-upload-progress hidden>
     <progress class="meter__bar" max="1" value="0"></progress>
-    <p class="label" data-upload-progress-text>Uploading</p>
+    <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
   </div>
 
   <div class="sheet__submit" data-when="text">
     <div class="cluster">
-      <label class="check"><input class="checkbox" type="checkbox" data-live-toggle><span>Translate as I type</span></label>
-      <p class="sheet__note"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> translates.</p>
+      <label class="check"><input class="checkbox" type="checkbox" data-live-toggle><span>{% trans %}Translate as I type{% endtrans %}</span></label>
+      <p class="sheet__note">{% trans %}<kbd>Ctrl</kbd> + <kbd>Enter</kbd> translates.{% endtrans %}</p>
     </div>
     <button class="btn btn--primary btn--lg" type="submit" data-text-submit
             hx-post="{{ root }}/translation/text" hx-target="#text-output" hx-swap="innerHTML"
-            hx-sync="this:replace" hx-disabled-elt="this">Translate {{ icon("arrow-right", size="sm") }}</button>
+            hx-sync="this:replace" hx-disabled-elt="this">{% trans %}Translate{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
   </div>
   <div class="sheet__submit" data-when="documents" hidden>
-    <p class="sheet__note">You can leave this page while it runs.</p>
+    <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
     <button class="btn btn--primary btn--lg" type="submit"
             hx-post="{{ root }}/translation" hx-encoding="multipart/form-data" hx-target="#jobs" hx-swap="afterbegin"
-            hx-validate="true" hx-disabled-elt="this">Translate documents {{ icon("arrow-right", size="sm") }}</button>
+            hx-validate="true" hx-disabled-elt="this">{% trans %}Translate documents{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
   </div>
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your documents", "Kept until the session ends", id="jobs-title") }}
+  {{ section_head(_("Your documents"), _("Kept until the session ends"), id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

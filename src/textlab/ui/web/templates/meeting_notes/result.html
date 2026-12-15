@@ -8,46 +8,46 @@
 {% set notes = job.result %}
 {% set first = "summary" if notes.summary else "transcript" %}
 <div class="result"{% if notes.listening %} data-player data-duration="{{ '%.2f' | format(notes.listening.duration) }}"{% endif %}>
-  <ul class="facts" aria-label="About the result">
-    <li>{{ notes.mode_label }}</li>
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{{ notes.mode_label | translated }}</li>
     <li>{{ notes.model }}</li>
-    {% if notes.duration is not none %}<li>{{ notes.duration | media_time }} of audio</li>{% endif %}
-    <li>{{ "{:,}".format(notes.words) }} word{{ "s" if notes.words != 1 }}</li>
-    {% if notes.labels %}<li>{{ notes.labels | length }} speaker{{ "s" if notes.labels | length != 1 }}</li>{% endif %}
-    <li>{{ "In English" if notes.output_language else "As spoken" }}</li>
+    {% if notes.duration is not none %}<li>{% trans time=notes.duration | media_time %}{{ time }} of audio{% endtrans %}</li>{% endif %}
+    <li>{% trans count=notes.words, words=notes.words | number %}{{ words }} word{% pluralize %}{{ words }} words{% endtrans %}</li>
+    {% if notes.labels %}<li>{% trans count=notes.labels | length %}{{ count }} speaker{% pluralize %}{{ count }} speakers{% endtrans %}</li>{% endif %}
+    <li>{{ _("In English") if notes.output_language else _("As spoken") }}</li>
   </ul>
 
   {% for remark in notes.remarks %}
   {% call notice("info") %}<p>{{ remark }}</p>{% endcall %}
   {% endfor %}
   {% if notes.error %}
-  {% call notice("error", "The summary failed", details=notes.error_details) %}
+  {% call notice("error", _("The summary failed"), details=notes.error_details) %}
   <p>{{ notes.error }}</p>
-  <p>The transcript is kept: summarize it again below, perhaps with another model.</p>
+  <p>{% trans %}The transcript is kept: summarize it again below, perhaps with another model.{% endtrans %}</p>
   {% endcall %}
   {% endif %}
 
   {% if notes.listening %}{{ player.controls(job, notes.listening) }}{% endif %}
 
   <div class="tabs">
-    <div class="tabs__list" role="tablist" aria-label="Notes of {{ job.title }}">
+    <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Notes of {{ title }}{% endtrans %}">
       {% if notes.summary %}
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-summary" aria-selected="true" aria-controls="{{ job.id }}-summary">Summary</button>
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-sources" aria-selected="false" aria-controls="{{ job.id }}-sources" tabindex="-1">Sources ({{ notes.summary.sources | length }})</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-summary" aria-selected="true" aria-controls="{{ job.id }}-summary">{% trans %}Summary{% endtrans %}</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-sources" aria-selected="false" aria-controls="{{ job.id }}-sources" tabindex="-1">{% trans count=notes.summary.sources | length %}Sources ({{ count }}){% endtrans %}</button>
       {% endif %}
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-transcript" aria-selected="{{ 'true' if first == 'transcript' else 'false' }}" aria-controls="{{ job.id }}-transcript"{% if first != "transcript" %} tabindex="-1"{% endif %}>Transcript</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-transcript" aria-selected="{{ 'true' if first == 'transcript' else 'false' }}" aria-controls="{{ job.id }}-transcript"{% if first != "transcript" %} tabindex="-1"{% endif %}>{% trans %}Transcript{% endtrans %}</button>
     </div>
 
     {% if notes.summary %}
     {% set cited = notes.summary %}
     <div class="tabs__panel stack" role="tabpanel" id="{{ job.id }}-summary" aria-labelledby="{{ job.id }}-tab-summary">
       {% if not cited.sources %}
-      {% call notice("warning", "No sources") %}<p>This summary cites no passages, so its points cannot be traced back. Check it against the transcript, or summarize again with another model.</p>{% endcall %}
+      {% call notice("warning", _("No sources")) %}<p>{% trans %}This summary cites no passages, so its points cannot be traced back. Check it against the transcript, or summarize again with another model.{% endtrans %}</p>{% endcall %}
       {% else %}
       <p class="muted">
-        Click a time to {{ "listen to its passage" if notes.playable else "see its passage" }}.
-        {% if cited.uncited_points %}{{ cited.uncited_points }} point{{ "s cite" if cited.uncited_points != 1 else " cites" }} nothing: check {{ "these" if cited.uncited_points != 1 else "it" }} first.{% endif %}
-        {% if cited.invalid_citations %}{{ cited.invalid_citations }} citation{{ "s" if cited.invalid_citations != 1 }} of passages that do not exist {{ "were" if cited.invalid_citations != 1 else "was" }} removed.{% endif %}
+        {{ _("Click a time to listen to its passage.") if notes.playable else _("Click a time to see its passage.") }}
+        {% if cited.uncited_points %}{% trans count=cited.uncited_points %}{{ count }} point cites nothing: check it first.{% pluralize %}{{ count }} points cite nothing: check these first.{% endtrans %}{% endif %}
+        {% if cited.invalid_citations %}{% trans count=cited.invalid_citations %}{{ count }} citation of a passage that does not exist was removed.{% pluralize %}{{ count }} citations of passages that do not exist were removed.{% endtrans %}{% endif %}
       </p>
       {% endif %}
       <div class="prose">{{ notes.html }}</div>
@@ -57,12 +57,12 @@
       {% if cited.sources %}
       <div class="table-wrap">
         <table class="table">
-          <caption class="visually-hidden">Passages the summary cites</caption>
+          <caption class="visually-hidden">{% trans %}Passages the summary cites{% endtrans %}</caption>
           <thead>
             <tr>
-              <th scope="col">Cited as</th>
-              {% if notes.labels %}<th scope="col">Speaker</th>{% endif %}
-              <th scope="col">Passage</th>
+              <th scope="col">{% trans %}Cited as{% endtrans %}</th>
+              {% if notes.labels %}<th scope="col">{% trans %}Speaker{% endtrans %}</th>{% endif %}
+              <th scope="col">{% trans %}Passage{% endtrans %}</th>
             </tr>
           </thead>
           <tbody>
@@ -77,7 +77,7 @@
         </table>
       </div>
       {% else %}
-      <p class="muted">The summary cites no passages.</p>
+      <p class="muted">{% trans %}The summary cites no passages.{% endtrans %}</p>
       {% endif %}
     </div>
     {% endif %}
@@ -103,15 +103,15 @@
   </div>
 
   <details class="disclosure"{% if notes.error %} open{% endif %}>
-    <summary>Summarize again</summary>
-    <form class="again stack-lg" hx-post="{{ root }}/meeting-notes/{{ job.id }}/again" hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]" aria-label="Summarize {{ job.title }} again">
+    <summary>{% trans %}Summarize again{% endtrans %}</summary>
+    <form class="again stack-lg" hx-post="{{ root }}/meeting-notes/{{ job.id }}/again" hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]" aria-label="{% trans title=job.title %}Summarize {{ title }} again{% endtrans %}">
       {% if notes.labels %}
       <fieldset class="field">
-        <legend class="field__label">Names of the speakers</legend>
+        <legend class="field__label">{% trans %}Names of the speakers{% endtrans %}</legend>
         <div class="form-grid">
           {% for label in notes.labels %}
           <div class="field">
-            <label class="field__label" for="{{ job.id }}-name-{{ loop.index }}">Speaker {{ loop.index }}</label>
+            <label class="field__label" for="{{ job.id }}-name-{{ loop.index }}">{% trans number=loop.index %}Speaker {{ number }}{% endtrans %}</label>
             <input class="input" id="{{ job.id }}-name-{{ loop.index }}" name="name_{{ label }}" value="{{ notes.names.get(label, '') }}" maxlength="80" autocomplete="off">
           </div>
           {% endfor %}
@@ -119,12 +119,12 @@
       </fieldset>
       {% endif %}
       <fieldset class="field">
-        <legend class="field__label">Type</legend>
+        <legend class="field__label">{% trans %}Type{% endtrans %}</legend>
         {% with name = "mode", chosen = notes.mode, modes = notes.modes %}{% include "meeting_notes/modes.html" %}{% endwith %}
       </fieldset>
       <div class="form-grid">
         <div class="field">
-          <label class="field__label" for="{{ job.id }}-llm">Language model</label>
+          <label class="field__label" for="{{ job.id }}-llm">{% trans %}Language model{% endtrans %}</label>
           <div class="select-wrap">
             <select class="select" id="{{ job.id }}-llm" name="llm">
               {% for model in notes.models %}<option{% if model == notes.model %} selected{% endif %}>{{ model }}</option>{% endfor %}
@@ -133,15 +133,15 @@
           </div>
         </div>
         <fieldset class="field">
-          <legend class="field__label">Language of the summary</legend>
+          <legend class="field__label">{% trans %}Language of the summary{% endtrans %}</legend>
           <div class="switcher switcher--inline">
-            <label class="switcher__option"><input type="radio" name="output_language" value="English"{% if notes.output_language %} checked{% endif %}><span>English</span></label>
-            <label class="switcher__option"><input type="radio" name="output_language" value="transcript"{% if not notes.output_language %} checked{% endif %}><span>As spoken</span></label>
+            <label class="switcher__option"><input type="radio" name="output_language" value="English"{% if notes.output_language %} checked{% endif %}><span>{% trans %}English{% endtrans %}</span></label>
+            <label class="switcher__option"><input type="radio" name="output_language" value="transcript"{% if not notes.output_language %} checked{% endif %}><span>{% trans %}As spoken{% endtrans %}</span></label>
           </div>
         </fieldset>
       </div>
       <div>
-        <button class="btn btn--primary" type="submit">Summarize again {{ icon("arrow-right", size="sm") }}</button>
+        <button class="btn btn--primary" type="submit">{% trans %}Summarize again{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
       </div>
     </form>
   </details>

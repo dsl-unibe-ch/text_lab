@@ -43,6 +43,8 @@ from textlab.common.progress import Progress
 from textlab.features.knowledge_graph import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Job,
     JobContext,
@@ -77,11 +79,11 @@ GRAPHS_KEPT = 4
 MAX_FIELDS = 10_000
 
 #: What the cards of cancelled jobs say: the work kept is in the project.
-CANCELLED_BUILD = (
+CANCELLED_BUILD = N_(
     "Cancelled. The papers read until then are kept in the project, and "
     "reused when you add papers again."
 )
-CANCELLED_TOPICS = "Cancelled. The topics before are kept."
+CANCELLED_TOPICS = N_("Cancelled. The topics before are kept.")
 
 #: The templates of the jobs' results.
 BUILT_TEMPLATE = "knowledge_graph/built.html"
@@ -208,8 +210,10 @@ def project_or_404(request: Request, project_id: str) -> OpenProject:
     if project is None:
         raise HTTPException(
             status_code=404,
-            detail="This project is not open in this session. Open it again "
-            "on the Knowledge Graph page.",
+            detail=_(
+                "This project is not open in this session. Open it again "
+                "on the Knowledge Graph page."
+            ),
         )
     return project
 
@@ -268,7 +272,9 @@ def papers_folder(request: Request, papers: str = "") -> HTMLResponse:
     problem, count = "", 0
     if papers.strip():
         try:
-            count = len(service.list_pdfs(cluster_folder(papers, "folder")))
+            count = len(
+                service.list_pdfs(cluster_folder(papers, N_("folder")))
+            )
         except uploads.UploadError as error:
             problem = str(error)
     return renderer(request).response(
@@ -321,7 +327,7 @@ def projects_in(request: Request, location: str = "") -> HTMLResponse:
     """
     problem, found = "", []
     try:
-        folder = cluster_folder(location, "folder")
+        folder = cluster_folder(location, N_("folder"))
     except uploads.UploadError as error:
         problem = str(error)
     else:
@@ -362,11 +368,16 @@ async def open_project(request: Request, session: Checked) -> Response:
         UploadError: If the folder is not a project.
     """
     form = await uploads.read_form(request, max_files=0, max_fields=4)
-    folder = cluster_folder(form.get("folder"), "project folder")
+    folder = cluster_folder(form.get("folder"), N_("project folder"))
     if not service.is_project(folder):
         raise uploads.UploadError(
-            f"{folder} is not a Knowledge Graph project: its name ends in "
-            f"{service.CORPUS_SUFFIX}, or it holds {service.TABLE_JSONL}."
+            _(
+                "%(folder)s is not a Knowledge Graph project: its "
+                "name ends in %(suffix)s, or it holds %(file)s.",
+                folder=folder,
+                suffix=service.CORPUS_SUFFIX,
+                file=service.TABLE_JSONL,
+            )
         )
     project = store_of(request).add(folder)
     return go_to(request, f"{PATH}/{project.id}")
@@ -497,7 +508,7 @@ def papers_table(request: Request, project_id: str) -> Response:
     path = project.folder / service.TABLE_CSV
     if not path.is_file():
         raise HTTPException(
-            status_code=404, detail="The project has no papers yet."
+            status_code=404, detail=_("The project has no papers yet.")
         )
     return FileResponse(
         path,
@@ -524,7 +535,7 @@ def topics_table(request: Request, project_id: str) -> Response:
     project = project_or_404(request, project_id)
     if not (project.folder / service.TOPICS_JSONL).is_file():
         raise HTTPException(
-            status_code=404, detail="The project has no topics yet."
+            status_code=404, detail=_("The project has no topics yet.")
         )
     return Response(
         service.topics_json(project.folder),
@@ -564,7 +575,7 @@ async def update_project(
         papers,
         topic_model,
         page=stream_page(project),
-        title=f"{project.name}: new papers",
+        title=_("%(project)s: new papers", project=project.name),
     )
 
 
@@ -590,7 +601,7 @@ async def topics_again(
     topic_model = read_topic_model(form, service.model_options())
     if not (project.folder / service.TABLE_JSONL).is_file():
         raise uploads.UploadError(
-            "The project has no papers yet: add them first."
+            _("The project has no papers yet: add them first.")
         )
     await check_server(topic_model)
     runner = runner_of(request)
@@ -598,7 +609,7 @@ async def topics_again(
         runner,
         project,
         topic_model,
-        title=f"{project.name}: topics",
+        title=_("%(project)s: topics", project=project.name),
         page=stream_page(project),
         result_template=TOPICS_TEMPLATE,
         cancelled=CANCELLED_TOPICS,
@@ -629,8 +640,10 @@ def rebuild_table(
     project = project_or_404(request, project_id)
     if any(job.active for job in project_jobs(runner_of(request), project)):
         raise uploads.UploadError(
-            "A job works on this project now: rebuild the table when it "
-            "has finished."
+            _(
+                "A job works on this project now: rebuild the table when it "
+                "has finished."
+            )
         )
     service.build_corpus_table(project.folder)
     return go_to(request, f"{PATH}/{project.id}")
@@ -665,7 +678,8 @@ def cluster_folder(
 
     Args:
         value: The path as typed; ``~`` stands for the home folder.
-        what: What the folder is, for messages: ``"papers folder"``.
+        what: What the folder is, for messages, in English:
+            ``"papers folder"``.
         writable: Whether a project is to be saved in it.
 
     Returns:
@@ -677,18 +691,28 @@ def cluster_folder(
     """
     text = str(value or "").strip()
     if not text:
-        raise uploads.UploadError(f"Give the full path of the {what}.")
+        raise uploads.UploadError(
+            _("Give the full path of the %(what)s.", what=_(what))
+        )
     path = Path(text).expanduser()
     if not path.is_absolute():
         raise uploads.UploadError(
-            f"Give the full path of the {what}, starting with / or ~."
+            _(
+                "Give the full path of the %(what)s, starting with / or ~.",
+                what=_(what),
+            )
         )
     if not path.is_dir():
-        raise uploads.UploadError(f"There is no folder {text} on the cluster.")
+        raise uploads.UploadError(
+            _("There is no folder %(path)s on the cluster.", path=text)
+        )
     access = os.R_OK | os.X_OK | (os.W_OK if writable else 0)
     if not os.access(path, access):
-        verb = "save into" if writable else "read"
-        raise uploads.UploadError(f"You cannot {verb} {text}.")
+        raise uploads.UploadError(
+            _("You cannot save into %(path)s.", path=text)
+            if writable
+            else _("You cannot read %(path)s.", path=text)
+        )
     return path
 
 
@@ -705,11 +729,15 @@ def read_papers(form: FormData) -> tuple[UploadFile | None, Path | None]:
         UploadError: If the upload or the folder is missing or not valid.
     """
     if str(form.get("source") or "upload") == "folder":
-        folder = cluster_folder(form.get("papers"), "papers folder")
+        folder = cluster_folder(form.get("papers"), N_("papers folder"))
         if not service.list_pdfs(folder):
             raise uploads.UploadError(
-                f"There are no PDFs in {folder}: only the PDFs directly in "
-                "the folder are read, not those in its subfolders."
+                _(
+                    "There are no PDFs in %(folder)s: only the PDFs "
+                    "directly in the folder are read, not those in its "
+                    "subfolders.",
+                    folder=folder,
+                )
             )
         return None, folder
     return uploads.single_file(form, "file", suffixes=EXTENSIONS), None
@@ -735,7 +763,7 @@ def project_folder(form: FormData, papers: Path | None) -> Path:
     name = str(form.get("name") or "").strip()
     if not name and papers is None:
         raise uploads.UploadError(
-            "Name the project: its folder is named after it."
+            _("Name the project: its folder is named after it.")
         )
     try:
         folder_name = (
@@ -749,11 +777,15 @@ def project_folder(form: FormData, papers: Path | None) -> Path:
     if not place:
         place = str(papers.parent if papers is not None else Path.home())
     corpus = (
-        cluster_folder(place, "folder to save in", writable=True) / folder_name
+        cluster_folder(place, N_("folder to save in"), writable=True)
+        / folder_name
     )
     if corpus.exists() and not corpus.is_dir():
         raise uploads.UploadError(
-            f"{corpus} is a file: give the project another name."
+            _(
+                "%(path)s is a file: give the project another name.",
+                path=corpus,
+            )
         )
     return corpus
 
@@ -778,23 +810,30 @@ def read_topic_model(
     if str(form.get("topics_from") or "session") == "gpustack":
         if not service.gpustack_ready():
             raise uploads.UploadError(
-                "The University's GPUStack service is not set up on this "
-                "site: use a model of this session."
+                _(
+                    "The University's GPUStack service is not set up on this "
+                    "site: use a model of this session."
+                )
             )
         key = str(form.get("api_key") or "").strip()
         if not key:
             raise uploads.UploadError(
-                "Give your GPUStack API key, or use a model of this session."
+                _(
+                    "Give your GPUStack API key, or use a model of this "
+                    "session."
+                )
             )
         return service.TopicModel(service.GPUSTACK_MODEL, api_key=key)
     if not options.models:
         raise uploads.UploadError(
-            "No language models are set up for this session. Please tell "
-            "support, or use the University's GPUStack service."
+            _(
+                "No language models are set up for this session. Please tell "
+                "support, or use the University's GPUStack service."
+            )
         )
     model = str(form.get("model") or options.models[0])
     if model not in options.models:
-        raise uploads.UploadError("Choose one of the models offered.")
+        raise uploads.UploadError(_("Choose one of the models offered."))
     return service.TopicModel(model)
 
 
@@ -804,9 +843,11 @@ async def check_server(topic_model: service.TopicModel) -> None:
         return
     if not await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS):
         raise uploads.UploadError(
-            "The language model server (Ollama) does not answer. Try again "
-            "in a minute; if it keeps failing, send ollama.log from the "
-            "session's folder to support."
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute; if it keeps failing, send ollama.log "
+                "from the session's folder to support."
+            )
         )
 
 
@@ -838,19 +879,19 @@ def graph_options(
     if str(form.get("view") or "collection") == "paper":
         paper_id = str(form.get("paper") or "")
         if paper_id not in ids:
-            raise ValueError("Choose one of the project's papers.")
+            raise ValueError(_("Choose one of the project's papers."))
         return service.GraphOptions(paper_id=paper_id, **kinds)
     try:
         confidence = float(str(form.get("confidence") or "0"))
     except ValueError:
         confidence = -1.0
     if not 0.0 <= confidence <= 1.0:
-        raise ValueError("The confidence is a number from 0 to 1.")
+        raise ValueError(_("The confidence is a number from 0 to 1."))
     ticked = {str(value) for value in form.getlist("papers")}
     if not ticked:
-        raise ValueError("Tick at least one paper to show.")
+        raise ValueError(_("Tick at least one paper to show."))
     if not ticked <= set(ids):
-        raise ValueError("Choose the papers from the project's list.")
+        raise ValueError(_("Choose the papers from the project's list."))
     papers = () if ticked == set(ids) else tuple(i for i in ids if i in ticked)
     return service.GraphOptions(
         min_confidence=confidence, papers=papers, **kinds
@@ -1042,8 +1083,9 @@ def drawn_or_404(request: Request, project_id: str, key: str) -> DrawnGraph:
     if drawn is None:
         raise HTTPException(
             status_code=404,
-            detail="This view of the graph is no longer kept. Reload the "
-            "page.",
+            detail=_(
+                "This view of the graph is no longer kept. Reload the page."
+            ),
         )
     return drawn
 

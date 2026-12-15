@@ -30,6 +30,8 @@ from textlab.common.progress import Progress
 from textlab.features.hf_ocr import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     JobContext,
@@ -97,8 +99,10 @@ def form_context() -> dict[str, Any]:
         "hf_tokens": service.DEFAULT_MAX_NEW_TOKENS,
         "hf_tokens_limit": service.MAX_NEW_TOKENS_LIMIT,
         "hf_accept": ",".join(EXTENSIONS),
-        "hf_formats": uploads.format_names(service.INPUT_EXTENSIONS)
-        + ", or a ZIP of them",
+        "hf_formats": _(
+            "%(formats)s, or a ZIP of them",
+            formats=uploads.format_names(service.INPUT_EXTENSIONS),
+        ),
     }
 
 
@@ -203,7 +207,7 @@ async def remove_model(request: Request, session: Checked) -> HTMLResponse:
     form = await uploads.read_form(request, max_files=0, max_fields=1)
     if running(runner_of(request)):
         raise uploads.UploadError(
-            "A model is in use. Delete it when its job has ended."
+            _("A model is in use. Delete it when its job has ended.")
         )
     repo = str(form.get("repo") or "")
     names = {model.repo_id for model in service.stored_models()}
@@ -303,7 +307,9 @@ def read_archive(
     target = context.outputs / f"{PurePosixPath(title).stem}_hf_ocr.zip"
     target.write_bytes(batch.zip_bytes)
     context.offer(
-        Download(target.name, "All results", "application/zip", path=target)
+        Download(
+            target.name, N_("All results"), "application/zip", path=target
+        )
     )
     return HfArchive(
         files=batch.items, model=batch.model, prompt=options.prompt

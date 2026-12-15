@@ -5,11 +5,11 @@
   {% for topic in topics %}
   <li class="topic-card" data-region="{{ topic.region }}">
     <div class="topic-card__head">
-      <span class="label">Topic {{ topic.topic }}</span>
-      <span class="label topic__size">{{ "{:,}".format(topic.documents) }} · {{ "%.0f" | format(topic.share * 100) }}%</span>
+      <span class="label">{% trans number=topic.topic %}Topic {{ number }}{% endtrans %}</span>
+      <span class="label topic__size">{{ topic.documents | number }} · {{ "%.0f" | format(topic.share * 100) }}%</span>
     </div>
     {% if topic.cloud %}
-    <p class="cloud" aria-label="Words of topic {{ topic.topic }}, the closest first">
+    <p class="cloud" aria-label="{{ _("Words of topic %(number)s, the closest first", number=topic.topic) }}">
       {% for word, size in topic.cloud %}<span class="cloud__word cloud__word--{{ size }}">{{ word }}</span> {% endfor %}
     </p>
     {% else %}

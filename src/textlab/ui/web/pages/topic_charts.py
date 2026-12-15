@@ -30,6 +30,8 @@ import math
 from typing import Any
 
 from textlab.features.topic_modeling import service
+from textlab.ui.web.i18n import N_, ngettext, number
+from textlab.ui.web.i18n import gettext as _
 
 #: The terms pyLDAvis lists for a topic.
 LDAVIS_TERMS = 30
@@ -44,43 +46,57 @@ BUBBLE_RADIUS = 16.0
 #: Shares shown in the size legend of the LDA map.
 SIZE_LEGEND = (0.02, 0.05, 0.1)
 
-#: The quality scores: whether each is a share, and what it says.
+#: The quality scores: whether each is a share, and what it says (in
+#: English; :attr:`TopicsView.metrics` translates).
 METRICS = {
     "Topic Diversity": (
         True,
-        "Share of distinct words among the topics' top ten keywords. "
-        "Higher: the topics overlap less.",
+        N_(
+            "Share of distinct words among the topics' top ten keywords. "
+            "Higher: the topics overlap less."
+        ),
     ),
     "Coherence (C_v)": (
         False,
-        "How often a topic's keywords occur together in the texts, from 0 "
-        "to 1. Higher reads better.",
+        N_(
+            "How often a topic's keywords occur together in the texts, from "
+            "0 to 1. Higher reads better."
+        ),
     ),
     "Coherence (C_npmi)": (
         False,
-        "Normalized pointwise mutual information of the keywords, from -1 "
-        "to 1. Higher is better.",
+        N_(
+            "Normalized pointwise mutual information of the keywords, from "
+            "-1 to 1. Higher is better."
+        ),
     ),
     "Coherence (U_mass)": (
         False,
-        "Co-occurrence of the keywords within documents; usually negative. "
-        "Closer to 0 is better.",
+        N_(
+            "Co-occurrence of the keywords within documents; usually "
+            "negative. Closer to 0 is better."
+        ),
     ),
     "LDA Perplexity": (
         False,
-        "How well the model predicts the documents it learned from. Lower "
-        "is better; compare LDA runs on the same data only.",
+        N_(
+            "How well the model predicts the documents it learned from. "
+            "Lower is better; compare LDA runs on the same data only."
+        ),
     ),
     "Topic Stability": (
         True,
-        f"Average overlap of matching topics across {service.STABILITY_RUNS} "
-        "runs with other random seeds. 100% gives the same topics every "
-        "time.",
+        N_(
+            "Average overlap of matching topics across %(runs)s runs with "
+            "other random seeds. The higher, the more alike the topics are "
+            "every time."
+        ),
     ),
 }
 
 #: How the quality scores are computed, in Markdown.
-METRICS_EXPLANATION = """\
+METRICS_EXPLANATION = N_(
+    """\
 **Topic diversity** is the share of distinct words among the top ten
 keywords of all topics, computed from the topics alone.
 
@@ -99,6 +115,7 @@ learned from, not new ones.
 topics across the runs with other random seeds. BERTopic's embeddings are
 computed once and reused, so only the reduction and grouping vary.
 """
+)
 
 
 # ---------------------------------------------------------------------------
@@ -372,7 +389,6 @@ class LdaTopic:
         y: Its bubble's place.
         r: Its bubble's radius.
         terms: The terms it may rank, the first at lambda 1 first.
-        caption: What its list is, for people.
     """
 
     topic: TopicView
@@ -380,7 +396,6 @@ class LdaTopic:
     y: float
     r: float
     terms: tuple[LdaTerm, ...]
-    caption: str
 
 
 @dataclasses.dataclass(frozen=True)
@@ -576,8 +591,12 @@ class TopicsView:
                     margin + cell * column,
                     margin + cell * row,
                     matrix[first][second],
-                    f"Topics {names[first]} and {names[second]}: "
-                    f"{matrix[first][second]:.2f}",
+                    _(
+                        "Topics %(first)s and %(second)s: %(value)s",
+                        first=names[first],
+                        second=names[second],
+                        value=f"{matrix[first][second]:.2f}",
+                    ),
                 )
                 for row, first in enumerate(order)
                 for column, second in enumerate(order)
@@ -711,8 +730,14 @@ class TopicsView:
                 TrendPoint(
                     x_of(column),
                     y_of(count),
-                    f"Topic {topic.topic}, {labels[column]}: {count} "
-                    f"document{'s' if count != 1 else ''}"
+                    ngettext(
+                        "Topic %(number)s, %(time)s: %(count)s document",
+                        "Topic %(number)s, %(time)s: %(count)s documents",
+                        count,
+                        number=topic.topic,
+                        time=labels[column],
+                        count=count,
+                    )
                     + (f" ({words[column]})" if words[column] else ""),
                 )
                 for column, count in enumerate(counts)
@@ -747,7 +772,7 @@ class TopicsView:
                 for column in marks
             ),
             ticks_y=tuple(
-                (y_of(value), f"{value:,}")
+                (y_of(value), number(value))
                 for value in sorted({0, ceiling // 2, ceiling})
             ),
             left=left,
@@ -783,9 +808,6 @@ class TopicsView:
                     y=topic.y,
                     r=topic.r,
                     terms=terms,
-                    caption=f"Top {LDAVIS_TERMS} most relevant terms for "
-                    f"topic {topic.topic} ({topic.prevalence:.1%} of the "
-                    "words)",
                 )
             )
         salient_max = max((total for _, total in overview.salient), default=1)
@@ -834,21 +856,26 @@ class TopicsView:
     @property
     def explanation(self) -> str:
         """How the quality scores are computed, in Markdown."""
-        return METRICS_EXPLANATION
+        return _(METRICS_EXPLANATION)
 
     @property
     def metrics(self) -> list[tuple[str, str, str]]:
-        """The quality scores: name, value for people, and what it says."""
+        """The quality scores: name, value for people, and what it says.
+
+        All in the language of the request.
+        """
         found = []
         for name, value in self.saved.metrics.items():
             share, meaning = METRICS.get(name, (False, ""))
             if value is None:
-                shown = "Not computed"
+                shown = _("Not computed")
             elif share:
                 shown = f"{value:.0%}"
             else:
                 shown = f"{value:.3f}"
-            found.append((name, shown, meaning))
+            if meaning:
+                meaning = _(meaning, runs=service.STABILITY_RUNS)
+            found.append((_(name), shown, meaning))
         return found
 
 

@@ -4,19 +4,19 @@
 {% from "components/macros.html" import spec %}
 {% set batch = job.result %}
 <div class="result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ batch.files | length }} file{{ "s" if batch.files | length != 1 }}</li>
-    <li>{{ batch.pages }} page{{ "s" if batch.pages != 1 }}</li>
-    <li>{{ batch.lines }} line{{ "s" if batch.lines != 1 }}</li>
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{% trans count=batch.files | length %}{{ count }} file{% pluralize %}{{ count }} files{% endtrans %}</li>
+    <li>{% trans count=batch.pages %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
+    <li>{% trans count=batch.lines %}{{ count }} line{% pluralize %}{{ count }} lines{% endtrans %}</li>
   </ul>
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">The files of {{ job.title }}</caption>
+      <caption class="visually-hidden">{% trans title=job.title %}The files of {{ title }}{% endtrans %}</caption>
       <thead>
         <tr>
-          <th scope="col">File</th>
-          <th scope="col" class="table__num">Pages</th>
-          <th scope="col" class="table__num">Lines</th>
+          <th scope="col">{% trans %}File{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Pages{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Lines{% endtrans %}</th>
         </tr>
       </thead>
       <tbody>
@@ -31,8 +31,8 @@
     </table>
   </div>
   <div class="stack">
-    <h4 class="label">Models used, for citation</h4>
+    <h4 class="label">{% trans %}Models used, for citation{% endtrans %}</h4>
     {{ spec(batch.models, mono=true) }}
-    <p class="muted">The ZIP has a folder per file. <code>models_used.txt</code> lists the models.</p>
+    <p class="muted">{% trans %}The ZIP has a folder per file. <code>models_used.txt</code> lists the models.{% endtrans %}</p>
   </div>
 </div>

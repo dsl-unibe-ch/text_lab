@@ -40,6 +40,14 @@ from textlab.common.progress import CancelledError, Progress
 from textlab.features.translation import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import (
+    N_,
+    language_label,
+    named_languages,
+    ngettext,
+    number,
+)
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -86,21 +94,24 @@ SERVER_ATTEMPTS = 4
 #: holds all of them.
 COMPARE_LIMIT = 300
 
-#: What each kind of output file is, by the end of its name.
+#: What the service adds to a language's name that it detected.
+DETECTED = " (detected)"
+
+#: What each kind of output file is, by the end of its name (in English).
 FILE_KINDS = (
-    (".side-by-side.html", "Side by side, HTML"),
-    (".side-by-side.docx", "Side by side, Word"),
-    (".translation-report.json", "Checks of the PDF"),
-    (".md.zip", "Markdown with images"),
-    (".md", "Markdown"),
-    (".pdf", "PDF"),
-    (".docx", "Word"),
-    (".xlsx", "Excel"),
-    (".pptx", "PowerPoint"),
-    (".txt", "Text"),
-    (".srt", "Subtitles"),
-    (".vtt", "Subtitles"),
-    (".zip", "ZIP archive"),
+    (".side-by-side.html", N_("Side by side, HTML")),
+    (".side-by-side.docx", N_("Side by side, Word")),
+    (".translation-report.json", N_("Checks of the PDF")),
+    (".md.zip", N_("Markdown with images")),
+    (".md", N_("Markdown")),
+    (".pdf", N_("PDF")),
+    (".docx", N_("Word")),
+    (".xlsx", N_("Excel")),
+    (".pptx", N_("PowerPoint")),
+    (".txt", N_("Text")),
+    (".srt", N_("Subtitles")),
+    (".vtt", N_("Subtitles")),
+    (".zip", N_("ZIP archive")),
 )
 
 
@@ -217,33 +228,41 @@ def read_settings(form: FormData) -> Settings:
     if source == DETECT:
         source = ""
     elif source not in codes:
-        raise uploads.UploadError("Choose the language to translate from.")
+        raise uploads.UploadError(_("Choose the language to translate from."))
     target = str(form.get("target") or "")
     if target not in codes:
-        raise uploads.UploadError("Choose the language to translate into.")
+        raise uploads.UploadError(_("Choose the language to translate into."))
     if source == target:
         raise uploads.UploadError(
-            "From and To are the same language. Choose another language "
-            "under To."
+            _(
+                "From and To are the same language. Choose another language "
+                "under To."
+            )
         )
 
     backend = str(form.get("backend") or "")
     if backend not in service.BACKENDS:
-        raise uploads.UploadError("Choose an engine from the list.")
+        raise uploads.UploadError(_("Choose an engine from the list."))
     ollama_model = None
     formality = "default"
     if backend == "ollama":
         ollama_model = str(form.get("llm") or "")
         if ollama_model not in service.ollama_models():
-            raise uploads.UploadError("Choose a language model from the list.")
+            raise uploads.UploadError(
+                _("Choose a language model from the list.")
+            )
     if backend in service.FORMALITY_CAPABLE_BACKENDS:
         formality = str(form.get("formality") or "default")
         if formality not in service.FORMALITY_CHOICES:
-            raise uploads.UploadError("Choose how formal to write.")
+            raise uploads.UploadError(_("Choose how formal to write."))
     if source and not service.supports_pair(backend, source, target):
         raise uploads.UploadError(
-            f"OPUS-MT has no model from {service.language_name(source)} "
-            f"into {service.language_name(target)}. Choose another engine."
+            _(
+                "OPUS-MT has no model from %(source)s into "
+                "%(target)s. Choose another engine.",
+                source=language_label(service.language_name(source)),
+                target=language_label(service.language_name(target)),
+            )
         )
 
     return Settings(
@@ -285,12 +304,18 @@ def read_glossary(form: FormData) -> tuple[tuple[str, str], ...]:
             continue
         if len(term) > TERM_LIMIT or len(translation) > TERM_LIMIT:
             raise uploads.UploadError(
-                f"Glossary entries can have at most {TERM_LIMIT} characters."
+                _(
+                    "Glossary entries can have at most %(most)s characters.",
+                    most=TERM_LIMIT,
+                )
             )
         terms[term] = translation
     if len(terms) > GLOSSARY_LIMIT:
         raise uploads.UploadError(
-            f"The glossary can hold at most {GLOSSARY_LIMIT} terms."
+            _(
+                "The glossary can hold at most %(most)s terms.",
+                most=GLOSSARY_LIMIT,
+            )
         )
     return tuple(terms.items())
 
@@ -302,9 +327,12 @@ async def _check_server(settings: Settings) -> None:
     ready = await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS)
     if not ready:
         raise uploads.UploadError(
-            "The language model server (Ollama) does not answer. Try again "
-            "in a minute, or choose another engine; if it keeps failing, "
-            "send ollama.log from the session's folder to support."
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute, or choose another engine; if it keeps "
+                "failing, send ollama.log from the session's folder to "
+                "support."
+            )
         )
 
 
@@ -336,9 +364,12 @@ def page(request: Request) -> HTMLResponse:
         text=editor.text,
         text_limit=TEXT_LIMIT,
         common_languages=[
-            (code, service.language_name(code)) for code in COMMON_LANGUAGES
+            (code, language_label(service.language_name(code)))
+            for code in COMMON_LANGUAGES
         ],
-        all_languages=sorted(service.languages(), key=lambda item: item[1]),
+        all_languages=named_languages(
+            {name: code for code, name in service.languages()}
+        ),
         engines=engines(models, server_ready),
         models=models,
         formality=service.FORMALITY_CHOICES,
@@ -387,12 +418,15 @@ async def translate_text(request: Request, session: Checked) -> HTMLResponse:
     settings = read_settings(form)
     text = str(form.get("text") or "")
     if not text.strip():
-        raise uploads.UploadError("Type or paste the text to translate.")
+        raise uploads.UploadError(_("Type or paste the text to translate."))
     if len(text) > TEXT_LIMIT:
         raise uploads.UploadError(
-            f"The editor translates up to {TEXT_LIMIT:,} characters at a "
-            "time. Translate longer texts as a document: save them as a "
-            ".txt file."
+            _(
+                "The editor translates up to %(most)s characters at "
+                "a time. Translate longer texts as a document: save "
+                "them as a .txt file.",
+                most=number(TEXT_LIMIT),
+            )
         )
     await _check_server(settings)
 
@@ -450,7 +484,7 @@ async def translate_documents(
     settings = read_settings(form)
     found = uploads.files(form, "files")
     if not found:
-        raise uploads.UploadError("Choose the documents to translate.")
+        raise uploads.UploadError(_("Choose the documents to translate."))
     accepted = (*service.SUPPORTED_EXTENSIONS, ".zip")
     for upload in found:
         uploads.check_suffix(upload, accepted)
@@ -459,7 +493,10 @@ async def translate_documents(
         for upload in found
     ):
         raise uploads.UploadError(
-            "Choose at least one output for PDF files: Markdown, PDF, or both."
+            _(
+                "Choose at least one output for PDF files: Markdown, PDF, "
+                "or both."
+            )
         )
     await _check_server(settings)
     editor_of(request).settings = settings
@@ -467,7 +504,14 @@ async def translate_documents(
     names = [uploads.display_name(upload) for upload in found]
     runner = runner_of(request)
     job = runner.create(
-        title=names[0] if len(names) == 1 else f"{len(names)} documents",
+        title=names[0]
+        if len(names) == 1
+        else ngettext(
+            "%(count)s document",
+            "%(count)s documents",
+            len(names),
+            count=len(names),
+        ),
         page=PAGE,
         gpu=gpu_manager.TRANSLATION,
         ollama_model=settings.ollama_model,
@@ -516,9 +560,9 @@ def engines(
     for key, backend in service.BACKENDS.items():
         problem = ""
         if key == "ollama" and not models:
-            problem = "No language model is available on this GPU."
+            problem = _("No language model is available on this GPU.")
         elif key == "ollama" and not server_ready:
-            problem = "Its server does not answer yet."
+            problem = _("Its server does not answer yet.")
         result.append((key, backend, problem))
     return result
 
@@ -732,6 +776,14 @@ class Document:
     pairs: tuple[tuple[str, str], ...] = ()
     passages: int = 0
 
+    @property
+    def language_shown(self) -> str:
+        """Its language in the language of the request."""
+        name = self.language.removesuffix(DETECTED)
+        if name == self.language:
+            return language_label(name)
+        return _("%(language)s (detected)", language=language_label(name))
+
 
 @dataclasses.dataclass(frozen=True)
 class Translations:
@@ -849,7 +901,7 @@ def _offer_outputs(
     reports = dict(results.pdf_reports)
     several = len(results.outputs) > 1
     documents = []
-    for name, _ in files:
+    for name, _data in files:
         offered = []
         for file_name, data in outputs.get(name, []):
             unique = _unique(file_name, used)
@@ -891,7 +943,7 @@ def _offer_outputs(
             service.outputs_zip(results.file_outputs, results.errors)
         )
         context.offer(
-            Download(path.name, "All files", "application/zip", path=path)
+            Download(path.name, N_("All files"), "application/zip", path=path)
         )
     return documents
 
@@ -919,4 +971,4 @@ def file_kind(name: str) -> str:
     for ending, kind in FILE_KINDS:
         if lower.endswith(ending):
             return kind
-    return "File"
+    return N_("File")

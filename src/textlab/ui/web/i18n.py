@@ -25,6 +25,8 @@ import contextvars
 import dataclasses
 import functools
 import json
+import unicodedata
+from collections.abc import Mapping
 from pathlib import Path
 
 from starlette.requests import HTTPConnection
@@ -38,11 +40,6 @@ SOURCE_LANGUAGE = "en"
 
 #: The languages to choose from, each by its own name.
 LANGUAGES = {"en": "English", "de": "Deutsch", "fr": "Français"}
-
-#: Pages whose texts are translated, by page id. The others show the
-#: navigation and the shared parts in the chosen language and their own
-#: texts in English.
-TRANSLATED_PAGES = frozenset({"home", "transcription"})
 
 #: Cookie that keeps the language a user chose.
 COOKIE = "textlab_language"
@@ -173,6 +170,22 @@ def N_(message: str) -> str:  # noqa: N802 - the usual name in gettext.
     return message
 
 
+def ngettext_noop(singular: str, plural: str) -> tuple[str, str]:
+    """Mark a text that depends on a number, where it is written.
+
+    The counterpart of :func:`N_` for :func:`ngettext`, which translates
+    the two when they are shown.
+
+    Args:
+        singular: The English text for one.
+        plural: The English text for any other number.
+
+    Returns:
+        The two texts, unchanged.
+    """
+    return singular, plural
+
+
 def gettext(message: str, /, **values: object) -> str:
     """Return a text in the language of the request.
 
@@ -226,6 +239,27 @@ def language_label(name: str) -> str:
         The translated name, or ``name`` if there is none.
     """
     return catalog(current_language()).languages.get(name) or name
+
+
+def named_languages(codes: Mapping[str, str]) -> list[tuple[str, str]]:
+    """Return languages to choose from, in the language of the request.
+
+    Args:
+        codes: The languages' codes by their English names.
+
+    Returns:
+        ``(code, name)`` pairs by name; letters with and without accents
+        are sorted alike.
+    """
+
+    def place(item: tuple[str, str]) -> str:
+        plain = unicodedata.normalize("NFKD", item[1]).casefold()
+        return "".join(c for c in plain if not unicodedata.combining(c))
+
+    return sorted(
+        ((code, language_label(name)) for name, code in codes.items()),
+        key=place,
+    )
 
 
 def number(value: int) -> str:

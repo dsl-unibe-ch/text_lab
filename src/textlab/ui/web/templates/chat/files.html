@@ -5,14 +5,14 @@
 {% set analyzed = conversation.table %}
 <div class="composer__files" id="chat-files">
   {% if conversation.attachments %}
-  <ul class="attachments" aria-label="Attached files">
+  <ul class="attachments" aria-label="{{ _("Attached files") }}">
     {% for item in conversation.attachments %}
     <li class="attachment">
       <span class="label attachment__kind">{{ item.document.kind }}</span>
       <span class="attachment__name" title="{{ item.document.name }}">{{ item.document.name }}</span>
       <span class="attachment__size">{{ item.document.size | file_size }}</span>
-      {% if item.table and item.table == analyzed %}<span class="label attachment__tools" title="Ask for charts or statistics, and the data agents analyze this table">Charts</span>{% endif %}
-      <button class="icon-button attachment__remove" type="button" hx-post="{{ root }}/chat/{{ conversation.id }}/files/{{ item.id }}/remove" hx-params="none" hx-target="#chat-files" hx-swap="outerHTML" aria-label="Remove {{ item.document.name }}">{{ icon("x", size="sm") }}</button>
+      {% if item.table and item.table == analyzed %}<span class="label attachment__tools" title="{{ _("Ask for charts or statistics, and the data agents analyze this table") }}">{% trans %}Charts{% endtrans %}</span>{% endif %}
+      <button class="icon-button attachment__remove" type="button" hx-post="{{ root }}/chat/{{ conversation.id }}/files/{{ item.id }}/remove" hx-params="none" hx-target="#chat-files" hx-swap="outerHTML" aria-label="{% trans name=item.document.name %}Remove {{ name }}{% endtrans %}">{{ icon("x", size="sm") }}</button>
     </li>
     {% endfor %}
   </ul>

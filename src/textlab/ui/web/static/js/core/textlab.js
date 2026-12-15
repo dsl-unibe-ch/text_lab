@@ -20,6 +20,7 @@
  * - t(message, values): a text in the page's language. message is the
  *   English text, written out in the call so scripts/ui_messages.py finds
  *   it; {name} in it is replaced by values.name.
+ * - number(value): a whole number with its thousands separated.
  * - fileSize(bytes), duration(seconds): text for sizes and times.
  * - showNotice(level, title, text), showError(title, text): from
  *   core/notices.js.
@@ -53,6 +54,11 @@
   }
 
   /* ---- Formatting ----------------------------------------------------- */
+
+  function number(value) {
+    var language = document.documentElement.lang || "en";
+    return value.toLocaleString(language === "de" ? "de-CH" : language);
+  }
 
   function fileSize(bytes) {
     if (bytes < 1000) {
@@ -109,6 +115,7 @@
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ),
     t: t,
+    number: number,
     fileSize: fileSize,
     duration: duration,
     onInit: function (fn) {

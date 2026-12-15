@@ -27,12 +27,21 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "src" / "textlab" / "ui" / "web"
 LOCALES = WEB / "locales"
 
-#: The names of languages the translated pages show.
-LANGUAGE_NAMES = ROOT / "src" / "textlab" / "common" / "language_mappings.py"
-LANGUAGE_NAMES_VARIABLE = "TRANSCRIBE_LANGUAGE_MAPPING"
+#: Where the names of languages the pages show are listed: the modules and
+#: their variables (dictionaries by name, or lists of names).
+LANGUAGE_NAMES = {
+    "common/language_mappings.py": (
+        "TRANSCRIBE_LANGUAGE_MAPPING",
+        "TRANSLATE_LANGUAGE_MAPPING",
+        "EASYOCR_LANGUAGE_MAPPING",
+        "PADDLEOCR_LANGUAGE_MAPPING",
+    ),
+    "features/ocr/searchable_pdf.py": ("TESSERACT_LANGUAGES",),
+    "features/topic_modeling/models.py": ("SUPPORTED_LANGUAGES",),
+}
 
 #: Functions that mark a text in Python.
-MARKERS = {"_", "N_", "gettext", "ngettext"}
+MARKERS = {"_", "N_", "gettext", "ngettext", "ngettext_noop"}
 
 #: A text in a script: ``t("...")`` or ``TextLab.t("...")``.
 SCRIPT_TEXT = re.compile(r'\bt\(\s*("(?:[^"\\]|\\.)*")')
@@ -88,7 +97,7 @@ def python_texts(folder: Path) -> Texts:
                 and isinstance(node.args[0].value, str)
             ):
                 text = node.args[0].value
-                plural = node.func.id == "ngettext"
+                plural = node.func.id in {"ngettext", "ngettext_noop"}
                 found[text] = found.get(text, False) or plural
     return found
 
@@ -109,23 +118,36 @@ def script_texts(folder: Path) -> Texts:
     }
 
 
-def language_names(path: Path) -> Texts:
-    """Return the names of the languages Transcription offers.
+def language_names(package: Path) -> Texts:
+    """Return the names of the languages the tools offer.
 
     Args:
-        path: The module that lists them, read without importing it.
+        package: The package's folder; the modules of
+            :data:`LANGUAGE_NAMES` are read without importing them.
 
     Returns:
-        The names, in its order.
+        The names, in the order of the lists.
     """
-    for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name)
-            and target.id == LANGUAGE_NAMES_VARIABLE
-            for target in node.targets
-        ):
-            return dict.fromkeys(ast.literal_eval(node.value), False)
-    raise LookupError(f"{path} has no {LANGUAGE_NAMES_VARIABLE}")
+    found: Texts = {}
+    for module, variables in LANGUAGE_NAMES.items():
+        tree = ast.parse((package / module).read_text(encoding="utf-8"))
+        values = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                targets = node.targets
+            elif isinstance(node, ast.AnnAssign):
+                targets = [node.target]
+            else:
+                continue
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    values[target.id] = node.value
+        for variable in variables:
+            if variable not in values:
+                raise LookupError(f"{module} has no {variable}")
+            names = ast.literal_eval(values[variable])
+            found |= dict.fromkeys(names, False)
+    return found
 
 
 def collect() -> dict[str, Texts]:
@@ -141,7 +163,7 @@ def collect() -> dict[str, Texts]:
     return {
         "messages": messages,
         "scripts": script_texts(WEB / "static" / "js"),
-        "languages": language_names(LANGUAGE_NAMES),
+        "languages": language_names(ROOT / "src" / "textlab"),
     }
 
 

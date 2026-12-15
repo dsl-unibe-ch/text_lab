@@ -5,7 +5,7 @@
 {% elif problem %}
 <p class="field__help folder-check folder-check--none">{{ problem }}</p>
 {% elif count %}
-<p class="field__help folder-check folder-check--found">{{ "{:,}".format(count) }} {{ "PDF" if count == 1 else "PDFs" }} in this folder.</p>
+<p class="field__help folder-check folder-check--found">{% trans count=count, files=count | number %}{{ files }} PDF in this folder.{% pluralize %}{{ files }} PDFs in this folder.{% endtrans %}</p>
 {% else %}
-<p class="field__help folder-check folder-check--none">No PDFs directly in this folder. Subfolders are not read.</p>
+<p class="field__help folder-check folder-check--none">{% trans %}No PDFs directly in this folder. Subfolders are not read.{% endtrans %}</p>
 {% endif %}

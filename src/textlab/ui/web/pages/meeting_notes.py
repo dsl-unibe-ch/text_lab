@@ -38,6 +38,8 @@ from textlab.features.meeting_notes import service
 from textlab.features.transcription import service as transcription
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -73,6 +75,9 @@ DOCX = (
 #: half a second apart.
 SERVER_ATTEMPTS = 4
 
+#: What a pasted transcript is called, where a file has its name.
+PASTED = N_("Pasted text")
+
 #: Stand-ins in the Markdown for what becomes HTML after rendering: the
 #: citations (numbered) and the mark of a point that cites nothing.
 CITATION_MARK = "TLCITE{:05d}X"
@@ -85,7 +90,7 @@ class Notes:
 
     Attributes:
         source: What was summarized: the recording's or the file's name, or
-            "Pasted text".
+            :data:`PASTED`.
         mode: The summary type, a key of ``service.SUMMARY_MODES``.
         model: The language model.
         output_language: The summary's language; ``None`` for the
@@ -95,7 +100,6 @@ class Notes:
         names: The names the speakers were given, by label.
         segments: The transcript as summarized, with the names.
         summary: The checked summary, or ``None`` if summarizing failed.
-        html: The summary as HTML, with its citations as links.
         models: The models to choose from when summarizing again.
         listening: The recording in the player, for a recording.
         duration: The recording's length, in seconds.
@@ -114,7 +118,6 @@ class Notes:
     names: dict[str, str]
     segments: list[service.Segment]
     summary: service.CitedSummary | None
-    html: Markup
     models: list[str]
     listening: Listening | None = None
     duration: float | None = None
@@ -124,7 +127,7 @@ class Notes:
 
     @property
     def mode_label(self) -> str:
-        """The summary type's name."""
+        """The summary type's name, in English."""
         return service.SUMMARY_MODES[self.mode]["label"]
 
     @property
@@ -147,6 +150,16 @@ class Notes:
         """Whether citations play the recording."""
         return self.listening is not None
 
+    @property
+    def html(self) -> Markup:
+        """The summary as HTML, with its citations as links.
+
+        Made when it is shown, in the language of the request.
+        """
+        if self.summary is None:
+            return Markup("")
+        return summary_html(self.summary, playable=self.playable)
+
     def label(self, segment: service.Segment) -> str:
         """Return how a passage is named: its time, or its line number.
 
@@ -156,7 +169,7 @@ class Notes:
         Returns:
             For example ``"05:12"`` or ``"line 12"``.
         """
-        return service.segment_label(segment)
+        return passage_label(segment)
 
     def link(self, segment: service.Segment) -> Markup:
         """Return a cited passage's link, as the summary shows it.
@@ -232,7 +245,7 @@ async def submit(request: Request, session: Checked) -> HTMLResponse:
     form = await uploads.read_form(request, max_files=1, max_fields=20)
     source = str(form.get("source") or "audio")
     if source not in ("audio", "transcript"):
-        raise uploads.UploadError("Choose what to summarize.")
+        raise uploads.UploadError(_("Choose what to summarize."))
     choice = read_choice(form)
     await _check_server()
     if source == "audio":
@@ -272,7 +285,9 @@ async def summarize_again(
     ):
         raise HTTPException(
             status_code=404,
-            detail="This result no longer exists. It may have been removed.",
+            detail=_(
+                "This result no longer exists. It may have been removed."
+            ),
         )
     notes: Notes = earlier.result
     form = await uploads.read_form(request, max_files=0, max_fields=60)
@@ -284,9 +299,12 @@ async def summarize_again(
     }
     await _check_server()
 
-    mode = service.SUMMARY_MODES[choice.mode]["label"]
     job = runner.create(
-        title=f"{notes.source}, as {mode}",
+        title=_(
+            "%(source)s, as %(type)s",
+            source=_(PASTED) if notes.source == PASTED else notes.source,
+            type=_(service.SUMMARY_MODES[choice.mode]["label"]),
+        ),
         page=PAGE,
         gpu=gpu_manager.LLM,
         ollama_model=choice.model,
@@ -344,7 +362,8 @@ class Source:
     """A transcript to summarize, with its recording if there is one.
 
     Attributes:
-        name: What it is, for the result: a file's name, "Pasted text".
+        name: What it is, for the result: a file's name, or
+            :data:`PASTED`.
         segments: The transcript, with the diarization's speaker labels.
         listening: The recording in the player, if there is one.
         duration: The recording's length, in seconds.
@@ -360,7 +379,8 @@ def summary_modes() -> list[tuple[str, str, str]]:
     """Return the summary types to choose from.
 
     Returns:
-        ``(key, name, description)`` triples, in the service's order.
+        ``(key, name, description)`` triples, in the service's order and
+        in English.
     """
     return [
         (key, mode["label"], mode["description"])
@@ -382,11 +402,11 @@ def read_choice(form: FormData) -> Choice:
     """
     mode = str(form.get("mode") or "")
     if mode not in service.SUMMARY_MODES:
-        raise uploads.UploadError("Choose a summary type from the list.")
+        raise uploads.UploadError(_("Choose a summary type from the list."))
     models = service.summary_models()
     model = str(form.get("llm") or "")
     if model not in models:
-        raise uploads.UploadError("Choose a language model from the list.")
+        raise uploads.UploadError(_("Choose a language model from the list."))
     language = str(form.get("output_language") or "English")
     return Choice(
         mode=mode,
@@ -400,9 +420,11 @@ async def _check_server() -> None:
     ready = await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS)
     if not ready:
         raise uploads.UploadError(
-            "The language model server (Ollama) does not answer. Try again "
-            "in a minute; if it keeps failing, send ollama.log from the "
-            "session's folder to support."
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute; if it keeps failing, send ollama.log "
+                "from the session's folder to support."
+            )
         )
 
 
@@ -483,17 +505,19 @@ async def _start_from_transcript(
         segments = await run_in_threadpool(read_transcript, upload, name)
     elif pasted:
         if len(pasted.encode()) > TRANSCRIPT_LIMIT:
-            raise uploads.UploadError("The pasted text is too long.")
-        name = "Pasted text"
+            raise uploads.UploadError(_("The pasted text is too long."))
+        name = PASTED
         segments = service.segments_from_text(pasted)
     else:
-        raise uploads.UploadError("Choose a transcript, or paste its text.")
+        raise uploads.UploadError(_("Choose a transcript, or paste its text."))
     if not segments:
-        raise uploads.UploadError(f"{name} holds no text to summarize.")
+        raise uploads.UploadError(
+            _("%(name)s holds no text to summarize.", name=name)
+        )
 
     runner = runner_of(request)
     job = runner.create(
-        title=name,
+        title=_(PASTED) if name == PASTED else name,
         page=PAGE,
         gpu=gpu_manager.LLM,
         ollama_model=choice.model,
@@ -526,7 +550,9 @@ def read_transcript(upload: UploadFile, name: str) -> list[service.Segment]:
     """
     upload.file.seek(0, os.SEEK_END)
     if upload.file.tell() > TRANSCRIPT_LIMIT:
-        raise uploads.UploadError(f"{name} is too large for a transcript.")
+        raise uploads.UploadError(
+            _("%(name)s is too large for a transcript.", name=name)
+        )
     upload.file.seek(0)
     text = upload.file.read().decode("utf-8-sig", errors="replace")
     if PurePosixPath(name).suffix.lower() == ".txt":
@@ -534,9 +560,12 @@ def read_transcript(upload: UploadFile, name: str) -> list[service.Segment]:
     segments = service.segments_from_table(text)
     if not segments and text.strip():
         raise uploads.UploadError(
-            f"{name} is not a transcript table: it needs the columns Start, "
-            "End and Text, as Transcription writes them in "
-            "_transcription.csv."
+            _(
+                "%(name)s is not a transcript table: it needs the "
+                "columns Start, End and Text, as Transcription "
+                "writes them in _transcription.csv.",
+                name=name,
+            )
         )
     return segments
 
@@ -618,7 +647,7 @@ def notes_from_audio(
     context.offer(
         Download(
             kept.name,
-            "Transcript table",
+            N_("Transcript table"),
             "text/csv; charset=utf-8",
             path=kept,
         )
@@ -691,7 +720,7 @@ def summarize_transcript(
     )
     stem = (
         "pasted_text"
-        if source.name == "Pasted text"
+        if source.name == PASTED
         else transcription.base_name(source.name)
     )
     if source.listening is not None:
@@ -701,7 +730,7 @@ def summarize_transcript(
         context.offer(
             Download(
                 recording.name,
-                "Recording",
+                N_("Recording"),
                 "audio/mpeg",
                 path=recording,
                 listed=False,
@@ -731,7 +760,7 @@ def summarize_transcript(
         context.offer(
             Download(
                 transcript_file.name,
-                "Transcript",
+                N_("Transcript"),
                 "text/plain; charset=utf-8",
                 path=transcript_file,
             )
@@ -739,7 +768,6 @@ def summarize_transcript(
         return Notes(
             **common,
             summary=None,
-            html=Markup(""),
             error=str(error) or type(error).__name__,
             error_details=getattr(error, "details", "") or repr(error),
         )
@@ -754,12 +782,14 @@ def summarize_transcript(
     files = [
         (
             f"{stem}_summary_{stamp}.md",
-            "Summary",
+            N_("Summary"),
+            N_("Summary (Word)"),
             service.with_footnotes(cited),
         ),
         (
             f"{stem}_notes_{stamp}.md",
-            "Summary and transcript",
+            N_("Summary and transcript"),
+            N_("Summary and transcript (Word)"),
             service.format_summary_document(
                 cited=cited,
                 segments=segments,
@@ -769,7 +799,7 @@ def summarize_transcript(
             ),
         ),
     ]
-    for file_name, label, content in files:
+    for file_name, label, word_label, content in files:
         target = context.outputs / file_name
         target.write_text(content, encoding="utf-8")
         context.offer(
@@ -788,11 +818,11 @@ def summarize_transcript(
                 f"{str(error) or type(error).__name__}"
             )
             continue
-        context.offer(Download(word.name, f"{label} (Word)", DOCX, path=word))
+        context.offer(Download(word.name, word_label, DOCX, path=word))
     context.offer(
         Download(
             transcript_file.name,
-            "Transcript",
+            N_("Transcript"),
             "text/plain; charset=utf-8",
             path=transcript_file,
         )
@@ -800,7 +830,6 @@ def summarize_transcript(
     return Notes(
         **common,
         summary=cited,
-        html=summary_html(cited, playable=source.listening is not None),
         error="",
         error_details="",
     )
@@ -839,7 +868,12 @@ def summary_html(cited: service.CitedSummary, *, playable: bool) -> Markup:
     for mark, sources in citations.items():
         html = html.replace(mark, str(citation(sources, playable=playable)))
     html = html.replace(
-        NO_SOURCE_MARK, '<span class="cite cite--none">no source</span>'
+        NO_SOURCE_MARK,
+        str(
+            Markup('<span class="cite cite--none">{}</span>').format(
+                _("no source")
+            )
+        ),
     )
     return Markup(html)
 
@@ -862,6 +896,21 @@ def citation(sources: list[service.Segment], *, playable: bool) -> Markup:
     )
 
 
+def passage_label(segment: service.Segment) -> str:
+    """Name a passage for people: its time, or its line number.
+
+    Args:
+        segment: The passage.
+
+    Returns:
+        For example ``"05:12"``, or ``"line 12"`` in the language of the
+        request.
+    """
+    if segment.start is None:
+        return _("line %(number)s", number=segment.id)
+    return service.segment_label(segment)
+
+
 def source_link(segment: service.Segment, *, playable: bool) -> Markup:
     """Return the link of one cited segment.
 
@@ -874,15 +923,16 @@ def source_link(segment: service.Segment, *, playable: bool) -> Markup:
         in the transcript (``data-goto``: the element with that
         ``data-line`` in the same result, see ``js/pages/meeting-notes.js``).
     """
-    label = escape(service.segment_label(segment))
-    quote = escape(segment.text[:120])
+    label = escape(passage_label(segment))
+    quote = segment.text[:120]
     if playable and segment.start is not None:
+        title = escape(_("Play: %(text)s", text=quote))
         return Markup(
             f'<button class="cite" type="button" '
-            f'data-seek="{segment.start:.2f}" title="Play: {quote}">'
+            f'data-seek="{segment.start:.2f}" title="{title}">'
             f"{label}</button>"
         )
     return Markup(
         f'<button class="cite" type="button" data-goto="{segment.id}" '
-        f'title="{quote}">{label}</button>'
+        f'title="{escape(quote)}">{label}</button>'
     )

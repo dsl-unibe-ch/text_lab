@@ -10,13 +10,13 @@
 {% set overview = view.overview %}
 {% set topics = view.topics(job.id) %}
 <div class="result topics-result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ view.algorithm }}</li>
-    <li>{{ view.config.language }}</li>
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{{ view.algorithm | translated }}</li>
+    <li>{{ view.config.language | language_label }}</li>
     {% if overview %}
-    <li>{{ topics | length }} topic{{ "s" if topics | length != 1 }}</li>
-    <li>{{ "{:,}".format(overview.documents) }} document{{ "s" if overview.documents != 1 }}</li>
-    {% if overview.outliers %}<li>{{ "{:,}".format(overview.outliers) }} in no topic</li>{% endif %}
+    <li>{% trans count=topics | length %}{{ count }} topic{% pluralize %}{{ count }} topics{% endtrans %}</li>
+    <li>{% trans count=overview.documents, documents=overview.documents | number %}{{ documents }} document{% pluralize %}{{ documents }} documents{% endtrans %}</li>
+    {% if overview.outliers %}<li>{% trans count=overview.outliers | number %}{{ count }} in no topic{% endtrans %}</li>{% endif %}
     {% endif %}
   </ul>
 
@@ -29,7 +29,7 @@
   {% else %}
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">The topics of {{ job.title }}</caption>
+      <caption class="visually-hidden">{% trans title=job.title %}The topics of {{ title }}{% endtrans %}</caption>
       <thead><tr>{% for column in view.saved.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for row in view.saved.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}

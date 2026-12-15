@@ -7,18 +7,18 @@
 {% set heatmap = view.heatmap(job.id) %}
 {% set plot = view.document_plot(job.id) %}
 <div class="tabs">
-  <div class="tabs__list" role="tablist" aria-label="Result of {{ job.title }}">
-    {{ tab(job.id, "topics", "Topics", first=true) }}
-    {{ tab(job.id, "sizes", "Sizes") }}
-    {% if overview.positions %}{{ tab(job.id, "map", "Topic map") }}{% endif %}
-    {% if plot %}{{ tab(job.id, "documents", "Documents") }}{% endif %}
-    {% if heatmap %}{{ tab(job.id, "similarity", "Similarity") }}{% endif %}
-    {{ tab(job.id, "quality", "Quality") }}
+  <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Result of {{ title }}{% endtrans %}">
+    {{ tab(job.id, "topics", _("Topics"), first=true) }}
+    {{ tab(job.id, "sizes", _("Sizes")) }}
+    {% if overview.positions %}{{ tab(job.id, "map", _("Topic map")) }}{% endif %}
+    {% if plot %}{{ tab(job.id, "documents", _("Documents")) }}{% endif %}
+    {% if heatmap %}{{ tab(job.id, "similarity", _("Similarity")) }}{% endif %}
+    {{ tab(job.id, "quality", _("Quality")) }}
   </div>
   {% call panel(job.id, "topics", first=true) %}
   {% include "topic_modeling/parts/clouds.html" %}
-  {% call help("Topics", "topic_modeling/#top2vec-as-top2vec-shows-its-topics", label="How to read this") %}
-  <p>The larger a word, the closer it lies to the topic.</p>
+  {% call help(_("Topics"), "topic_modeling/#top2vec-as-top2vec-shows-its-topics", label=_("How to read this")) %}
+  <p>{% trans %}The larger a word, the closer it lies to the topic.{% endtrans %}</p>
   {% endcall %}
   {% endcall %}
   {% call panel(job.id, "sizes") %}{% include "topic_modeling/parts/sizes.html" %}{% endcall %}

@@ -145,7 +145,9 @@
         drawnGraphs.push(entry);
         if (status) {
           entry.network.on("stabilizationProgress", function (params) {
-            status.textContent = "Arranging the graph: " + Math.round((100 * params.iterations) / params.total) + "%";
+            status.textContent = window.TextLab.t("Arranging the graph: {share}", {
+              share: Math.round((100 * params.iterations) / params.total) + "%"
+            });
           });
           entry.network.once("afterDrawing", function () {
             status.hidden = true;
@@ -157,7 +159,7 @@
       })
       .catch(function () {
         if (status) {
-          status.textContent = "The graph could not be drawn. Its download holds it.";
+          status.textContent = window.TextLab.t("The graph could not be drawn. Its download holds it.");
         }
       });
   }

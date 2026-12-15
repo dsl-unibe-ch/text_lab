@@ -11,9 +11,9 @@
   {% endfor %}
 </dl>
 <details class="disclosure">
-  <summary>How the scores are computed</summary>
+  <summary>{% trans %}How the scores are computed{% endtrans %}</summary>
   <div class="prose">{{ view.explanation | markdown }}</div>
 </details>
 {% else %}
-<p class="muted">No scores were computed for this run.</p>
+<p class="muted">{% trans %}No scores were computed for this run.{% endtrans %}</p>
 {% endif %}

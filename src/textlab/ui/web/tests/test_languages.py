@@ -2,6 +2,7 @@
 translations were made by a machine, and the files of translations.
 """
 
+import ast
 import importlib.util
 import json
 import re
@@ -9,7 +10,7 @@ import threading
 
 import pytest
 
-from textlab.ui.web import i18n
+from textlab.ui.web import i18n, service_texts
 from textlab.ui.web.i18n import LanguageChoice, preferred_language
 from textlab.ui.web.tests.conftest import BASE, PASSWORD, PORTAL
 from textlab.ui.web.tests.test_rules import EMOJI, STATIC_DIR, WEB
@@ -73,7 +74,7 @@ def test_translations_keep_places_and_tags(language):
         assert set(places.findall(text)) <= set(places.findall(form)), form
         assert sorted(tags.findall(form)) == sorted(tags.findall(text)), form
         # Templates put texts into attributes as they are.
-        assert '"' not in tags.sub("", form), form
+        assert not re.search("[\"']", tags.sub("", form)), form
         assert not EMOJI.search(form), form
         assert not re.search(r"%(?!\()", places.sub("", form)), form
 
@@ -83,13 +84,99 @@ def test_german_is_written_as_in_switzerland():
 
 
 def test_scripts_mark_their_texts():
-    # A text of the shared scripts shown without t() would stay English.
+    # A text of the scripts shown without t() would stay English.
     shown = re.compile(
         r'(?:textContent = |showError\(\s*|title = |"aria-label", )"[A-Z]'
     )
-    for folder in ("core", "components"):
+    for folder in ("core", "components", "pages"):
         for path in (STATIC_DIR / "js" / folder).glob("*.js"):
             assert not shown.search(path.read_text("utf-8")), path.name
+
+
+def download_labels():
+    """Return the labels the services give their downloads.
+
+    Each stands right before its file's type (``"Plain text",
+    "text/plain"``) in a call or a tuple.
+    """
+    kind = re.compile(r"(text|image|application)/[\w.+-]+(;.*)?")
+    found = set()
+    for path in (WEB.parents[1] / "features").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text("utf-8"))):
+            if isinstance(node, ast.Call):
+                parts = node.args
+            elif isinstance(node, ast.Tuple):
+                parts = node.elts
+            else:
+                continue
+            for label, after in zip(parts, parts[1:], strict=False):
+                if not (
+                    isinstance(after, ast.Constant)
+                    and kind.fullmatch(str(after.value))
+                ):
+                    continue
+                choices = (
+                    [label.body, label.orelse]
+                    if isinstance(label, ast.IfExp)
+                    else [label]
+                )
+                found |= {
+                    choice.value
+                    for choice in choices
+                    if isinstance(choice, ast.Constant)
+                    and str(choice.value)[:1].isupper()
+                }
+    return found
+
+
+def test_the_texts_of_the_services_are_listed():
+    # A text a service changed, or a new one, would be shown in English.
+    from textlab.features.meeting_notes.service import SUMMARY_MODES
+    from textlab.features.ocr.engines import glm_ocr
+    from textlab.features.ocr.service import ENGINES
+    from textlab.features.topic_modeling import models
+    from textlab.features.translation import engine
+    from textlab.features.visualization import preview, reports, viz_config
+    from textlab.ui.web.pages import topic_charts
+
+    modes = SUMMARY_MODES.values()
+    assert set(service_texts.SUMMARY_TYPES) == {
+        mode[key] for mode in modes for key in ("label", "description")
+    }
+    assert set(service_texts.OCR_ENGINES) == {
+        *(reader.description for reader in ENGINES.values()),
+        *glm_ocr.MODES,
+    }
+    assert set(service_texts.TRANSLATION_ENGINES) == {
+        backend.description for backend in engine.BACKENDS.values()
+    }
+    assert set(service_texts.FORMALITY) == {
+        choice.capitalize() for choice in engine.FORMALITY_CHOICES
+    }
+    assert set(service_texts.TOPIC_MODELING) == {
+        *(algorithm.label for algorithm in models.Algorithm),
+        *(algorithm.description for algorithm in models.Algorithm),
+        *models.TOP2VEC_BACKEND_LABELS.values(),
+    }
+    assert set(service_texts.TOPIC_SCORES) == set(topic_charts.METRICS)
+    assert set(service_texts.ANALYSES) == set(viz_config._TOOL_LABELS.values())
+    assert service_texts.NO_R_CODE == reports.R_NOT_AVAILABLE
+    assert set(preview.KIND_NAMES.values()) < set(service_texts.COLUMN_KINDS)
+    assert service_texts.COLUMN_VALUES == tuple(preview.VALUE_TEXTS.values())
+    assert service_texts.PREVIEW_PROBLEMS == (
+        preview.UNREADABLE,
+        preview.EMPTY,
+    )
+    assert service_texts.EXAMPLE_REQUESTS == preview.EXAMPLE_REQUESTS
+
+
+def test_the_downloads_of_the_services_are_translated():
+    labels = download_labels()
+    assert {"Plain text", "Searchable PDF", "Report with charts and code"} <= (
+        labels
+    )
+    texts = {text for _section, text, _form in entries("de")}
+    assert labels - texts == set()
 
 
 # -- The choice ---------------------------------------------------------------
@@ -187,15 +274,25 @@ def test_every_page_opens_in_every_language(client, language):
         page = client.get(f"{BASE}{path}", follow_redirects=True)
         assert page.status_code == 200, path
         assert language_of(page) == language
-        translated = path in ("/", "/transcription")
-        main = re.search(r'<main class="main"[^>]*>', page.text).group(0)
-        assert ('lang="en"' in main) is not translated, path
 
 
-def test_translated_pages_are_pages_of_the_ui():
-    from textlab.ui.web import pages
-
-    assert i18n.TRANSLATED_PAGES <= {"home", *(t.id for t in pages.TOOLS)}
+@pytest.mark.parametrize(
+    ("path", "german", "english"),
+    [
+        ("meeting-notes", "Neue Notizen", "New notes"),
+        ("ocr", "Dokument hier ablegen", "Drop a document here"),
+        ("translation", "Sprachen tauschen", "Swap the languages"),
+        ("chat", "Was möchten Sie wissen?", "What would you like to know?"),
+        ("knowledge-graph", "Neues Projekt", "New project"),
+        ("topic-modeling", "Sammlung hier ablegen", "Drop a collection here"),
+        ("visualize-data", "Tabelle hier ablegen", "Drop a table here"),
+    ],
+)
+def test_the_tools_in_german(client, path, german, english):
+    choose(client, "de")
+    page = client.get(f"{BASE}/{path}", follow_redirects=True).text
+    assert german in page
+    assert english not in page
 
 
 def test_transcription_in_german(client):
