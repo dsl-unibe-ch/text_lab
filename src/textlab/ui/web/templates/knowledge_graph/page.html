@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, notice with context %}
+{% from "components/macros.html" import masthead, help, section_head, notice with context %}
 {% from "knowledge_graph/macros.html" import papers_source, topic_model with context %}
 {% block title %}Knowledge Graph{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/knowledge-graph.css') }}">{% endblock %}
@@ -9,7 +9,7 @@
 
 {% if projects %}
 <section class="section" aria-labelledby="projects-title">
-  {{ section_head("Your projects", "Opened or built in this session", id="projects-title") }}
+  {{ section_head("Your projects", id="projects-title") }}
   <ul class="project-list">
     {% for project in projects %}
     <li>
@@ -43,7 +43,10 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Papers</h2>
-          <p class="step__hint">Research papers as PDFs with their text, not scans. Each needs a file name of its own: a paper read once is known by it, and reused.</p>
+          {% call help("Papers", "knowledge_graph/#papers") %}
+          <p>Research papers as PDFs with their text, not scans. Each needs a file name of its own: a paper read once is known by it, and reused.</p>
+          <p>In a folder on the cluster, the PDFs directly in it are read where they are. Nothing is copied.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ papers_source("new") }}
@@ -54,18 +57,20 @@
         <div>
           <span class="label step__num">02</span>
           <h2 class="step__title">Project</h2>
-          <p class="step__hint">A folder on the cluster keeps what is read and found, so you can come back to it in another session.</p>
+          {% call help("Project", "knowledge_graph/#project") %}
+          <p>The project is a folder on the cluster, called <code>&lt;name&gt;_project_corpus</code>, so you can come back to it in another session. A project that is there already is updated.</p>
+          <p>Without a name, a folder of papers names the project.</p>
+          {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
             <label class="field__label" for="new-name">Name</label>
-            <input class="input" id="new-name" name="name" type="text" autocomplete="off" placeholder="Literature review" aria-describedby="new-name-help">
-            <p class="field__help" id="new-name-help">The folder is called <code>&lt;name&gt;_project_corpus</code>. Without a name, a folder of papers names the project.</p>
+            <input class="input" id="new-name" name="name" type="text" autocomplete="off" placeholder="Literature review">
           </div>
           <div class="field">
             <label class="field__label" for="new-save-in">Save in</label>
             <input class="input" id="new-save-in" name="save_in" type="text" autocomplete="off" spellcheck="false" placeholder="{{ home }}" aria-describedby="new-save-in-help">
-            <p class="field__help" id="new-save-in-help">A folder on the cluster that stays, such as your research storage. Empty: next to the folder of papers, or your home folder for an upload. A project that is there already is updated.</p>
+            <p class="field__help" id="new-save-in-help">Left empty: beside the folder of papers, or in your home folder.</p>
           </div>
         </div>
       </li>
@@ -74,7 +79,10 @@
         <div>
           <span class="label step__num">03</span>
           <h2 class="step__title">Topics</h2>
-          <p class="step__hint">A language model reads each paper's title and abstract and names its research topics, each in a broader category.</p>
+          {% call help("Topics", "knowledge_graph/#topics") %}
+          <p>A language model reads each paper's title and abstract and names its research topics, each in a broader category.</p>
+          <p>With a model in this session, the titles and abstracts stay in your session.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ topic_model("new") }}
@@ -82,7 +90,7 @@
       </li>
     </ol>
     <div class="sheet__submit">
-      <p class="sheet__note">Runs in the background: you can leave this page and come back. Papers read once are reused when you build the project again.</p>
+      <p class="sheet__note">You can leave this page while it runs.</p>
       <button class="btn btn--primary btn--lg" type="submit">Build the knowledge graph {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
@@ -94,7 +102,6 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Where</h2>
-          <p class="step__hint">Saved projects open without their PDFs, and without reading anything again.</p>
         </div>
         <div class="step__body stack">
           <div class="field">
@@ -112,7 +119,7 @@
 </div>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your builds", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your builds", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

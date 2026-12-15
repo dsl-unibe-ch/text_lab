@@ -1,6 +1,7 @@
 {#- How the topics merge into larger ones, as BERTopic's hierarchy chart
   shows it: the topics as leaves on the left, each merge reaching right
   as far as the distance at which its topics join. -#}
+{% from "components/macros.html" import help %}
 <figure class="dendrogram">
   <svg viewBox="0 0 600 {{ tree.height }}" role="img" aria-label="How the topics merge into larger ones">
     {% for topic, y in tree.leaves %}
@@ -13,5 +14,9 @@
     <text class="axis__label" x="{{ x }}" y="{{ tree.tick_label_y }}" text-anchor="middle">{{ label }}</text>
     {% endfor %}
   </svg>
-  <figcaption class="muted">Topics that join further right are less alike (distance: 1 minus their similarity, average linkage). Topics that join early may be worth merging.</figcaption>
+  <figcaption>
+    {% call help("Hierarchy", "topic_modeling/#bertopic-with-bertopics-charts", label="How to read this") %}
+    <p>Topics that join further right are less alike (distance: 1 minus their similarity, average linkage). Topics that join early may be worth merging.</p>
+    {% endcall %}
+  </figcaption>
 </figure>

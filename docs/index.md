@@ -29,6 +29,8 @@ One of the primary advantages of Text Lab is **data sovereignty**
 * **Knowledge Graphs:** Extract metadata from research papers and visulise the data with knowledge graphs.
 * **Topic Modeling:** Apply unsupervised algorithem to raw text data to discover topics and trends.
 
+In Text Lab, point at the **i** beside the title of a step (or tap it) to read what the step is about. The card links to the part of this guide that says more; click the **i** to keep the card open.
+
 For processing large amount of data, please contact the Data Science Lab.
 
 ## Getting Support

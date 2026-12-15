@@ -85,8 +85,8 @@ English words. The number is an estimate.
 
 ## Choosing a model
 
-The models offered depend on the GPU your Text Lab session runs on; the
-panel names it. On GPUs with much memory (such as the A100 or H100) the
+The models offered depend on the GPU your Text Lab session runs on: point
+at the list of models to see which it is. On GPUs with much memory (such as the A100 or H100) the
 large models are offered too, which give better answers to complex
 questions, at the cost of slower answers. You can change the model for
 any message; the conversation continues with the new model.

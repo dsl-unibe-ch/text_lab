@@ -1,6 +1,7 @@
 {#- How alike each two topics are, as BERTopic's heatmap: darker cells for
   more alike topics, in the order of the hierarchy when there is one, so
   groups of alike topics show as dark blocks. -#}
+{% from "components/macros.html" import help %}
 <figure class="heatmap">
   <svg viewBox="0 0 {{ heatmap.size }} {{ heatmap.size }}" width="{{ heatmap.width }}" role="img" aria-label="How alike each two topics are">
     {% for centre, name in heatmap.labels %}
@@ -17,6 +18,8 @@
       <li><svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect class="heatmap__cell" width="10" height="10" fill-opacity="0.5"/></svg>0.5</li>
       <li><svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect class="heatmap__cell" width="10" height="10" fill-opacity="1"/></svg>1, the same</li>
     </ul>
-    <p class="muted">Cosine similarity of the topics' vectors{% if overview.hierarchy %}, in the order of the hierarchy{% endif %}. Point at a cell for its value.</p>
+    {% call help("Similarity", "topic_modeling/#bertopic-with-bertopics-charts", label="How to read this") %}
+    <p>Cosine similarity of the topics' vectors{% if overview.hierarchy %}, in the order of the hierarchy{% endif %}. Point at a cell for its value.</p>
+    {% endcall %}
   </figcaption>
 </figure>

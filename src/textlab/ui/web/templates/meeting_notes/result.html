@@ -45,8 +45,7 @@
       {% call notice("warning", "No sources") %}<p>This summary cites no passages, so its points cannot be traced back. Check it against the transcript, or summarize again with another model.</p>{% endcall %}
       {% else %}
       <p class="muted">
-        Each point cites the passages it comes from: click a time to {{ "listen to it" if notes.playable else "see it in the transcript" }}.
-        {{ cited.sources | length }} passage{{ "s are" if cited.sources | length != 1 else " is" }} cited.
+        Click a time to {{ "listen to its passage" if notes.playable else "see its passage" }}.
         {% if cited.uncited_points %}{{ cited.uncited_points }} point{{ "s cite" if cited.uncited_points != 1 else " cites" }} nothing: check {{ "these" if cited.uncited_points != 1 else "it" }} first.{% endif %}
         {% if cited.invalid_citations %}{{ cited.invalid_citations }} citation{{ "s" if cited.invalid_citations != 1 }} of passages that do not exist {{ "were" if cited.invalid_citations != 1 else "was" }} removed.{% endif %}
       </p>
@@ -106,7 +105,6 @@
   <details class="disclosure"{% if notes.error %} open{% endif %}>
     <summary>Summarize again</summary>
     <form class="again stack-lg" hx-post="{{ root }}/meeting-notes/{{ job.id }}/again" hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]" aria-label="Summarize {{ job.title }} again">
-      <p class="muted">Without transcribing again: with names for the speakers, another type, model or language.</p>
       {% if notes.labels %}
       <fieldset class="field">
         <legend class="field__label">Names of the speakers</legend>
@@ -118,7 +116,6 @@
           </div>
           {% endfor %}
         </div>
-        <p class="field__help">The summary, its sources and the transcript use these names.</p>
       </fieldset>
       {% endif %}
       <fieldset class="field">

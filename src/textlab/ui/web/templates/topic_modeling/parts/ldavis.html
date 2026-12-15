@@ -5,6 +5,7 @@
   the topic. js/pages/topic-modeling.js chooses a topic (bubble, list or arrows), re-ranks the
   terms when lambda changes, and sizes the bubbles by how a term pointed at
   spreads over the topics. Without a topic, the most salient terms. -#}
+{% from "components/macros.html" import help %}
 {% set vis = view.ldavis(job.id) %}
 {% if vis %}
 <div class="ldavis" data-ldavis data-ldavis-radius="{{ vis.radius }}" data-ldavis-terms="{{ vis.terms_shown }}">
@@ -25,8 +26,7 @@
     </div>
     <div class="field">
       <label class="field__label" for="{{ job.id }}-lambda">Relevance metric λ = <output for="{{ job.id }}-lambda" data-output-of="{{ job.id }}-lambda">{{ "%.2f" | format(vis.lambda_) }}</output></label>
-      <input class="range" type="range" id="{{ job.id }}-lambda" min="0" max="1" step="0.01" value="{{ vis.lambda_ }}" data-ldavis-lambda aria-describedby="{{ job.id }}-lambda-help">
-      <p class="field__help" id="{{ job.id }}-lambda-help">At 1, a topic's terms rank by their probability in it; towards 0, by how specific they are to it. Around 0.6 often reads best (Sievert and Shirley, 2014). For a chosen topic.</p>
+      <input class="range" type="range" id="{{ job.id }}-lambda" min="0" max="1" step="0.01" value="{{ vis.lambda_ }}" data-ldavis-lambda>
     </div>
   </div>
 
@@ -51,7 +51,7 @@
         {% endfor %}
         <text class="ldavis__legend-label" x="{{ vis.legend_title[0] }}" y="{{ vis.legend_title[1] }}" dominant-baseline="central">Marginal topic distribution</text>
       </svg>
-      <figcaption class="label">Intertopic distance map (multidimensional scaling); bubble area: share of the words</figcaption>
+      <figcaption class="label">Intertopic distance map; bubble area: share of the words</figcaption>
     </figure>
 
     <figure class="ldavis__panel">
@@ -78,7 +78,11 @@
         <li class="ldavis__key-total">Overall term frequency</li>
         <li class="ldavis__key-freq">Estimated term frequency within the chosen topic</li>
       </ul>
-      <p class="muted">Saliency and relevance as in pyLDAvis (Chuang and others, 2012; Sievert and Shirley, 2014). Point at a term to size the bubbles by how it spreads over the topics.</p>
+      {% call help("Topics", "topic_modeling/#lda-as-pyldavis-shows-it", label="How to read this") %}
+      <p>Point at a term to size the bubbles by how it spreads over the topics.</p>
+      <p>For a chosen topic, λ ranks the terms: at 1 by how probable they are in it, towards 0 by how specific they are to it. Around 0.6 often reads best.</p>
+      <p>Alike topics lie close (multidimensional scaling). Saliency and relevance as in pyLDAvis (Chuang and others, 2012; Sievert and Shirley, 2014).</p>
+      {% endcall %}
     </figure>
   </div>
 </div>

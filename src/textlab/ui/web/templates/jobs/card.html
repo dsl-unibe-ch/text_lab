@@ -35,7 +35,7 @@
     {% if state == "waiting" %}
     <p class="record__line" role="status">
       {% if ahead == 1 %}Waits for 1 job ahead of it.{% elif ahead %}Waits for {{ ahead }} jobs ahead of it.{% else %}Starts in a moment.{% endif %}
-      Jobs run one at a time, so they never compete for the GPU.
+      Jobs run one at a time.
     </p>
     {% elif state == "running" %}
     <div class="meter">

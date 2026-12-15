@@ -379,11 +379,6 @@
   border-top: var(--hairline) solid var(--rule);
 }
 
-.project-tool__head {
-  display: grid;
-  gap: var(--space-1);
-}
-
 .project-tool__submit {
   display: flex;
   justify-content: flex-end;

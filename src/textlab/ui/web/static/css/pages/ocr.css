@@ -238,13 +238,6 @@
   text-align: right;
 }
 
-/* A choice's model, under its description. */
-.choice__meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  overflow-wrap: anywhere;
-}
-
 /* The user's downloaded Hugging Face models: name, size, Use, Delete. */
 .hf-models {
   display: grid;

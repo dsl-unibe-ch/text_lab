@@ -97,10 +97,7 @@ class PaddleOcr(PageEngine):
     """PaddleOCR 2 with text-line orientation, in its worker."""
 
     name = "PaddleOCR"
-    description = (
-        "Printed text line by line, in over a hundred languages. Strong on "
-        "pages with several columns; straightens skewed pages first."
-    )
+    description = "Printed text, also in several columns or skewed."
     languages = PADDLEOCR_LANGUAGE_MAPPING
 
     def recognize_pages(

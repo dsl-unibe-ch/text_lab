@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, dropzone with context %}
+{% from "components/macros.html" import masthead, help, section_head, dropzone with context %}
 {% block title %}Translation{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/translation.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/translation.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {% set common_codes = common_languages | map(attribute="0") | list %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/translation/") }}
+{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/translate/") }}
 
 {#- One form for both uses: the languages, the engine and the glossary are
   shared; the switcher shows the editor or the documents' steps, and only
@@ -76,12 +76,11 @@
           <div class="field">
             <label class="field__label" for="llm">Language model</label>
             <div class="select-wrap">
-              <select class="select" id="llm" name="llm" aria-describedby="llm-help">
+              <select class="select" id="llm" name="llm">
                 {% for model in models %}<option{% if model == saved.ollama_model or (not saved.ollama_model and loop.first) %} selected{% endif %}>{{ model }}</option>{% endfor %}
               </select>
               {{ icon("chevron-down", size="sm") }}
             </div>
-            <p class="field__help" id="llm-help">Larger models translate better and take longer.</p>
           </div>
           <fieldset class="field">
             <legend class="field__label">Formality</legend>
@@ -90,7 +89,6 @@
               <label class="switcher__option"><input type="radio" name="formality" value="{{ choice }}"{% if choice == saved.formality %} checked{% endif %}><span>{{ choice | capitalize }}</span></label>
               {% endfor %}
             </div>
-            <p class="field__help">"Default" lets the model follow the text.</p>
           </fieldset>
         </div>
       </div>
@@ -103,7 +101,7 @@
         <span class="setting__change">Edit</span>
       </summary>
       <div class="setting__body">
-        <p class="field__help">Names and terms that must come out a certain way. Longer terms are matched first, so "University of Bern" wins over "Bern". Links, code, equations and placeholders are always kept as they are.</p>
+        <p class="field__help">Names and terms that must always be translated the same way.</p>
         <div class="glossary" data-glossary-rows data-glossary-limit="{{ glossary_limit }}">
           <p class="label glossary__head" aria-hidden="true"><span>Term</span><span></span><span>Always translated as</span><span></span></p>
           {% for term, translation in saved.glossary %}{% include "translation/glossary_row.html" %}{% endfor %}
@@ -132,7 +130,7 @@
       {% if editor_card %}{{ editor_card }}{% else %}
       <div class="output output--empty">
         <p class="output__placeholder">The translation appears here.</p>
-        <p class="output__hint">The first translation with an engine loads it, which can take a minute or two. Later ones start at once.</p>
+        <p class="output__hint">The first one can take a minute or two.</p>
       </div>
       {% endif %}
     </div>
@@ -144,7 +142,10 @@
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Documents</h2>
-        <p class="step__hint">Each comes back in its own format, with its layout. With "Detect language", each document's language is detected.</p>
+        {% call help("Documents", "translate/#documents") %}
+        <p>Each document comes back in its own format, with its layout.</p>
+        <p>With <strong>Detect language</strong>, the language of each document is detected on its own.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("files", "Drop documents here", document_formats, accept=document_accept, multiple=true) }}
@@ -154,23 +155,26 @@
       <div>
         <span class="label step__num">02</span>
         <h2 class="step__title">Outputs</h2>
-        <p class="step__hint">Every output is checked on its own: one that fails is reported, and the others are kept.</p>
+        {% call help("Outputs", "translate/#outputs") %}
+        <p><strong>Markdown</strong> is the best to read and reuse. <strong>PDF</strong> keeps the original layout as far as the text fits.</p>
+        <p>Scanned pages are read with OCR first. So are pages with equations if you want them as LaTeX, which is slower.</p>
+        <p>The <strong>side-by-side file</strong> shows source and translation paragraph by paragraph, as HTML and Word.</p>
+        {% endcall %}
       </div>
       <div class="step__body options">
         <div class="option">
           <span class="option__mark" aria-hidden="true"></span>
           <p class="option__title">PDF files become</p>
-          <p class="option__text">Scanned pages are read with OCR first. Text shared by both outputs is translated once.</p>
           <div class="option__more">
-            <label class="check"><input class="checkbox" type="checkbox" name="pdf_markdown" value="1" data-reveal="math-ocr"{% if "markdown" in saved.pdf_outputs %} checked{% endif %}><span><strong>Markdown</strong>, with tables and figures: the best to read and reuse</span></label>
-            <label class="check check--sub" id="math-ocr"{% if "markdown" not in saved.pdf_outputs %} hidden{% endif %}><input class="checkbox" type="checkbox" name="math_ocr" value="1"{% if saved.math_ocr %} checked{% endif %}><span>Equations as LaTeX in the Markdown (slower: their pages are read with OCR)</span></label>
-            <label class="check"><input class="checkbox" type="checkbox" name="pdf_pdf" value="1"{% if "pdf" in saved.pdf_outputs %} checked{% endif %}><span><strong>PDF</strong> in the layout of the original, as far as the text fits</span></label>
+            <label class="check"><input class="checkbox" type="checkbox" name="pdf_markdown" value="1" data-reveal="math-ocr"{% if "markdown" in saved.pdf_outputs %} checked{% endif %}><span>Markdown, with tables and figures</span></label>
+            <label class="check check--sub" id="math-ocr"{% if "markdown" not in saved.pdf_outputs %} hidden{% endif %}><input class="checkbox" type="checkbox" name="math_ocr" value="1"{% if saved.math_ocr %} checked{% endif %}><span>Equations as LaTeX (slower)</span></label>
+            <label class="check"><input class="checkbox" type="checkbox" name="pdf_pdf" value="1"{% if "pdf" in saved.pdf_outputs %} checked{% endif %}><span>PDF, in the original layout</span></label>
           </div>
         </div>
         <div class="option">
           <input class="checkbox" type="checkbox" id="review" name="review" value="1" aria-describedby="review-text"{% if saved.review %} checked{% endif %}>
           <label class="option__title" for="review">Side-by-side file</label>
-          <p class="option__text" id="review-text">Source and translation paragraph by paragraph, as HTML and Word: the easiest way to check a translation. The result here shows them side by side too.</p>
+          <p class="option__text" id="review-text">The easiest way to check a translation.</p>
         </div>
       </div>
     </li>
@@ -191,7 +195,7 @@
             hx-sync="this:replace" hx-disabled-elt="this">Translate {{ icon("arrow-right", size="sm") }}</button>
   </div>
   <div class="sheet__submit" data-when="documents" hidden>
-    <p class="sheet__note">Runs in the background: you can leave this page and come back.</p>
+    <p class="sheet__note">You can leave this page while it runs.</p>
     <button class="btn btn--primary btn--lg" type="submit"
             hx-post="{{ root }}/translation" hx-encoding="multipart/form-data" hx-target="#jobs" hx-swap="afterbegin"
             hx-validate="true" hx-disabled-elt="this">Translate documents {{ icon("arrow-right", size="sm") }}</button>
@@ -199,7 +203,7 @@
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your documents", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your documents", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

@@ -209,10 +209,7 @@ def _group_by_budget(texts: Sequence[str], budget: int) -> list[list[str]]:
 SUMMARY_MODES: dict[str, dict[str, str]] = {
     "general": {
         "label": "General Summary",
-        "description": (
-            "A concise, well-structured overview of the main topics, "
-            "key points, and conclusions."
-        ),
+        "description": "Main topics, key points and conclusions.",
         "chunk_instruction": (
             "Extract the main ideas, key statements, and important "
             "information "
@@ -228,10 +225,7 @@ SUMMARY_MODES: dict[str, dict[str, str]] = {
     },
     "meeting_notes": {
         "label": "Meeting Notes",
-        "description": (
-            "Structured notes capturing decisions made, action items, "
-            "topics discussed, and participants mentioned."
-        ),
+        "description": "Decisions, action items, topics and participants.",
         "chunk_instruction": (
             "From this section of the transcript extract: "
             "decisions made, action items (with owner if mentioned), "
@@ -248,11 +242,7 @@ SUMMARY_MODES: dict[str, dict[str, str]] = {
     },
     "interview": {
         "label": "Interview Summary",
-        "description": (
-            "Highlights the main themes, key responses, and notable "
-            "statements "
-            "from an interview or conversation."
-        ),
+        "description": "Main themes, key statements and quotes.",
         "chunk_instruction": (
             "From this section of the transcript identify: "
             "the main themes raised, notable answers or statements, "
@@ -269,10 +259,7 @@ SUMMARY_MODES: dict[str, dict[str, str]] = {
     },
     "academic": {
         "label": "Academic Abstract",
-        "description": (
-            "A structured abstract covering research question, methodology, "
-            "findings, and conclusions."
-        ),
+        "description": "Research question, methods, findings, conclusions.",
         "chunk_instruction": (
             "From this section extract: the research question or objective, "
             "methodology described, findings reported, and any conclusions "
@@ -288,10 +275,7 @@ SUMMARY_MODES: dict[str, dict[str, str]] = {
     },
     "lecture": {
         "label": "Lecture Notes",
-        "description": (
-            "Organized study notes covering key concepts, definitions, "
-            "examples, and topic structure."
-        ),
+        "description": "Key concepts, definitions and examples.",
         "chunk_instruction": (
             "From this part of the lecture transcript extract: "
             "main topics introduced, key concepts and definitions, "

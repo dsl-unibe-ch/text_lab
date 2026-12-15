@@ -1,0 +1,68 @@
+/*
+ * Help behind an "i": the macro "help" in components/macros.html, a
+ * button beside a title and the card it shows (js/components/help.js).
+ * A shared component: head.html loads it on every page.
+ */
+
+/* ---- Help ------------------------------------------------------------- */
+
+.help {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* The target is larger than the icon; the margin keeps it from pushing
+   the lines of a title apart. */
+.help__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.help__toggle:hover,
+.help__toggle[aria-expanded="true"] {
+  color: var(--red-text);
+}
+
+/* The pointer is on the button, also where it is on the icon's lines. */
+.help__toggle .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  pointer-events: none;
+}
+
+/* In the browser's top layer, so nothing clips it; the script sets its
+   place on the page, with which it scrolls. Its display is set only while
+   it is open: the browser hides it otherwise. */
+.help__card {
+  position: absolute;
+  inset: auto;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 1.5rem));
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--ink);
+  background: var(--sheet);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.help__card:popover-open {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.help__card p {
+  margin: 0;
+}

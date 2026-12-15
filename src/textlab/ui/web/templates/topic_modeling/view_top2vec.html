@@ -2,6 +2,7 @@
   the topics' sizes; then the topic map, the documents placed by meaning
   and the similarity heatmap; and the scores. Expects view, job and
   topics. -#}
+{% from "components/macros.html" import help %}
 {% from "topic_modeling/macros.html" import tab, panel %}
 {% set heatmap = view.heatmap(job.id) %}
 {% set plot = view.document_plot(job.id) %}
@@ -16,7 +17,9 @@
   </div>
   {% call panel(job.id, "topics", first=true) %}
   {% include "topic_modeling/parts/clouds.html" %}
-  <p class="muted">Each word's size shows how close it lies to the topic, as in Top2Vec's word clouds.</p>
+  {% call help("Topics", "topic_modeling/#top2vec-as-top2vec-shows-its-topics", label="How to read this") %}
+  <p>The larger a word, the closer it lies to the topic.</p>
+  {% endcall %}
   {% endcall %}
   {% call panel(job.id, "sizes") %}{% include "topic_modeling/parts/sizes.html" %}{% endcall %}
   {% if overview.positions %}{% call panel(job.id, "map") %}{% include "topic_modeling/parts/topic_map.html" %}{% endcall %}{% endif %}

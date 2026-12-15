@@ -48,7 +48,7 @@
         </tbody>
       </table>
     </div>
-    <p class="field__help">Fewer columns give more focused results; none ticked, all are analyzed. Described from {% if preview.complete %}all its rows{% else %}its first {{ "{:,}".format(preview.rows_read) }} rows{% endif %}. Text is free text, for word clouds but not for statistics.</p>
+    <p class="field__help">Described from {% if preview.complete %}all its rows{% else %}its first {{ "{:,}".format(preview.rows_read) }} rows{% endif %}.</p>
   </div>
   <div class="tabs__panel" role="tabpanel" id="{{ table_id }}-rows" aria-labelledby="{{ table_id }}-tab-rows" hidden>
     <div class="table-wrap dataset__scroll">

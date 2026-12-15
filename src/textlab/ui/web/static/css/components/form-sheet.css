@@ -92,14 +92,10 @@
   color: var(--red-text);
 }
 
+/* Inline, so the "i" of its help follows the last word. */
 .step__title {
+  display: inline;
   font-size: 1.125rem;
-}
-
-.step__hint {
-  margin: var(--space-2) 0 0;
-  color: var(--ink-3);
-  font-size: var(--text-sm);
 }
 
 .step__body {
@@ -117,6 +113,11 @@
   padding: var(--space-4) var(--space-6);
   border-top: var(--hairline) solid var(--rule);
   background: var(--paper);
+}
+
+/* The button stays at the right edge, also without a note beside it. */
+.sheet__submit > .btn {
+  margin-left: auto;
 }
 
 .sheet__note {

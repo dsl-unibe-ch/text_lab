@@ -96,10 +96,7 @@ class GlmOcr(PageEngine):
     """GLM-OCR on the Ollama server, one request per page."""
 
     name = "GLM-OCR"
-    description = (
-        "A vision model that reads one kind of content at a time: text, "
-        "tables (as real tables) or figures. Best for complex layouts."
-    )
+    description = "Complex layouts. Reads text, tables or figures."
     modes = MODES
     markdown = True
     ollama_model = MODEL
