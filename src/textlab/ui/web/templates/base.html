@@ -8,9 +8,13 @@
   stream_page, if its jobs are named otherwise, as Chat's by their
   conversation). A page that
   shows the disclaimer itself, as Chat does under its message box,
-  empties the block "footer". -#}
+  empties the block "footer".
+
+  A page whose own texts are not translated yet (i18n.TRANSLATED_PAGES)
+  marks its content as English, for screen readers. -#}
+{% set english_only = ui_language != "en" and page_id is defined and page_id not in translated_pages %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ ui_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +27,7 @@
   <script src="{{ static('js/core/textlab.js') }}" defer></script>
   <script src="{{ static('js/core/notices.js') }}" defer></script>
   <script src="{{ static('js/components/theme-switch.js') }}" defer></script>
+  <script src="{{ static('js/components/language.js') }}" defer></script>
   <script src="{{ static('js/components/nav.js') }}" defer></script>
   <script src="{{ static('js/components/tabs.js') }}" defer></script>
   <script src="{{ static('js/components/copy.js') }}" defer></script>
@@ -36,8 +41,8 @@
   {% block scripts %}{% endblock %}
   <script src="{{ static('js/core/start.js') }}" defer></script>
 </head>
-<body data-root="{{ root }}" data-page="{{ stream_page | default(page_id | default('')) }}" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
-  <a class="skip-link" href="#main">Skip to the content</a>
+<body data-root="{{ root }}" data-page="{{ stream_page | default(page_id | default('')) }}" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'{% if ui_language != "en" %} data-messages='{{ script_messages() | tojson }}'{% endif %}>
+  <a class="skip-link" href="#main">{% trans %}Skip to the content{% endtrans %}</a>
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Text Lab">
       <a class="wordmark" href="{{ root }}/">
@@ -47,21 +52,21 @@
           <span class="wordmark__by">Data Science Lab</span>
         </span>
       </a>
-      <nav class="index" aria-label="Pages">
+      <nav class="index" aria-label="{{ _("Pages") }}">
         <ul class="index__list">
           <li>
             <a class="index__link" href="{{ root }}/"{% if current_path == "/" %} aria-current="page"{% endif %}>
-              <span class="index__num">00</span><span class="index__name">Home</span>
+              <span class="index__num">00</span><span class="index__name">{% trans %}Home{% endtrans %}</span>
             </a>
           </li>
         </ul>
         {% for group, items in tool_groups %}
-        <p class="label index__group">{{ group }}</p>
+        <p class="label index__group">{{ group | translated }}</p>
         <ul class="index__list">
           {% for tool in items %}
           <li>
             <a class="index__link" href="{{ root }}{{ tool.path }}"{% if current_path.startswith(tool.path) %} aria-current="page"{% endif %}>
-              <span class="index__num">{{ tool.number }}</span><span class="index__name">{{ tool.label }}</span>
+              <span class="index__num">{{ tool.number }}</span><span class="index__name">{{ tool.label | translated }}</span>
             </a>
           </li>
           {% endfor %}
@@ -69,8 +74,8 @@
         {% endfor %}
       </nav>
       <div class="sidebar__foot">
-        <a href="https://text-lab.dsl.unibe.ch/" target="_blank" rel="noopener">Guide {{ icon("arrow-up-right", size="sm") }}</a>
-        <a href="mailto:support.dsl@unibe.ch">Support {{ icon("arrow-up-right", size="sm") }}</a>
+        <a href="https://text-lab.dsl.unibe.ch/" target="_blank" rel="noopener">{% trans %}Guide{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a>
+        <a href="mailto:support.dsl@unibe.ch">{% trans %}Support{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a>
       </div>
     </aside>
     <div class="backdrop" data-menu-close hidden></div>
@@ -78,40 +83,41 @@
     <div class="main-col">
       <header class="statusbar">
         <button class="statusbar__button statusbar__menu" type="button" data-menu-toggle aria-controls="sidebar" aria-expanded="false">
-          {{ icon("menu", size="sm") }} Menu
+          {{ icon("menu", size="sm") }} {% trans %}Menu{% endtrans %}
         </button>
         <a class="statusbar__brand" href="{{ root }}/">
           {% include "partials/brand_mark.html" %}<span>TEXT LAB</span>
         </a>
         {% if session_left is not none %}
         <p class="statusbar__session" data-session-left="{{ session_left | int }}">
-          <span class="statusbar__key">Session ends</span> {{ settings.session_end | clock_time }}
-          <span class="statusbar__key">/</span> <span data-session-countdown>{{ session_left | time_left }}</span> left
+          <span class="statusbar__key">{% trans %}Session ends{% endtrans %}</span> {{ settings.session_end | clock_time }}
+          <span class="statusbar__key">/</span> {% trans left=session_left | time_left %}<span data-session-countdown>{{ left }}</span> left{% endtrans %}
         </p>
         {% endif %}
         {% with oob = false %}{% include "jobs/outputs_button.html" %}{% endwith %}
         <div class="statusbar__spacer"></div>
         {% include "jobs/indicator.html" %}
-        <button class="statusbar__button" type="button" data-theme-toggle data-current="system" aria-label="Colour theme: as the system">
-          <span class="statusbar__key statusbar__key--wide">Theme</span> <span data-theme-name>Auto</span>
+        {% include "partials/language_menu.html" %}
+        <button class="statusbar__button" type="button" data-theme-toggle data-current="system" aria-label="{{ _("Colour theme: as the system") }}">
+          <span class="statusbar__key statusbar__key--wide">{% trans %}Theme{% endtrans %}</span> <span data-theme-name>{% trans %}Auto{% endtrans %}</span>
         </button>
         <form class="statusbar__form" method="post" action="{{ root }}/logout">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="statusbar__button" type="submit">Sign out</button>
+          <button class="statusbar__button" type="submit">{% trans %}Sign out{% endtrans %}</button>
         </form>
       </header>
 
-      <main class="main" id="main" tabindex="-1">
+      <main class="main" id="main" tabindex="-1"{% if english_only %} lang="en"{% endif %}>
         {% block content %}{% endblock %}
       </main>
 
       {% block footer %}
       <footer class="footer">
-        <p class="footer__note">AI models can produce inaccurate or misleading output. Please review all results before you use them in your research.</p>
+        <p class="footer__note">{% trans %}AI models can produce inaccurate or misleading output. Please review all results before you use them in your research.{% endtrans %}</p>
         <p class="footer__meta label">
-          Text Lab{% if version %} {{ version }}{% endif %} · Data Science Lab, University of Bern ·
-          <a href="https://text-lab.dsl.unibe.ch/" target="_blank" rel="noopener">Guide</a> ·
-          <a href="https://text-lab.dsl.unibe.ch/cite/" target="_blank" rel="noopener">Cite Text Lab</a> ·
+          Text Lab{% if version %} {{ version }}{% endif %} · {% trans %}Data Science Lab, University of Bern{% endtrans %} ·
+          <a href="https://text-lab.dsl.unibe.ch/" target="_blank" rel="noopener">{% trans %}Guide{% endtrans %}</a> ·
+          <a href="https://text-lab.dsl.unibe.ch/cite/" target="_blank" rel="noopener">{% trans %}Cite Text Lab{% endtrans %}</a> ·
           <a href="mailto:support.dsl@unibe.ch">support.dsl@unibe.ch</a>
         </p>
       </footer>
@@ -124,15 +130,32 @@
     until dismissed. -#}
   <template id="session-warning">
     <div class="notice notice--warning" role="alert" data-session-warning>
-      <p class="label notice__label">Warning</p>
+      <p class="label notice__label">{% trans %}Warning{% endtrans %}</p>
       <div class="notice__body">
-        <p class="notice__title">The session ends in <span data-session-countdown>a few minutes</span></p>
+        <p class="notice__title">{% trans %}The session ends in <span data-session-countdown>a few minutes</span>{% endtrans %}</p>
         <div class="notice__text">
-          <p>When it ends, Text Lab stops: jobs still running are cancelled, and all results and files of this session are deleted. Download what you want to keep now.</p>
-          <p data-outputs-only><a class="btn btn--primary" href="{{ root }}/outputs" download>{{ icon("download", size="sm") }} Download outputs</a></p>
+          <p>{% trans %}When it ends, Text Lab stops: jobs still running are cancelled, and all results and files of this session are deleted. Download what you want to keep now.{% endtrans %}</p>
+          <p data-outputs-only><a class="btn btn--primary" href="{{ root }}/outputs" download>{{ icon("download", size="sm") }} {% trans %}Download outputs{% endtrans %}</a></p>
         </div>
       </div>
-      <button class="icon-button" type="button" data-dismiss aria-label="Dismiss">&times;</button>
+      <button class="icon-button" type="button" data-dismiss aria-label="{{ _("Dismiss") }}">&times;</button>
+    </div>
+  </template>
+  {% endif %}
+  {% if ui_language != "en" %}
+  {#- Shown by js/components/language.js until dismissed, once for each
+    language. The language menu says the same for good. -#}
+  <template id="language-note">
+    <div class="notice notice--info" role="status" data-language-note="{{ ui_language }}">
+      <p class="label notice__label">{% trans %}Note{% endtrans %}</p>
+      <div class="notice__body">
+        <p class="notice__title">{% trans %}This translation was made by a machine{% endtrans %}</p>
+        <div class="notice__text">
+          <p>{% trans %}It may contain mistakes; in doubt, the English version applies. Some pages are in English only so far.{% endtrans %}</p>
+          <p><a href="mailto:support.dsl@unibe.ch?subject=Text%20Lab%20translation">{% trans %}Report a mistake{% endtrans %}</a></p>
+        </div>
+      </div>
+      <button class="icon-button" type="button" data-dismiss aria-label="{{ _("Dismiss") }}">&times;</button>
     </div>
   </template>
   {% endif %}

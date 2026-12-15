@@ -426,7 +426,9 @@ def test_links_to_the_guide_lead_somewhere():
     for path in TEMPLATES:
         text = path.read_text()
         links |= set(re.findall(rf'"{GUIDE_URL}([^"{{]*)"', text))
-        links |= set(re.findall(r'call help\("[^"]+", "([^"]+)"', text))
+        links |= set(
+            re.findall(r'call help\((?:_\()?"[^"]+"\)?, "([^"]+)"', text)
+        )
     assert len(links) > 10
     for link in links:
         name, _, anchor = link.partition("#")

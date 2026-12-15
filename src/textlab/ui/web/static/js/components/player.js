@@ -6,6 +6,7 @@
 (function () {
   "use strict";
 
+  var t = window.TextLab.t;
   var showError = window.TextLab.showError;
 
   /*
@@ -91,7 +92,7 @@
     var playing = function (on) {
       box.classList.toggle("is-playing", on);
       if (player.toggle) {
-        player.toggle.setAttribute("aria-label", on ? "Pause" : "Play");
+        player.toggle.setAttribute("aria-label", on ? t("Pause") : t("Play"));
       }
     };
     audio.addEventListener("play", function () {
@@ -113,8 +114,8 @@
     audio.addEventListener("error", function () {
       playing(false);
       showError(
-        "The recording cannot be played",
-        "It may have been removed with its job, or the session ended. Reload the page."
+        t("The recording cannot be played"),
+        t("It may have been removed with its job, or the session ended. Reload the page.")
       );
     });
     return player;

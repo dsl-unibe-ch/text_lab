@@ -1,0 +1,15 @@
+{#- The language menu in the status bar. Choosing a language loads the page
+  again in it (language.py). The menu says that the translations were made
+  by a machine, also once the note about it is dismissed. -#}
+<div class="language-menu">
+  <button class="statusbar__button" type="button" data-popover="language-panel" aria-expanded="false" aria-controls="language-panel" aria-label="{{ _("Language: %(name)s", name=ui_languages[ui_language]) }}" title="{{ _("Language: %(name)s", name=ui_languages[ui_language]) }}">
+    {{ ui_language }}
+  </button>
+  <div class="popover language-menu__panel" id="language-panel" hidden>
+    <p class="label popover__title">{% trans %}Language{% endtrans %}</p>
+    {% include "partials/language_form.html" %}
+    {% if ui_language != "en" %}
+    <p class="popover__note">{% trans %}Translated by a machine: it may contain mistakes.{% endtrans %} <a href="mailto:support.dsl@unibe.ch?subject=Text%20Lab%20translation">{% trans %}Report a mistake{% endtrans %}</a></p>
+    {% endif %}
+  </div>
+</div>

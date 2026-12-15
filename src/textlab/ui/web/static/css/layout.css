@@ -555,6 +555,19 @@ code {
   }
 }
 
+/* Beside the index, the bar has little room on a small window, and less
+   in German and French. */
+@media (min-width: 961px) and (max-width: 1280px) {
+  .statusbar {
+    gap: var(--space-4);
+  }
+
+  .statusbar__key--wide,
+  .statusbar__wide {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .statusbar__brand span {
     display: none;

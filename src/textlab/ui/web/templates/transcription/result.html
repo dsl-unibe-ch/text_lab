@@ -11,25 +11,25 @@
   {{ facts(job, view) }}
 
   {% if not view.turns %}
-  {% call notice("warning", "No speech found") %}<p>The recording holds no speech the model could transcribe. Check that it is the right file and that it can be heard, or try another language.</p>{% endcall %}
+  {% call notice("warning", _("No speech found")) %}<p>{% trans %}The recording holds no speech the model could transcribe. Check that it is the right file and that it can be heard, or try another language.{% endtrans %}</p>{% endcall %}
   {% endif %}
   {% for note in view.notes %}
   {% call notice("info") %}<p>{{ note }}</p>{% endcall %}
   {% endfor %}
 
   <div class="tabs">
-    <div class="tabs__list" role="tablist" aria-label="Result of {{ job.title }}">
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-listen" aria-selected="true" aria-controls="{{ job.id }}-listen">Listen and read</button>
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-text" aria-selected="false" aria-controls="{{ job.id }}-text" tabindex="-1">Text</button>
+    <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Result of {{ title }}{% endtrans %}">
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-listen" aria-selected="true" aria-controls="{{ job.id }}-listen">{% trans %}Listen and read{% endtrans %}</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-text" aria-selected="false" aria-controls="{{ job.id }}-text" tabindex="-1">{% trans %}Text{% endtrans %}</button>
       {% if view.models %}
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-models" aria-selected="false" aria-controls="{{ job.id }}-models" tabindex="-1">Models</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-models" aria-selected="false" aria-controls="{{ job.id }}-models" tabindex="-1">{% trans %}Models{% endtrans %}</button>
       {% endif %}
     </div>
 
     <div class="tabs__panel stack" role="tabpanel" id="{{ job.id }}-listen" aria-labelledby="{{ job.id }}-tab-listen" data-player data-duration="{{ '%.2f' | format(view.duration) }}">
       {{ player.controls(job, view) }}
       {% if view.editable and view.turns %}
-      <p class="result__hint">Press <strong>Edit</strong> beside a passage to correct it.</p>
+      <p class="result__hint">{% trans %}Press <strong>Edit</strong> beside a passage to correct it.{% endtrans %}</p>
       {% endif %}
       {{ player.transcript(view, edit=(root ~ "/transcription/" ~ job.id ~ "/passages/") if view.editable else "") }}
     </div>

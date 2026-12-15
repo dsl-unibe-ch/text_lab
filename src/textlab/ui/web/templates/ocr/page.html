@@ -5,7 +5,7 @@
 {% block scripts %}<script src="{{ static('js/pages/ocr.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/ocr/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/ocr/") }}
 
 {#- The OCR tools share one sheet: the switcher shows one tool's form, and
   only its controls are sent. Each form has its own route. -#}

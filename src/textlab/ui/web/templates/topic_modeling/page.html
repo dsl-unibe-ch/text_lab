@@ -5,7 +5,7 @@
 {% block scripts %}<script src="{{ static('js/pages/topic-modeling.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/topic_modeling/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/topic_modeling/") }}
 
 {#- One form, a switch of the algorithms. Choosing a file uploads it at once
   (the drop zone's wrapper posts only the file, and the previous

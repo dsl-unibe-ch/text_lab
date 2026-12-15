@@ -4,10 +4,10 @@
 {% from "components/macros.html" import notice %}
 {% set summary = job.result %}
 <div class="result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ summary.recordings | length }} recording{{ "s" if summary.recordings | length != 1 }} transcribed</li>
-    {% if summary.skipped %}<li>{{ summary.skipped | length }} skipped</li>{% endif %}
-    <li>{{ summary.duration | media_time }} of audio</li>
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{% trans count=summary.recordings | length %}{{ count }} recording transcribed{% pluralize %}{{ count }} recordings transcribed{% endtrans %}</li>
+    {% if summary.skipped %}<li>{% trans count=summary.skipped | length %}{{ count }} skipped{% endtrans %}</li>{% endif %}
+    <li>{% trans time=summary.duration | media_time %}{{ time }} of audio{% endtrans %}</li>
     <li>{{ summary.model }}</li>
   </ul>
 
@@ -15,7 +15,7 @@
   {% call notice("info") %}<p>{{ note }}</p>{% endcall %}
   {% endfor %}
   {% if summary.skipped %}
-  {% call notice("warning", "Some recordings could not be read") %}
+  {% call notice("warning", _("Some recordings could not be read")) %}
   <ul class="plain-list">
     {% for item in summary.skipped %}<li>{{ item.name }}: {{ item.reason }}</li>{% endfor %}
   </ul>
@@ -24,14 +24,14 @@
 
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">Recordings transcribed</caption>
+      <caption class="visually-hidden">{% trans %}Recordings transcribed{% endtrans %}</caption>
       <thead>
         <tr>
-          <th scope="col">Recording</th>
-          <th scope="col">Folder in the ZIP</th>
-          <th scope="col">Language</th>
-          <th scope="col" class="table__num">Length</th>
-          <th scope="col" class="table__num">Speakers</th>
+          <th scope="col">{% trans %}Recording{% endtrans %}</th>
+          <th scope="col">{% trans %}Folder in the ZIP{% endtrans %}</th>
+          <th scope="col">{% trans %}Language{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Length{% endtrans %}</th>
+          <th scope="col" class="table__num">{% trans %}Speakers{% endtrans %}</th>
         </tr>
       </thead>
       <tbody>
@@ -39,7 +39,7 @@
         <tr>
           <td>{{ item.name }}</td>
           <td class="table__mono">{{ item.folder }}/</td>
-          <td>{{ item.language }}</td>
+          <td>{{ item.language | language_label }}</td>
           <td class="table__num">{{ item.duration | media_time }}</td>
           <td class="table__num">{{ item.speakers if item.speakers is not none else "–" }}</td>
         </tr>

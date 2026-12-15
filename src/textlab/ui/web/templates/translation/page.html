@@ -6,7 +6,7 @@
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {% set common_codes = common_languages | map(attribute="0") | list %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/translate/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/translate/") }}
 
 {#- One form for both uses: the languages, the engine and the glossary are
   shared; the switcher shows the editor or the documents' steps, and only

@@ -4,7 +4,7 @@
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/visualize-data.css') }}">{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/visualize_data/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/visualize_data/") }}
 
 {% if not options.models %}
 {% call notice("error", "No language models are set up for Visualize Data") %}<p>The site's model list names none. Please tell support.</p>{% endcall %}

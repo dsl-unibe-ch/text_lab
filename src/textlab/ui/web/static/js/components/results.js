@@ -45,7 +45,7 @@
       button.type = "button";
       button.className = "text-button code__copy";
       button.setAttribute("data-copy-code", "");
-      button.textContent = "Copy";
+      button.textContent = window.TextLab.t("Copy");
       box.appendChild(button);
     });
   }
@@ -145,7 +145,7 @@
         });
       })
       .catch(function () {
-        element.textContent = "The chart could not be drawn. It is in the downloads.";
+        element.textContent = window.TextLab.t("The chart could not be drawn. It is in the downloads.");
       });
   }
 

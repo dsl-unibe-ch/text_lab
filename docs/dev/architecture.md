@@ -34,7 +34,8 @@ text_lab/
 │   ├── site.env               # site configuration (reference copy)
 │   ├── container/             # Apptainer definition (text_lab.def, locks/)
 │   └── sbatch/                # batch job templates (planned)
-├── scripts/                   # developer scripts (test_on_node.sbatch)
+├── scripts/                   # developer scripts (test_on_node.sbatch,
+│                              #   ui_messages.py: the UI's translations)
 ├── pyproject.toml             # tool configuration: ruff, pytest, import-linter
 ├── src/textlab/
 │   ├── common/                # shared backend: config, storage, GPU, safety

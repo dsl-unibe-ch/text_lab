@@ -31,6 +31,8 @@ The application features a modular, secure architecture offering the following t
 - **Translation:** Translate text and documents (Word, PowerPoint, Excel, PDF) with local models while keeping their formatting.
 - **Meeting Notes Generator:** Turn a meeting recording into a transcript and structured notes, each point citing the transcript lines it comes from.
 
+The interface is in English, German and French (machine translated; so far the navigation, Home and Transcription).
+
 ---
 
 ## Privacy & Security

@@ -2,14 +2,14 @@
 <div class="catalog">
   {% for group, items in tool_groups %}
   <div class="catalog__group">
-    <p class="label catalog__group-name">{{ group }}</p>
+    <p class="label catalog__group-name">{{ group | translated }}</p>
     <ul class="catalog__list">
       {% for tool in items %}
       <li>
         <a class="catalog__link" href="{{ root }}{{ tool.path }}">
           <span class="catalog__num">{{ tool.number }}</span>
-          <span class="catalog__name">{{ tool.label }}</span>
-          <span class="catalog__text">{{ tool.summary }}</span>
+          <span class="catalog__name">{{ tool.label | translated }}</span>
+          <span class="catalog__text">{{ tool.summary | translated }}</span>
           <span class="catalog__go">{{ icon("arrow-right") }}</span>
         </a>
       </li>

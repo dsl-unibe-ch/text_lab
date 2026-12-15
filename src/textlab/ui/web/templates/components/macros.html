@@ -2,8 +2,6 @@
     {% from "components/macros.html" import notice, masthead with context %}
   ("with context" for the ones that build links from root). -#}
 
-{% set notice_labels = {"info": "Note", "success": "Done", "warning": "Warning", "error": "Error"} %}
-
 {#- The head of a page: a kicker (the tool's number and group), the title,
   one sentence about the page, and a link to its guide. -#}
 {% macro masthead(title, lead="", number="", kicker="", guide="") %}
@@ -19,7 +17,7 @@
     {% if lead %}<p class="masthead__lead">{{ lead }}</p>{% endif %}
   </div>
   {% if guide %}
-  <a class="label masthead__aside" href="{{ guide }}" target="_blank" rel="noopener">Guide {{ icon("arrow-up-right", size="sm") }}</a>
+  <a class="label masthead__aside" href="{{ guide }}" target="_blank" rel="noopener">{% trans %}Guide{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a>
   {% endif %}
 </header>
 {% endmacro %}
@@ -42,10 +40,10 @@
   view. -#}
 {% macro help(about, guide="", label="") %}
 <div class="help" data-help>
-  <button class="help__toggle" type="button" data-help-toggle aria-expanded="false">{{ icon("info") }}{% if label %}<span>{{ label }}</span>{% endif %}<span class="visually-hidden">{{ ": " if label else "About: " }}{{ about }}</span></button>
+  <button class="help__toggle" type="button" data-help-toggle aria-expanded="false">{{ icon("info") }}{% if label %}<span>{{ label }}</span>{% endif %}<span class="visually-hidden">{% if label %}: {{ about }}{% else %}{% trans %}About: {{ about }}{% endtrans %}{% endif %}</span></button>
   <div class="help__card" popover="manual" data-help-card>
     {{ caller() }}
-    {% if guide %}<p><a href="https://text-lab.dsl.unibe.ch/{{ guide }}" target="_blank" rel="noopener">More in the guide {{ icon("arrow-up-right", size="sm") }}</a></p>{% endif %}
+    {% if guide %}<p><a href="https://text-lab.dsl.unibe.ch/{{ guide }}" target="_blank" rel="noopener">{% trans %}More in the guide{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a></p>{% endif %}
   </div>
 </div>
 {% endmacro %}
@@ -54,21 +52,22 @@
   from the call block; details (a traceback, a log line) are folded away
   with a button to copy them for a problem report. -#}
 {% macro notice(level, title="", details="", dismissible=false) %}
+{% set labels = {"info": _("Note"), "success": _("Done"), "warning": _("Warning"), "error": _("Error")} %}
 <div class="notice notice--{{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">
-  <p class="label notice__label">{{ notice_labels[level] }}</p>
+  <p class="label notice__label">{{ labels[level] }}</p>
   <div class="notice__body">
     {% if title %}<p class="notice__title">{{ title }}</p>{% endif %}
     {% if caller is defined %}{% set text = caller() %}{% if text | trim %}<div class="notice__text">{{ text }}</div>{% endif %}{% endif %}
     {% if details %}
     <details class="notice__details">
-      <summary>Details for a problem report</summary>
+      <summary>{% trans %}Details for a problem report{% endtrans %}</summary>
       <pre>{{ details }}</pre>
-      <button class="text-button" type="button" data-copy>Copy</button>
+      <button class="text-button" type="button" data-copy>{% trans %}Copy{% endtrans %}</button>
     </details>
     {% endif %}
   </div>
   {% if dismissible %}
-  <button class="icon-button" type="button" data-dismiss aria-label="Dismiss">{{ icon("x", size="sm") }}</button>
+  <button class="icon-button" type="button" data-dismiss aria-label="{{ _("Dismiss") }}">{{ icon("x", size="sm") }}</button>
   {% endif %}
 </div>
 {% endmacro %}
@@ -83,8 +82,8 @@
   <input class="dropzone__input" id="{{ field }}" name="{{ name }}" type="file"{% if accept %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %}{% if required %} required{% endif %} aria-describedby="{{ field }}-formats">
   <div>
     <label class="dropzone__title" for="{{ field }}">{{ label }}</label>
-    <p class="dropzone__hint">or click to choose {{ "files" if multiple else "a file" }}</p>
-    <p class="label" id="{{ field }}-formats">{{ formats }} · up to {{ settings.upload_limit | file_size }}</p>
+    <p class="dropzone__hint">{% if multiple %}{% trans %}or click to choose files{% endtrans %}{% else %}{% trans %}or click to choose a file{% endtrans %}{% endif %}</p>
+    <p class="label" id="{{ field }}-formats">{{ formats }} · {% trans size=settings.upload_limit | file_size %}up to {{ size }}{% endtrans %}</p>
   </div>
   <span class="dropzone__icon">{{ icon("arrow-down", size="lg") }}</span>
 </div>

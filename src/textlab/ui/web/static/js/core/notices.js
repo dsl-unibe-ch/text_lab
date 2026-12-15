@@ -7,10 +7,11 @@
   "use strict";
 
   var TextLab = window.TextLab;
+  var t = TextLab.t;
 
   var notices = document.getElementById("notices");
 
-  var noticeLabels = { info: "Note", warning: "Warning", error: "Error" };
+  var noticeLabels = { info: t("Note"), warning: t("Warning"), error: t("Error") };
 
   function showError(title, text) {
     showNotice("error", title, text);
@@ -25,7 +26,7 @@
     notice.setAttribute("role", level === "error" ? "alert" : "status");
     var label = document.createElement("p");
     label.className = "label notice__label";
-    label.textContent = noticeLabels[level] || "Note";
+    label.textContent = noticeLabels[level] || noticeLabels.info;
     var body = document.createElement("div");
     body.className = "notice__body";
     var heading = document.createElement("p");
@@ -38,7 +39,7 @@
     close.className = "icon-button";
     close.type = "button";
     close.setAttribute("data-dismiss", "");
-    close.setAttribute("aria-label", "Dismiss");
+    close.setAttribute("aria-label", t("Dismiss"));
     close.textContent = "\u00d7";
     body.appendChild(heading);
     body.appendChild(message);
@@ -58,16 +59,16 @@
       window.htmx.swap(notices, xhr.responseText, { swapStyle: "afterbegin" });
     } else {
       showError(
-        "The request failed (status " + xhr.status + ")",
-        "Reload the page and try again. If it keeps failing, the session may have ended."
+        t("The request failed (status {status})", { status: xhr.status }),
+        t("Reload the page and try again. If it keeps failing, the session may have ended.")
       );
     }
   });
 
   document.addEventListener("htmx:sendError", function () {
     showError(
-      "Text Lab cannot be reached",
-      "Check in Open OnDemand that the session still runs."
+      t("Text Lab cannot be reached"),
+      t("Check in Open OnDemand that the session still runs.")
     );
   });
 

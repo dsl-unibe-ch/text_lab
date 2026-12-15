@@ -177,6 +177,7 @@ def test_requests_of_another_user_are_refused(anonymous):
 
 def test_every_route_but_the_login_needs_a_session(settings, app):
     anonymous = make_client(app)
+    # The language menu (language.py) is on the login page too.
     routers = [auth.router, jobs.router, *pages.routers()]
     checked = 0
     for router in routers:

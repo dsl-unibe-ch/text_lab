@@ -14,7 +14,7 @@
   function timeLeft(seconds) {
     var minutes = Math.floor(Math.max(0, seconds) / 60);
     if (minutes < 1) {
-      return "under 1 min";
+      return TextLab.t("under 1 min");
     }
     var hours = Math.floor(minutes / 60);
     minutes %= 60;

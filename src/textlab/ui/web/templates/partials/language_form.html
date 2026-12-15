@@ -1,0 +1,8 @@
+{#- The languages to choose from, each by its own name: in the language menu
+  and on the pages without login. -#}
+<form class="language-form" method="post" action="{{ root }}/language" aria-label="{{ _("Language") }}">
+  <input type="hidden" name="next" value="{{ page_address }}">
+  {% for code, name in ui_languages.items() %}
+  <button class="language-form__option" type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == ui_language %} aria-current="true"{% endif %}>{{ name }}</button>
+  {% endfor %}
+</form>

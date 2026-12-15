@@ -16,7 +16,7 @@
 {% set count = data.papers | length %}
 {% set papers_text = "{:,}".format(count) ~ (" paper" if count == 1 else " papers") %}
 <p class="backlink"><a href="{{ root }}/knowledge-graph">{{ icon("arrow-left", size="sm") }} All projects</a></p>
-{{ masthead(project.name, "Saved in " ~ project.folder, number=tool.number, kicker=tool.label, guide="https://text-lab.dsl.unibe.ch/knowledge_graph/") }}
+{{ masthead(project.name, "Saved in " ~ project.folder, number=tool.number, kicker=tool.label | translated, guide="https://text-lab.dsl.unibe.ch/knowledge_graph/") }}
 
 {% if not data.papers %}
 {% call notice("info", "This project has no papers yet") %}<p>Add them under <em>Project tools</em> below. If a build is running, its record shows how far it is.</p>{% endcall %}

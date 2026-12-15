@@ -658,3 +658,33 @@ def test_a_recording_goes_through_the_real_pipeline(
     with zipfile.ZipFile(io.BytesIO(archive.content)) as opened:
         assert "tone.wav" in opened.namelist()
         assert "tone_words.csv" in opened.namelist()
+
+
+def test_a_finished_transcript_is_shown_in_the_chosen_language(
+    client, runner, backend
+):
+    # The job wrote its labels in English; the card translates them when it
+    # is shown, so a later choice of a language counts.
+    job_id = submit(
+        client,
+        {"mode": "one"},
+        {"recording": ("talk.mp3", b"audio", "audio/mpeg")},
+    )
+    finished(runner, job_id)
+    client.post(f"{BASE}/language", data={"language": "de"})
+    card = client.get(f"{BASE}/jobs/{job_id}").text
+    assert ">Fertig</span>" in card
+    assert "Deutsch, erkannt</li>" in card
+    assert "2 sprechende Personen" in card
+    assert ">Person 2</span>" in card
+    assert ">Untertitel</span>" in card
+    assert ">Alle Dateien</span>" in card
+    # What is updated over the event stream is in the same language.
+    events = "".join(
+        str(event) for event in read_events(client, "transcription")
+    )
+    assert "Deutsch, erkannt" in events
+    assert "German</li>" not in events
+    # The files keep the words they were written with.
+    text = client.get(f"{BASE}/jobs/{job_id}/files/talk_text.txt")
+    assert text.text == "Guten Morgen.\nHallo."

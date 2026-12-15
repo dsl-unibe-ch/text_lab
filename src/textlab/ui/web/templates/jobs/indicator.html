@@ -3,12 +3,12 @@
   event stream (jobs/indicator_parts.html). -#}
 <div class="jobs-menu">
   <button class="statusbar__button" type="button" data-popover="jobs-panel" aria-expanded="false" aria-controls="jobs-panel">
-    <span class="statusbar__key">Jobs</span>
+    <span class="statusbar__key">{% trans %}Jobs{% endtrans %}</span>
     {% with oob = false %}{% include "jobs/indicator_count.html" %}{% endwith %}
   </button>
   <div class="popover" id="jobs-panel" hidden>
-    <p class="label popover__title">Jobs in this session</p>
+    <p class="label popover__title">{% trans %}Jobs in this session{% endtrans %}</p>
     {% with oob = false %}{% include "jobs/indicator_list.html" %}{% endwith %}
-    <p class="popover__note">Results stay here until you remove them or the session ends.</p>
+    <p class="popover__note">{% trans %}Results stay here until you remove them or the session ends.{% endtrans %}</p>
   </div>
 </div>

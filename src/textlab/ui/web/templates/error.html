@@ -9,10 +9,10 @@
   <h1 class="error-page__title">{{ title }}</h1>
   {% if message %}<p class="error-page__text">{{ message }}</p>{% endif %}
   {% if details %}
-  {% call notice("info", "Details for a problem report", details=details) %}{% endcall %}
+  {% call notice("info", _("Details for a problem report"), details=details) %}{% endcall %}
   {% endif %}
   {% if csrf_token %}
-  <p><a class="btn btn--secondary" href="{{ root }}/">Back to Home {{ icon("arrow-right", size="sm") }}</a></p>
+  <p><a class="btn btn--secondary" href="{{ root }}/">{% trans %}Back to Home{% endtrans %} {{ icon("arrow-right", size="sm") }}</a></p>
   {% endif %}
 </div>
 {% endblock %}

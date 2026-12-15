@@ -9,9 +9,14 @@
 (function () {
   "use strict";
 
+  var t = window.TextLab.t;
   var themes = ["system", "light", "dark"];
-  var themeNames = { system: "as the system", light: "light", dark: "dark" };
-  var themeShort = { system: "Auto", light: "Light", dark: "Dark" };
+  var themeNames = {
+    system: t("Colour theme: as the system"),
+    light: t("Colour theme: light"),
+    dark: t("Colour theme: dark")
+  };
+  var themeShort = { system: t("Auto"), light: t("Light"), dark: t("Dark") };
 
   function currentTheme() {
     try {
@@ -29,7 +34,7 @@
     }
     document.dispatchEvent(new CustomEvent("textlab:theme"));
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
-      var label = "Colour theme: " + themeNames[theme];
+      var label = themeNames[theme];
       button.setAttribute("data-current", theme);
       button.setAttribute("aria-label", label);
       button.title = label;

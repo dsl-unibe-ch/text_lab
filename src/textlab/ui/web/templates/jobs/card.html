@@ -13,7 +13,7 @@
 {% set fraction = job.progress.fraction if job.progress and job.progress.fraction is not none else none %}
 <article class="record record--{{ state }}" id="job-{{ job.id }}" data-version="{{ job.version }}"{% if job.active %} data-job-active{% endif %}{% if oob %} hx-swap-oob="true"{% endif %} aria-labelledby="job-{{ job.id }}-title">
   <div class="record__state">
-    <span class="status status--{{ state }}">{{ "Stopping" if job.cancelling else state.label }}</span>
+    <span class="status status--{{ state }}">{{ _("Stopping") if job.cancelling else state.label }}</span>
   </div>
 
   <div class="record__main">
@@ -21,11 +21,11 @@
       <h3 class="record__title" id="job-{{ job.id }}-title">{{ job.title }}</h3>
       <p class="record__meta">
         {% if state == "waiting" %}
-        submitted {{ job.submitted | clock_time }}
+        {% trans time=job.submitted | clock_time %}submitted {{ time }}{% endtrans %}
         {% elif state == "running" %}
-        started {{ job.started | clock_time }} · running for <span data-elapsed="{{ job.elapsed(now) | int }}">{{ job.elapsed(now) | duration }}</span>
+        {% trans time=job.started | clock_time, seconds=job.elapsed(now) | int, duration=job.elapsed(now) | duration %}started {{ time }} · running for <span data-elapsed="{{ seconds }}">{{ duration }}</span>{% endtrans %}
         {% elif job.started %}
-        {{ state.label | lower }} {{ job.finished | clock_time }} · took {{ job.elapsed() | duration }}
+        {{ state.label | lower }} {% trans time=job.finished | clock_time, duration=job.elapsed() | duration %}{{ time }} · took {{ duration }}{% endtrans %}
         {% else %}
         {{ state.label | lower }} {{ job.finished | clock_time }}
         {% endif %}
@@ -34,14 +34,15 @@
 
     {% if state == "waiting" %}
     <p class="record__line" role="status">
-      {% if ahead == 1 %}Waits for 1 job ahead of it.{% elif ahead %}Waits for {{ ahead }} jobs ahead of it.{% else %}Starts in a moment.{% endif %}
-      Jobs run one at a time.
+      {% if ahead %}{% trans count=ahead %}Waits for 1 job ahead of it.{% pluralize %}Waits for {{ count }} jobs ahead of it.{% endtrans %}{% else %}{% trans %}Starts in a moment.{% endtrans %}{% endif %}
+
+      {% trans %}Jobs run one at a time.{% endtrans %}
     </p>
     {% elif state == "running" %}
     <div class="meter">
       <progress class="meter__bar" max="1"{% if fraction is not none %} value="{{ '%.3f' | format(fraction) }}"{% endif %} aria-labelledby="job-{{ job.id }}-step"></progress>
       <p class="meter__line" id="job-{{ job.id }}-step" role="status">
-        <span>{{ job.progress.message if job.progress else "Starting" }}</span>
+        <span>{{ job.progress.message if job.progress else _("Starting") }}</span>
         {% if fraction is not none %}<span class="meter__value">{{ (fraction * 100) | round | int }}%</span>{% endif %}
       </p>
     </div>
@@ -49,30 +50,30 @@
     {% include job.preview_template %}
     {% elif job.preview %}
     <div class="record__preview">
-      <p class="label">Written so far</p>
+      <p class="label">{% trans %}Written so far{% endtrans %}</p>
       <div class="record__preview-text">{{ job.preview_tail }}</div>
     </div>
     {% endif %}
-    {% if job.cancelling %}<p class="record__line">Stopping after the current step.</p>{% endif %}
+    {% if job.cancelling %}<p class="record__line">{% trans %}Stopping after the current step.{% endtrans %}</p>{% endif %}
     {% elif state == "done" %}
     <div class="record__result">
       {% if job.result_template %}{% include job.result_template %}{% endif %}
       {% if job.listed_downloads %}{% include "jobs/downloads.html" %}{% endif %}
     </div>
     {% elif state == "failed" %}
-    {% call notice("error", "The job failed", details=job.error_details) %}{{ job.error }}{% endcall %}
+    {% call notice("error", _("The job failed"), details=job.error_details) %}{{ job.error }}{% endcall %}
     {% elif state == "cancelled" %}
-    <p class="record__line">{{ job.page_data.get("cancelled") or "Cancelled. Its uploads were deleted and nothing was kept." }}</p>
+    <p class="record__line">{{ job.page_data.get("cancelled") or _("Cancelled. Its uploads were deleted and nothing was kept.") }}</p>
     {% endif %}
   </div>
 
   {% if job.active and not job.cancelling and (state == "waiting" or job.cancellable) %}
   <div class="record__actions">
-    <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/cancel" hx-target="closest .record" hx-swap="outerHTML" hx-disabled-elt="this">Cancel</button>
+    <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/cancel" hx-target="closest .record" hx-swap="outerHTML" hx-disabled-elt="this">{% trans %}Cancel{% endtrans %}</button>
   </div>
   {% elif not job.active %}
   <div class="record__actions">
-    <button class="text-button" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/remove" hx-target="closest .record" hx-swap="outerHTML" hx-disabled-elt="this"{% if state == "done" %} hx-confirm="Remove this job and its results? They cannot be downloaded afterwards."{% endif %}>Remove</button>
+    <button class="text-button" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/remove" hx-target="closest .record" hx-swap="outerHTML" hx-disabled-elt="this"{% if state == "done" %} hx-confirm="{{ _("Remove this job and its results? They cannot be downloaded afterwards.") }}"{% endif %}>{% trans %}Remove{% endtrans %}</button>
   </div>
   {% endif %}
 </article>
