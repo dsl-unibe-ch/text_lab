@@ -11,9 +11,9 @@ again.
 An analysis is a job in the GPU queue, as the agents' model runs on the
 GPU. Its card shows the agents' steps while they work (the job's preview),
 then the summary, the statistical results and the charts, each with its
-code. Interactive charts are drawn by app.js with the vendored plotly.js,
-as in Chat. The downloads are a report and a ZIP of everything
-(``service.save_result``).
+code. Interactive charts are drawn by ``js/components/results.js`` with
+the vendored plotly.js, as in Chat. The downloads are a report and a ZIP of
+everything (``service.save_result``).
 """
 
 from __future__ import annotations

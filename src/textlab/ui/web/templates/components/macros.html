@@ -56,7 +56,7 @@
 {% endmacro %}
 
 {#- A file input as a drop zone. Dropping files on it or clicking it fills
-  the input; app.js lists the chosen files and checks their size and
+  the input; js/components/forms.js lists the chosen files and checks their size and
   type. formats names the accepted types, for people. id sets the input's
   id, which is its name unless a page has two drop zones of that name. -#}
 {% macro dropzone(name, label, formats, accept="", multiple=false, required=true, id=none) %}

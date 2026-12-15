@@ -5,6 +5,7 @@
 - Templates hold no scripts or styles of their own (the Content Security
   Policy would block them) and no emojis.
 - Every icon and static file a template names exists.
+- Every style sheet and script is linked where it belongs.
 - The dark colours are the same for the system setting and the switch.
 - The vendored files are the ones checked against the registry.
 """
@@ -25,6 +26,8 @@ TEMPLATES = sorted(TEMPLATES_DIR.rglob("*.html"))
 TEMPLATE_IDS = [str(path.relative_to(TEMPLATES_DIR)) for path in TEMPLATES]
 #: The UI's own style sheets: css/ with components/ and pages/.
 STYLE_SHEETS = sorted((STATIC_DIR / "css").rglob("*.css"))
+#: The UI's own scripts: js/ with core/, components/ and pages/.
+SCRIPTS = sorted((STATIC_DIR / "js").rglob("*.js"))
 
 #: Ranges of emoji and pictographs.
 EMOJI = re.compile("[\U0001f000-\U0001faff☀-➿️]")
@@ -277,6 +280,34 @@ def test_every_style_sheet_is_linked_where_it_belongs():
             assert name not in head, name
         else:
             assert f"static('{name}')" in head, name
+
+
+def test_every_script_is_linked_where_it_belongs():
+    # The shared scripts are linked in base.html, for every page; a page's
+    # own script (js/pages/) in its template's block "scripts", between
+    # them and core/start.js, which starts them all and so comes last.
+    # theme.js is linked in head.html, before the page is drawn.
+    base = (TEMPLATES_DIR / "base.html").read_text()
+    head = (TEMPLATES_DIR / "partials" / "head.html").read_text()
+    page_link = re.compile(r"static\('(js/pages/[^']+)'\)")
+    pages_linked = {
+        name
+        for path in TEMPLATES
+        for name in page_link.findall(path.read_text())
+    }
+    for path in SCRIPTS:
+        name = path.relative_to(STATIC_DIR).as_posix()
+        if path.parent.name == "pages":
+            assert name in pages_linked, name
+            assert name not in base, name
+        elif name == "js/theme.js":
+            assert f"static('{name}')" in head, name
+        else:
+            assert f"static('{name}')" in base, name
+    links = re.findall(r"static\('(js/[^']+)'\)|(\{% block scripts %\})", base)
+    order = [name or block for name, block in links]
+    assert order[0] == "js/core/textlab.js"
+    assert order[-2:] == ["{% block scripts %}", "js/core/start.js"]
 
 
 def class_attributes(text):

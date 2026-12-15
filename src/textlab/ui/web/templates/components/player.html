@@ -1,6 +1,6 @@
 {#- The audio player of transcripts, shared by Transcription and Meeting
   Notes. Put both parts inside one element with data-player and
-  data-duration; app.js plays the recording, marks the passage and the
+  data-duration; js/components/player.js plays the recording, marks the passage and the
   word being spoken, and plays from any element with data-seek inside it.
 
   view has: audio (the job's download that holds the MP3), duration,
@@ -72,7 +72,7 @@
 {#- A passage as a form to correct its text, in the passage's place. The
   player goes on playing; its time plays the passage again. tag is the
   digest of the text the form was opened with, limit the most characters
-  it takes. app.js saves on Enter and cancels on Escape. -#}
+  it takes. js/components/player.js saves on Enter and cancels on Escape. -#}
 {% macro editor(turn, index, edit, tag, limit, names={}) %}
 {% set rows = [[(turn.text | length) // 70 + 1, 2] | max, 8] | min %}
 <li class="turn turn--editing" data-s="{{ '%.2f' | format(turn.start) }}" data-e="{{ '%.2f' | format(turn.end) }}">

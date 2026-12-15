@@ -15,7 +15,7 @@ streams and downloads pass unchanged:
   limit.
 
 Errors are shown as a page, or for htmx requests as a notice that
-``static/js/app.js`` puts into the page (marked with the header
+``static/js/core/notices.js`` puts into the page (marked with the header
 :data:`~textlab.ui.web.render.NOTICE_HEADER`).
 """
 

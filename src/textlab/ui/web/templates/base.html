@@ -1,8 +1,9 @@
 {#- The layout of every page after login: the index of pages on the left,
   the status bar on top, the footer with the disclaimer.
 
-  Pages extend it and fill the blocks "title" and "content", and
-  "styles" with a link to their own style sheet (css/pages/); they set
+  Pages extend it and fill the blocks "title" and "content",
+  "styles" with a link to their own style sheet (css/pages/) and
+  "scripts" with one to their own script (js/pages/), if any; they set
   page_id, which names the page's jobs in the event stream (or
   stream_page, if its jobs are named otherwise, as Chat's by their
   conversation). A page that
@@ -19,7 +20,20 @@
   {% include "partials/head.html" %}
   {% block styles %}{% endblock %}
   <script src="{{ static('vendor/htmx-2.0.11.min.js') }}" defer></script>
-  <script src="{{ static('js/app.js') }}" defer></script>
+  <script src="{{ static('js/core/textlab.js') }}" defer></script>
+  <script src="{{ static('js/core/notices.js') }}" defer></script>
+  <script src="{{ static('js/components/theme-switch.js') }}" defer></script>
+  <script src="{{ static('js/components/nav.js') }}" defer></script>
+  <script src="{{ static('js/components/tabs.js') }}" defer></script>
+  <script src="{{ static('js/components/copy.js') }}" defer></script>
+  <script src="{{ static('js/components/forms.js') }}" defer></script>
+  <script src="{{ static('js/components/jobs.js') }}" defer></script>
+  <script src="{{ static('js/components/session.js') }}" defer></script>
+  <script src="{{ static('js/components/player.js') }}" defer></script>
+  <script src="{{ static('js/components/regions.js') }}" defer></script>
+  <script src="{{ static('js/components/results.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ static('js/core/start.js') }}" defer></script>
 </head>
 <body data-root="{{ root }}" data-page="{{ stream_page | default(page_id | default('')) }}" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
   <a class="skip-link" href="#main">Skip to the content</a>
@@ -105,7 +119,8 @@
   </div>
   <div class="toasts" id="notices" aria-live="polite"></div>
   {% if session_left is not none %}
-  {#- Shown by app.js in the session's last minutes, until dismissed. -#}
+  {#- Shown by js/components/session.js in the session's last minutes,
+    until dismissed. -#}
   <template id="session-warning">
     <div class="notice notice--warning" role="alert" data-session-warning>
       <p class="label notice__label">Warning</p>

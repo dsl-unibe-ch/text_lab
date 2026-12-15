@@ -51,7 +51,7 @@ Browse the icons at <https://lucide.dev/icons/>.
 ## plotly.js
 
 Chat and Visualize Data draw the data agents' interactive charts with
-plotly.js. `app.js` loads it only on a page with such a chart.
+plotly.js. `js/components/results.js` loads it only on a page with such a chart.
 
 - **The version** is the one the image's plotly.py writes its figures for
   (plotly 6.9.0 bundles plotly.js 3.7.0; see
@@ -64,7 +64,7 @@ plotly.js. `app.js` loads it only on a page with such a chart.
 - **Its style rules** (`plotly.css`): plotly.js would add them in a
   `<style>` element, which the policy blocks. It skips that when the page
   holds an element with the id `plotly.js-style-global` and the class
-  `no-inline-styles`, so `app.js` links `plotly.css` under that id first.
+  `no-inline-styles`, so `js/components/results.js` links `plotly.css` under that id first.
   The file is read from the bundle, so it matches its version:
 
   ```bash
@@ -91,7 +91,7 @@ cp "$work/package/plotly-strict.min.js" "$work/package/LICENSE" "plotly-$version
 
 ## vis-network
 
-Knowledge Graph draws its graphs with vis-network, which `app.js` loads
+Knowledge Graph draws its graphs with vis-network, which `js/pages/knowledge-graph.js` loads
 only on a page with a graph, with its style sheet.
 
 - **The version** is the one the image's Pyvis (0.3.2) embeds in the graph

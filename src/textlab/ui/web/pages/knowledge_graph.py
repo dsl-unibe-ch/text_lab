@@ -11,9 +11,9 @@ updates as jobs of that page (``knowledge_graph:<id>``).
 
 The graph is drawn in the browser by vis-network (vendored as the version
 Pyvis embeds in the downloads), from the nodes and edges that
-``service.draw_graph`` gives; ``app.js`` loads it only then. The session's
-projects are kept in ``app.state.kg_projects``; links name a project by a
-random id, never by its path.
+``service.draw_graph`` gives; ``js/pages/knowledge-graph.js`` loads it
+only then. The session's projects are kept in ``app.state.kg_projects``;
+links name a project by a random id, never by its path.
 """
 
 from __future__ import annotations

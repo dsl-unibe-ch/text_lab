@@ -2,6 +2,7 @@
 {% from "components/macros.html" import masthead, section_head, dropzone with context %}
 {% block title %}Translation{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/translation.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ static('js/pages/translation.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {% set common_codes = common_languages | map(attribute="0") | list %}

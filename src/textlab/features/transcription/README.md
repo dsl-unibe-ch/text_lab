@@ -98,7 +98,7 @@ unaligned segment). Its subtitles have one cue per passage, so a segment
 in which two people speak becomes two cues.
 
 The browser player (the web UI's `templates/transcription/result.html`
-with `static/js/app.js`) and the progress shown on a job's card belong to
+with `static/js/components/player.js`) and the progress shown on a job's card belong to
 the user interface, not to this package.
 
 ## Files written

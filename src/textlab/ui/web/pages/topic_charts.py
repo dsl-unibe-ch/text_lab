@@ -6,8 +6,9 @@ templates only place what they are given:
 
 - **LDA**, as pyLDAvis shows it (:meth:`TopicsView.ldavis`): the topics on
   a map, sized by their share of the words, beside the terms ranked by
-  relevance for the selected topic, with the lambda slider (``app.js``
-  re-ranks them); and the documents with their mixture of topics.
+  relevance for the selected topic, with the lambda slider
+  (``js/pages/topic-modeling.js`` re-ranks them); and the documents with
+  their mixture of topics.
 - **BERTopic**, as its visualizations do: the keyword scores of each
   topic, the topic map, the documents placed by meaning
   (:meth:`TopicsView.document_plot`), the hierarchy of topics
@@ -19,7 +20,7 @@ templates only place what they are given:
 
 Charts use emphasis rather than a colour per topic: everything in grey,
 the topic pointed at or chosen in the accent colour; elements of one topic
-share a ``data-region``, which ``app.js`` marks together.
+share a ``data-region``, which ``js/components/regions.js`` marks together.
 """
 
 from __future__ import annotations
@@ -400,7 +401,8 @@ class LdaVis:
         legend_text_x: Where the legend's labels start.
         terms_shown: How many terms a list shows.
         lambda_: The relevance weight the lists start with.
-        radius: The bubbles' largest radius, for ``app.js``.
+        radius: The bubbles' largest radius, for
+            ``js/pages/topic-modeling.js``.
     """
 
     topics: tuple[LdaTopic, ...]
@@ -965,8 +967,8 @@ def rank_terms(
 
     Terms are ranked by relevance at :data:`LDAVIS_LAMBDA` (by probability
     alone); the first :data:`LDAVIS_TERMS` are shown, with bars scaled to
-    the largest overall frequency among them. ``app.js`` re-ranks and
-    re-scales them when lambda changes.
+    the largest overall frequency among them. ``js/pages/topic-modeling.js``
+    re-ranks and re-scales them when lambda changes.
 
     Args:
         rows: ``[term, frequency in the topic, frequency, log probability,

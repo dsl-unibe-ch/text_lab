@@ -1,6 +1,6 @@
 {#- The side panel: the session's conversations, how much of the model's
   context the next message uses, the downloads and deleting the
-  conversation. It comes again after each reply (app.js asks for it) and
+  conversation. It comes again after each reply (js/pages/chat.js asks for it) and
   out of band with each message and file, as does the page's title. -#}
 <div class="chat-panel" id="chat-panel-body"{% if oob %} hx-swap-oob="true"{% endif %}>
   <section class="chat-panel__part" aria-labelledby="chat-conversations">

@@ -2,6 +2,7 @@
 {% from "components/macros.html" import notice with context %}
 {% block title %}Chat{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/chat.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ static('js/pages/chat.js') }}" defer></script>{% endblock %}
 {#- The disclaimer is under the message box instead. -#}
 {% block footer %}{% endblock %}
 {% block content %}
@@ -9,7 +10,7 @@
 {#- A conversation: the messages and their replies, the message box at the
   foot of the window, and beside them (behind a button on narrow screens)
   the session's conversations, how much of the model's context is used,
-  and the downloads. app.js sends with Enter, keeps the reply being
+  and the downloads. js/pages/chat.js sends with Enter, keeps the reply being
   written in view, turns Send into Stop while a reply is written, takes
   files dropped on the page, refreshes the side panel after each reply and
   draws the data agents' charts. -#}
