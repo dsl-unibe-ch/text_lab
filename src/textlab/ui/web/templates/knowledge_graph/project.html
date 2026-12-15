@@ -3,13 +3,14 @@
 {% from "knowledge_graph/macros.html" import papers_source, topic_model with context %}
 {% block title %}{{ project.name }} · Knowledge Graph{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/knowledge-graph.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ static('js/pages/knowledge-graph.js') }}" defer></script>{% endblock %}
 {% block content %}
 {#- A project (project: the page's OpenProject; data: its papers and
   topics as saved): its graph, papers and topics in tabs, the tools that
   update it, and its jobs. The graph's options post to /graph, which
   answers with the graph's panel (knowledge_graph/graph.html). They post
   a moment after a change, once the view's switch has enabled the
-  options it shows (app.js handles the change after htmx). -#}
+  options it shows (js/components/forms.js handles the change after htmx). -#}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {% set base = root ~ "/knowledge-graph/" ~ project.id %}
 {% set count = data.papers | length %}

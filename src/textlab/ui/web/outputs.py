@@ -3,8 +3,8 @@
 Everything a session made lives in its app and its workspace and is
 deleted when the Slurm job ends. The status bar therefore offers the
 outputs of all jobs at once (``templates/jobs/outputs_button.html``), and
-``static/js/app.js`` warns in the session's last minutes that they are
-about to go.
+``static/js/components/session.js`` warns in the session's last minutes
+that they are about to go.
 
 The ZIP holds one folder per finished job that lists files to download
 (:attr:`jobs.Job.has_outputs`), oldest first, named after the tool and the

@@ -15,7 +15,7 @@ them over server-sent events (:func:`events`): one stream per page, open
 only while a job waits or runs, because browsers open at most six
 connections to the portal for all its tabs (see the web UI plan). Every
 event carries the changed job cards and the job indicator as out-of-band
-fragments, which ``static/js/app.js`` swaps in with htmx.
+fragments, which ``static/js/components/jobs.js`` swaps in with htmx.
 
 Each job has a private folder in the workspace: ``inputs/`` for uploads,
 removed when the job ends, and ``outputs/`` for files to download, removed

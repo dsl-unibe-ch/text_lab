@@ -33,7 +33,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
 | `pages/` | One module per page (`home`, `transcription`, `meeting_notes`, `translation`, `ocr` with its tools `ocr_handwriting` and `ocr_huggingface` in modules of their own, `topic_modeling` with its charts in `topic_charts`, `chat`, `visualize_data`, `knowledge_graph`), and `TOOLS`, the navigation |
 | `templates/` | `base.html` (layout), `components/macros.html`, `components/player.html` (the audio player) and `components/analysis.html` (the data agents' charts and statistics), `jobs/`, one folder per page (`pages/` for Home, `transcription/`, `meeting_notes/`, `translation/`, `ocr/`, `topic_modeling/`, `chat/`, `visualize_data/`, `knowledge_graph/`) |
-| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `utilities.css`, `components/` shared by the pages, `pages/` one per page; see [Style sheets](#style-sheets)), `js/` (`app.js`, `theme.js`), `speculation-rules.json` (see [Moving between pages](#moving-between-pages)), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
+| `static/` | `css/` (`fonts.css`, `tokens.css`, `layout.css`, `utilities.css`, `components/` shared by the pages, `pages/` one per page; see [Style sheets](#style-sheets)), `js/` (`core/`, `components/` shared by the pages, `pages/` one per page, `theme.js`; see [Scripts](#scripts)), `speculation-rules.json` (see [Moving between pages](#moving-between-pages)), `vendor/` (htmx, IBM Plex fonts, Lucide icons; see its README) |
 
 ### Links
 
@@ -101,8 +101,8 @@ The work gets a `JobContext`: pass `context.report` as the service's
 return value is the job's `result`, which the result template shows.
 Uploads in `job.inputs` are deleted when the job ends.
 
-The page lists its jobs with `render_card` and sets `page_id`. `app.js`
-opens the page's event stream while one of the session's jobs waits or runs
+The page lists its jobs with `render_card` and sets `page_id`.
+`js/components/jobs.js` opens the page's event stream while one of the session's jobs waits or runs
 and swaps in the cards and the job indicator as they change (on Home also
 its list of jobs). A page whose jobs are named otherwise than by its id
 sets `stream_page`: Chat names each reply's job by its conversation
@@ -127,7 +127,7 @@ as it is written. A ledger record shows a text preview as written so far;
 Data's steps of the agents, with `every=0`, each step as it comes).
 
 Every card carries `data-version`, the job's version. When an event
-stream opens it sends every card of the page, and `app.js` leaves a card
+stream opens it sends every card of the page, and `js/components/jobs.js` leaves a card
 it has in the same version as it is (`htmx:oobBeforeSwap`), so charts are
 not drawn again and players not reset.
 
@@ -179,7 +179,7 @@ out-of-band parts, so it becomes ready when the event stream reports the
 job done.
 
 In the session's last ten minutes (`SESSION_WARNING_SECONDS` in
-`app.js`, from `SLURM_JOB_END_TIME`) the button turns red
+`js/components/session.js`, from `SLURM_JOB_END_TIME`) the button turns red
 (`.statusbar.is-closing`) and a warning (the template `#session-warning` in
 `base.html`) says that the session is about to end, with the download if
 there is something to download. Once dismissed it stays away in that tab
@@ -207,7 +207,7 @@ the conversation in a column of its own in the middle (`--chat-width`),
 the side panel the height of the window against the right edge (below
 1280px it slides in behind a button).
 
-`app.js` sends with Enter (Shift+Enter for a new line), grows the message
+`js/pages/chat.js` sends with Enter (Shift+Enter for a new line), grows the message
 box, turns Send into Stop while a reply is active, attaches files dropped
 anywhere on the page, keeps a thinking or steps box open across updates if
 the reader opened it (`details[data-keep-open]`, on any page), adds Copy to
@@ -226,7 +226,7 @@ charts are not drawn again. The page leaves out the layout's footer
 The data agents' charts and statistics are drawn by the macros of
 `components/analysis.html`, here and in Visualize Data. Interactive charts
 are Plotly figures, offered as the job's files (`chart-<n>.json`, not
-listed) and drawn by `app.js` with the vendored plotly.js (`static/vendor/plotly-3.7.0/`, the strict
+listed) and drawn by `js/components/results.js` with the vendored plotly.js (`static/vendor/plotly-3.7.0/`, the strict
 bundle, loaded only on a page with such a chart). Its style rules come
 from `plotly.css`, linked as `#plotly.js-style-global.no-inline-styles`,
 since plotly.js's own `<style>` element would be blocked; see
@@ -241,7 +241,7 @@ own readers (`service.preview_table`), and its columns come back as a
 table to tick, with the type the agents will give each, how full it is,
 its distinct values and what they are like; the first rows are in a
 second tab. *All* and *None* tick or clear the columns, and a count
-follows (`data-check`, `data-check-count` in `app.js`). Requests that name
+follows (`data-check`, `data-check-count` in `js/components/forms.js`). Requests that name
 the table's columns (`service.example_requests`) come back out of band
 into the request step, as buttons that fill the request box
 (`data-fill`). All columns ticked, or none, means the whole table. A new
@@ -287,9 +287,9 @@ from the nodes, edges and options of `service.draw_graph`; Pyvis's own
 page uses inline scripts, which the Content Security Policy blocks, and
 stays the download. The graph's options post to `/<id>/graph` a moment
 after a change (`hx-trigger="change delay:150ms"`: htmx handles a change
-before `app.js` enables the options the view's switch shows), which keeps
+before `js/components/forms.js` enables the options the view's switch shows), which keeps
 the last few views (`GRAPHS_KEPT`) under random keys and answers with the
-panel; `app.js` fetches the view's JSON (`/graphs/<key>.json`), draws it in
+panel; `js/pages/knowledge-graph.js` fetches the view's JSON (`/graphs/<key>.json`), draws it in
 the page's type and ink (again when the theme changes), shows the layout's
 progress, fits it to the view on request, and in the whole collection
 brings out a clicked node's neighbours. The key's colours are those
@@ -299,7 +299,7 @@ them the same.
 ### Errors
 
 Raise `HTTPException` or `uploads.UploadError` with a message for the user.
-For htmx requests the answer is a notice that `app.js` puts into the page;
+For htmx requests the answer is a notice that `js/core/notices.js` puts into the page;
 otherwise an error page. Unexpected exceptions are logged with an error id,
 which the user sees.
 
@@ -312,9 +312,9 @@ Checked by `tests/test_rules.py`:
   `service.name`, or under another name such as
   `from textlab.features.transcription import service as transcription`).
 - No inline scripts, event handlers or styles in templates: the Content
-  Security Policy blocks them. Behaviour goes into `static/js/app.js`,
-  wired through `data-` attributes; sizes and colours into the style
-  sheets.
+  Security Policy blocks them. Behaviour goes into the scripts in
+  `static/js/` (see [Scripts](#scripts)), wired through `data-`
+  attributes; sizes and colours into the style sheets.
 - No emojis. Icons come from `static/vendor/lucide/` through
   `icon("name")`; a test fails for an icon that is not vendored, or one
   vendored but unused.
@@ -370,7 +370,7 @@ Within a file, styles follow these rules (some checked by tests):
 
 - Class names follow BEM: a block (`record`), its elements
   (`record__title`) and modifiers (`record--failed`); state classes that
-  `app.js` sets begin with `is-` (`is-playing`).
+  the scripts set begin with `is-` (`is-playing`).
 - Each class is styled in one section only: a section starts with
   `/* ---- Title ---- */`, and its title is unique across the files.
 - Selectors stay flat: classes, no IDs. `!important` only in the base
@@ -379,13 +379,53 @@ Within a file, styles follow these rules (some checked by tests):
 - Values come from the tokens; a raw colour or size needs a reason.
 - A comment above a rule says what it is for when the name does not.
 
+### Scripts
+
+`static/js/` is laid out like `static/css/`: plain scripts, no build step
+and no modules, each a function that runs once and wires itself through
+`data-` attributes and listeners on the document.
+
+| File | What it holds | Loaded by |
+|---|---|---|
+| `theme.js` | Applies the kept colour theme before the page is drawn | `partials/head.html`, without `defer` |
+| `core/textlab.js` | The namespace `window.TextLab` the others share: `root`, `calm`, `fileSize`, `duration`, `onInit`, `onStart` | `base.html`, first |
+| `core/notices.js` | Notices: errors of htmx requests, `TextLab.showNotice` and `showError` | `base.html` |
+| `components/*.js` | One file per shared behaviour: `jobs.js` (the event stream, running times), `session.js` (time left), `forms.js`, `tabs.js`, `copy.js`, `player.js` (the audio player), `regions.js`, `results.js` (the data agents' charts) and so on | `base.html` |
+| `pages/*.js` | One file per page (`chat.js`, `translation.js`, ...): what only that page's templates use | that page's template, in the block `scripts` |
+| `core/start.js` | Runs the `onInit` functions on the page, then the `onStart` ones, and the `onInit` ones again on what htmx puts into the page | `base.html`, last |
+
+Where a behaviour goes:
+
+- What only one page's templates use goes into that page's script,
+  `pages/<page>.js`, linked from its page template:
+
+  ```jinja
+  {% block scripts %}<script src="{{ static('js/pages/my-page.js') }}" defer></script>{% endblock %}
+  ```
+
+- What two pages use, or a shared template (`base.html`, `components/`,
+  `jobs/`), goes into a script in `components/`, linked in `base.html`.
+- A script that sets up new content registers with `TextLab.onInit(fn)`:
+  `fn(scope)` runs on the document, and on every element htmx puts into
+  the page. One-off set-up goes into `TextLab.onStart(fn)`.
+- Scripts do not call each other's functions, apart from the few that
+  `TextLab` names. Where one acts on another's changes, it listens to an
+  event on the document: `textlab:theme` (the colour theme changed) or
+  `textlab:beforeupdate` and `textlab:update` (around an update of the
+  job stream; Chat follows its reply with them).
+
+All are loaded with `defer`, so they run in the order of their links once
+the page is read. Each is linked with `static()`, which gives it its own
+version, so browsers cache it until it changes. A test checks that every
+script is linked where it belongs.
+
 ### The audio player
 
 The macros in `templates/components/player.html` make a player: `controls`
 (an `<audio>` element that loads the job's MP3 only when played, the time,
 a waveform of levels measured on the server) and `transcript` (passages,
 `.turn`, and words, `.w`, with their times in `data-s` and `data-e`). Put
-both inside one element with `data-player`. `app.js` marks the passage and
+both inside one element with `data-player`. `js/components/player.js` marks the passage and
 word being spoken, keeps the passage in view, plays from any element with
 `data-seek` inside it (a time, a word, a citation in Meeting Notes' summary)
 and treats the waveform as a slider. Transcription puts the player in a
@@ -398,11 +438,12 @@ it for a form (`editor`), and Save or Cancel swap it back
 (`templates/transcription/passage.html`; Save also sends the result's
 facts and Text tab out of band). The form carries a tag of the text it was
 opened with, so a save from a stale tab is refused (409) instead of undoing
-a correction made elsewhere. `app.js` reads the passages and words again
+a correction made elsewhere. `js/components/player.js` reads the passages and words again
 after such a swap, does not scroll the transcript while a passage is being
 corrected, saves on Enter and cancels on Escape.
 
-Without a recording, Meeting Notes' citations carry `data-goto`: `app.js`
+Without a recording, Meeting Notes' citations carry `data-goto`:
+`js/pages/meeting-notes.js`
 selects the tab of the transcript line with that `data-line` in the same
 result and marks it.
 
@@ -413,7 +454,7 @@ over the image, its `viewBox` the image's size in pixels, one `<rect>` per
 region (attributes, not styles, so the Content Security Policy allows
 them), coloured by type through the `rt-<type>` classes and the
 `--region-*` tokens. An outline and the block of its text share a
-`data-region`; `app.js` marks both while either is pointed at, and a click
+`data-region`; `js/components/regions.js` marks both while either is pointed at, and a click
 on an outline brings its text into view. Pages show one at a time in a
 `data-pager`, with the bar of `ocr/macros.html`. Page images and figures
 are job files (`listed=False`).
@@ -447,7 +488,7 @@ Policy does not allow; they stay in the download. Each algorithm is drawn
 as its own library draws it (`templates/topic_modeling/view_<algorithm>.html`
 with the parts in `parts/`): LDA as pyLDAvis (a bubble map beside the
 chosen topic's terms, ranked by relevance with the lambda slider, which
-`app.js` re-ranks), BERTopic with its keyword bar charts, topic map,
+`js/pages/topic-modeling.js` re-ranks), BERTopic with its keyword bar charts, topic map,
 document map, hierarchy, heatmap and topics over time, Top2Vec with word
 clouds and sizes. `pages/topic_charts.py` works out the geometry
 (`TopicsView`), so the templates only place it; bars are SVG `<rect>`s of
@@ -455,7 +496,7 @@ the width given, as style attributes are not allowed.
 
 The charts use emphasis, not a colour per topic: everything in grey, the
 topic pointed at or chosen in the accent. Marks of one topic share a
-`data-region` across the charts and lists, which `app.js` marks together;
+`data-region` across the charts and lists, which `js/components/regions.js` marks together;
 `:has()` fades the rest. The muted grey for reference marks (`--ink-4`)
 was checked with the data-viz validator: 3:1 on the sheet and apart from
 the accent with colour-vision deficiency, in both themes.

@@ -3,7 +3,7 @@
  * status bar on top, the content and the footer.
  *
  * Wide screens show the index beside the content; below 960px it slides
- * in from the left behind the Menu button (js/app.js).
+ * in from the left behind the Menu button (js/components/nav.js).
  */
 
 /* ---- Base ------------------------------------------------------------- */
@@ -408,7 +408,7 @@ code {
 
 /* The session's outputs: framed, as the one action in the bar that keeps
    work. Without a finished job it is shown but cannot be used; in the
-   session's last minutes (.is-closing, set by js/app.js) it turns red. */
+   session's last minutes (.is-closing, set by js/components/session.js) it turns red. */
 .statusbar__outputs {
   padding: var(--space-1) var(--space-3);
   border: var(--hairline) solid var(--ink-3);

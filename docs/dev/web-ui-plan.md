@@ -67,7 +67,7 @@ src/textlab/ui/
     ├── templates/     # Jinja2: base layout, components, one folder per page
     ├── static/
     │   ├── css/       # tokens, layout; components/ shared, pages/ one per page
-    │   ├── js/        # app.js (live updates, forms), theme.js
+    │   ├── js/        # core/, components/, pages/ (live updates, forms), theme.js
     │   └── vendor/    # htmx, icons, later plotly.js (pinned)
     ├── tests/
     └── README.md      # how a page is built
@@ -86,7 +86,7 @@ src/textlab/ui/
    a job card for the page's result area.
 3. The page follows its jobs over server-sent events (SSE), in one stream
    for all of them (`/events?page=<id>`; [phase 0](#phase-0-results) shows
-   why). `static/js/app.js` opens it while one of the session's jobs waits
+   why). `static/js/components/jobs.js` opens it while one of the session's jobs waits
    or runs, and closes it when the server says that none does. Each event
    carries the changed job cards and the job indicator as out-of-band
    fragments; the card of a finished job holds its result.
@@ -147,7 +147,7 @@ Rules, checked by tests (`ui/web/tests/test_rules.py`):
   version, source and licence in `static/vendor/README.md`. Browsers fetch
   nothing from outside the cluster. htmx's SSE extension is not used: the
   page's one stream opens and closes with the session's active jobs, which
-  a few lines of `app.js` handle.
+  a few lines of `static/js/components/jobs.js` handle.
 - **Mockups first.** Static mockups of Home and Transcription are agreed
   before the pilot pages are built.
 

@@ -1,7 +1,8 @@
 /*
  * Applies the colour theme the user picked before the page is drawn, so
  * a dark page does not flash light first. Loaded in <head> without
- * "defer" for that reason; app.js has the switch itself.
+ * "defer" for that reason; components/theme-switch.js has the
+ * switch itself.
  */
 (function () {
   "use strict";

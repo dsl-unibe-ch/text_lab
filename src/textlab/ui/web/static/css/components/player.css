@@ -38,7 +38,7 @@
   color: var(--on-red);
 }
 
-/* The button shows play or pause; app.js sets is-playing on the player. */
+/* The button shows play or pause; js/components/player.js sets is-playing on the player. */
 .player__icon-pause,
 .is-playing .player__icon-play {
   display: none;

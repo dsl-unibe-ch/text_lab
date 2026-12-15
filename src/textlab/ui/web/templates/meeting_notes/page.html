@@ -2,6 +2,7 @@
 {% from "components/macros.html" import masthead, notice, section_head, dropzone with context %}
 {% block title %}Meeting Notes{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/meeting-notes.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ static('js/pages/meeting-notes.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
 {{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/meeting_notes/") }}

@@ -1,7 +1,7 @@
 /*
  * Boxes: outlined regions drawn over a picture or a chart, such as OCR's
  * text regions and Topic Modeling's topic map. Each sets --region to its
- * colour; app.js marks a box and its text with is-linked. A shared
+ * colour; js/components/regions.js marks a box and its text with is-linked. A shared
  * component: head.html loads it on every page.
  */
 

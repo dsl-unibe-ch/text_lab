@@ -1,10 +1,10 @@
 {#- A job as a record: its status, what it works on, when, its result.
 
   The record is replaced whenever the job changes, from the page's event
-  stream (oob: out of band) or as the answer to Cancel; app.js leaves a
+  stream (oob: out of band) or as the answer to Cancel; js/components/jobs.js leaves a
   record of the same data-version as it is, so a chart or a player in it
   is not drawn again. While the job is active the record carries
-  data-job-active, which keeps the page's stream open (app.js). A running
+  data-job-active, which keeps the page's stream open (js/components/jobs.js). A running
   job's preview is text written so far, or what the job's preview_template
   shows. A page can say what a cancelled job kept (page_data's
   "cancelled"). -#}

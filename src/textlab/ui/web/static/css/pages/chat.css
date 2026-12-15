@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--chat-panel-width);
   align-items: start;
-  /* app.js keeps the reply being written in view; the browser's own
+  /* js/pages/chat.js keeps the reply being written in view; the browser's own
      anchoring of the scroll position would work against it. */
   overflow-anchor: none;
 }

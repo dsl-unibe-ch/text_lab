@@ -2,7 +2,7 @@
   distance map, each topic a bubble whose area is its share of the words;
   right, the terms of the chosen topic ranked by relevance, the grey bar
   each term's overall frequency, the red one its estimated frequency in
-  the topic. app.js chooses a topic (bubble, list or arrows), re-ranks the
+  the topic. js/pages/topic-modeling.js chooses a topic (bubble, list or arrows), re-ranks the
   terms when lambda changes, and sizes the bubbles by how a term pointed at
   spreads over the topics. Without a topic, the most salient terms. -#}
 {% set vis = view.ldavis(job.id) %}

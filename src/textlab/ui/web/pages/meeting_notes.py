@@ -872,7 +872,7 @@ def source_link(segment: service.Segment, *, playable: bool) -> Markup:
     Returns:
         A button that plays it from its start, or one that shows its line
         in the transcript (``data-goto``: the element with that
-        ``data-line`` in the same result, see ``app.js``).
+        ``data-line`` in the same result, see ``js/pages/meeting-notes.js``).
     """
     label = escape(service.segment_label(segment))
     quote = escape(segment.text[:120])

@@ -30,7 +30,8 @@ TEMPLATES_DIR = HERE / "templates"
 STATIC_DIR = HERE / "static"
 ICONS_DIR = STATIC_DIR / "vendor" / "lucide"
 
-#: Response header that marks an error notice for ``static/js/app.js``.
+#: Response header that marks an error notice for
+#: ``static/js/core/notices.js``.
 NOTICE_HEADER = "X-Textlab-Notice"
 
 #: The speculation rules every page names in its ``Speculation-Rules``

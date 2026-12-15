@@ -61,7 +61,7 @@ def test_the_current_page_is_marked_in_the_navigation(client):
 
 
 def test_security_headers_are_sent(client):
-    for path in ("/", "/login", "/nowhere", "/static/js/app.js"):
+    for path in ("/", "/login", "/nowhere", "/static/js/core/textlab.js"):
         response = client.get(f"{BASE}{path}")
         for name in ("Content-Security-Policy", "X-Content-Type-Options"):
             assert response.headers[name] == SECURITY_HEADERS[name], path
@@ -72,9 +72,9 @@ def test_security_headers_are_sent(client):
 
 def test_pages_are_not_cached_but_versioned_files_are(client):
     assert client.get(f"{BASE}/").headers["cache-control"] == "no-store"
-    versioned = client.get(f"{BASE}/static/js/app.js?v=1")
+    versioned = client.get(f"{BASE}/static/js/core/textlab.js?v=1")
     assert "immutable" in versioned.headers["cache-control"]
-    plain = client.get(f"{BASE}/static/js/app.js")
+    plain = client.get(f"{BASE}/static/js/core/textlab.js")
     assert plain.headers["cache-control"] == "no-cache"
     # Vendored files carry their release in their path.
     font = client.get(
