@@ -97,7 +97,7 @@ The defaults suit a first run. Change a few at a time and compare.
   larger finds fewer, broader ones.
 - **Outliers**: a lower *Outlier sensitivity* leaves fewer documents as
   outliers; *Give every outlier the topic it is closest to* leaves none.
-- **Language model**: after the language (the default), English
+- **Language model**: following the language of the texts (the default), English
   (`all-MiniLM-L6-v2`, reads up to 256 tokens of a document),
   multilingual (`paraphrase-multilingual-MiniLM-L12-v2`, 128 tokens), or
   another sentence-transformers model from Hugging Face, downloaded into

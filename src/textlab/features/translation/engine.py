@@ -96,37 +96,27 @@ BACKENDS: dict[str, Backend] = {
         "nllb",
         "facebook/nllb-200-3.3B",
         title="NLLB-200, 3.3B",
-        description=(
-            "Better translations than the 600M model; slower, and it needs "
-            "a GPU with much memory."
-        ),
+        description="Better, but slower. Needs a GPU with much memory.",
     ),
     "madlad-3b": Backend(
         "MADLAD-400 (3B, strong on low-resource languages)",
         "madlad",
         "google/madlad400-3b-mt",
         title="MADLAD-400, 3B",
-        description="Strong on languages with little written text online.",
+        description="For languages with little written text online.",
     ),
     "opus-mt": Backend(
         "OPUS-MT / MarianMT (small, bilingual per pair)",
         "opus-mt",
         title="OPUS-MT",
-        description=(
-            "Small and fast models, one per language pair; not every pair "
-            "has one."
-        ),
+        description="Small and fast. Not every language pair has a model.",
     ),
     "ollama": Backend(
         "LLM (Ollama) - prompt-based, good for dialects",
         "ollama",
         formality=True,
         title="Language model",
-        description=(
-            "A large language model on this session's Ollama server: "
-            "slower, good with dialects, and it can write formally or "
-            "informally."
-        ),
+        description="Good with dialects, formal or informal. Slower.",
     ),
 }
 

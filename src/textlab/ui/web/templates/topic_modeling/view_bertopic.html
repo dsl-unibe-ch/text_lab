@@ -2,6 +2,7 @@
   scores, the topic map, the documents placed by meaning, the hierarchy of
   topics, the similarity heatmap and, if asked for, the topics over time;
   and the scores. Expects view, job and topics. -#}
+{% from "components/macros.html" import help %}
 {% from "topic_modeling/macros.html" import tab, panel %}
 {% set heatmap = view.heatmap(job.id) %}
 {% set tree = view.dendrogram(job.id) %}
@@ -19,7 +20,9 @@
   </div>
   {% call panel(job.id, "topics", first=true) %}
   {% include "topic_modeling/parts/topic_bars.html" %}
-  <p class="muted">Each bar is a word's c-TF-IDF score, as BERTopic weighs it, relative to the topic's first word. The size counts the documents in the topic.</p>
+  {% call help("Topics", "topic_modeling/#bertopic-with-bertopics-charts", label="How to read this") %}
+  <p>Each bar is a word's c-TF-IDF score, as BERTopic weighs it, relative to the topic's first word. The size counts the documents in the topic.</p>
+  {% endcall %}
   {% endcall %}
   {% if overview.positions %}{% call panel(job.id, "map") %}{% include "topic_modeling/parts/topic_map.html" %}{% endcall %}{% endif %}
   {% if plot %}{% call panel(job.id, "documents") %}{% include "topic_modeling/parts/documents.html" %}{% endcall %}{% endif %}

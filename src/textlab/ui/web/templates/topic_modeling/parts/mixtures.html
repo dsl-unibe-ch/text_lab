@@ -1,6 +1,7 @@
 {#- LDA's documents: under each topic, the documents most about it, each
   with its mixture of topics as a thin bar (the topic it is listed under
   in the accent, the others in two greys) and in words beside it. -#}
+{% from "components/macros.html" import help %}
 <ol class="mixtures">
   {% for topic in topics %}
   <li class="mixtures__topic" data-region="{{ topic.region }}">
@@ -26,4 +27,6 @@
   </li>
   {% endfor %}
 </ol>
-<p class="muted">LDA gives every document a mix of topics. Listed under each topic are the documents with the largest share of it; their bars show their whole mix, topics under 5% together as "Other topics".</p>
+{% call help("Documents", "topic_modeling/#lda-as-pyldavis-shows-it", label="How to read this") %}
+<p>LDA gives every document a mix of topics. Listed under each topic are the documents with the largest share of it. Their bars show their whole mix, topics under 5% together as "Other topics".</p>
+{% endcall %}

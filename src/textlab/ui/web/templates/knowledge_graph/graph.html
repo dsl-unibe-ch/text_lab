@@ -24,5 +24,5 @@
   <div class="graph-view__canvas" data-graph="{{ link }}.json" data-vis="{{ static('vendor/vis-network-9.1.2/vis-network.min.js') }}" data-vis-css="{{ static('vendor/vis-network-9.1.2/vis-network.min.css') }}"{% if whole %} data-graph-focus{% endif %} role="img" aria-label="The graph of {{ project.name }}: {{ view.nodes }} nodes and {{ view.edges }} connections"></div>
   <p class="graph-view__status" data-graph-status>Drawing the graph</p>
 </div>
-<p class="field__help">Point at a node for its details; drag the background to move, scroll to zoom, or drag a node to place it.{% if whole %} Click a node to bring out its direct connections; click empty space to see all again.{% endif %}</p>
+<p class="field__help">Drag to move, scroll to zoom, point at a node for details{% if whole %}, click it for its connections{% endif %}.</p>
 {% endif %}

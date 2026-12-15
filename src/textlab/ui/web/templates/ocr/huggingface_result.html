@@ -44,6 +44,6 @@
   <div class="stack">
     <h4 class="label">Model used, for citation</h4>
     {{ spec([("Model", run.model.citation()), ("Prompt", run.prompt or "(none)")], mono=true) }}
-    <p class="muted"><a href="{{ run.model.url }}" target="_blank" rel="noopener noreferrer">The model's page on Hugging Face {{ icon("arrow-up-right", size="sm") }}</a>. A model can leave out or invent text: check it against the page. The same is in <code>model_used.txt</code> in the Everything download.</p>
+    <p class="muted"><a href="{{ run.model.url }}" target="_blank" rel="noopener noreferrer">The model's page on Hugging Face {{ icon("arrow-up-right", size="sm") }}</a>. Check the text against the page: a model can leave out or invent text.</p>
   </div>
 </div>

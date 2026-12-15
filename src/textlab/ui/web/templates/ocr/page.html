@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, dropzone, notice with context %}
+{% from "components/macros.html" import masthead, help, section_head, dropzone, notice with context %}
 {% block title %}OCR{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/ocr.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/ocr.js') }}" defer></script>{% endblock %}
@@ -24,7 +24,10 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Document</h2>
-          <p class="step__hint">Pages with their own text are read from it; scans and photos are read by a recognition model. A ZIP is read as a batch, with the model loaded once for all its files.</p>
+          {% call help("Document", "ocr/#how-it-reads") %}
+          <p>Pages with their own text are read from it. Scans and photos are read by a recognition model, in 109 languages.</p>
+          <p>A ZIP is read as a batch, which is faster than the files one by one.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ dropzone("file", "Drop a document here", formats, accept=accept) }}
@@ -34,36 +37,39 @@
         <div>
           <span class="label step__num">02</span>
           <h2 class="step__title">Options</h2>
-          <p class="step__hint">The defaults are the fastest: only pages without their own text go to the model.</p>
+          {% call help("Options", "ocr/#options") %}
+          <p><strong>Searchable PDF</strong> adds an invisible layer of the text to the original pages. Its language only helps place the words; the text is read without it.</p>
+          <p><strong>Highest quality</strong> sends every page through the recognition model, also pages with their own text.</p>
+          <p><strong>Describe figures</strong> adds generated descriptions, which are not part of the document.</p>
+          {% endcall %}
         </div>
         <div class="step__body options">
           <div class="option">
             <input class="checkbox" type="checkbox" id="searchable-pdf" name="searchable_pdf" value="1" checked data-reveal="searchable-more" aria-describedby="searchable-text">
             <label class="option__title" for="searchable-pdf">Searchable PDF</label>
-            <p class="option__text" id="searchable-text">The original pages with an invisible layer of the text, so you can search, select and copy it. Adds a pass per page that places each word.</p>
+            <p class="option__text" id="searchable-text">The original pages, with text you can search and copy.</p>
             <div class="option__more" id="searchable-more">
               <div class="field">
                 <label class="field__label" for="ocr-lang">Language, for placing the words</label>
                 <div class="select-wrap">
-                  <select class="select" id="ocr-lang" name="ocr_lang" aria-describedby="ocr-lang-help">
+                  <select class="select" id="ocr-lang" name="ocr_lang">
                     <option value="auto" selected>Detect page by page</option>
                     {% for name, code in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
                   </select>
                   {{ icon("chevron-down", size="sm") }}
                 </div>
-                <p class="field__help" id="ocr-lang-help">The recognition reads 109 languages by itself and needs no choice. This only helps place each word in the searchable PDF, with the languages installed for that; for other languages keep Detect, and the words are placed a little less precisely.</p>
               </div>
             </div>
           </div>
           <div class="option">
             <input class="checkbox" type="checkbox" id="highest-quality" name="highest_quality" value="1" aria-describedby="quality-text">
             <label class="option__title" for="highest-quality">Highest quality</label>
-            <p class="option__text" id="quality-text">Every page goes through the recognition model, also pages with their own text. Best for forms and complex layouts; slower. Pages with equations go to the model anyway.</p>
+            <p class="option__text" id="quality-text">For forms and complex layouts. Slower.</p>
           </div>
           <div class="option">
             <input class="checkbox" type="checkbox" id="describe-images" name="describe_images" value="1" aria-describedby="describe-text">
             <label class="option__title" for="describe-images">Describe figures</label>
-            <p class="option__text" id="describe-text">A vision model describes each figure and reads the text in it. Its descriptions are generated, not part of the document. Loading it takes about a minute.</p>
+            <p class="option__text" id="describe-text">A vision model describes each figure.</p>
           </div>
         </div>
       </li>
@@ -75,7 +81,7 @@
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">Runs in the background: you can leave this page and come back. A page takes from a second to about a minute.</p>
+      <p class="sheet__note">You can leave this page while it runs.</p>
       <button class="btn btn--primary btn--lg" type="submit">Read the document {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
@@ -93,7 +99,9 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Document</h2>
-          <p class="step__hint">Every page is read by the engine, also pages with their own text. A ZIP is read as a batch, with the engine loaded once for all its files.</p>
+          {% call help("Document", "ocr/#choose-an-engine") %}
+          <p>Every page is read by the engine, also pages with their own text. A ZIP is read as a batch.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ dropzone("file", "Drop a document here", formats, accept=accept, id="engine-file") }}
@@ -103,7 +111,9 @@
         <div>
           <span class="label step__num">02</span>
           <h2 class="step__title">Engine</h2>
-          <p class="step__hint">Each engine gives the text page by page, without the layout, tables and figures of Standard. Choose one to compare, or for a document Standard reads poorly.</p>
+          {% call help("Engine", "ocr/#choose-an-engine") %}
+          <p>Choose an engine to compare, or for a document Standard reads poorly. It gives the text page by page, without the layout, tables and figures of Standard.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           <fieldset class="field">
@@ -124,7 +134,6 @@
         <div>
           <span class="label step__num">03</span>
           <h2 class="step__title">Settings</h2>
-          <p class="step__hint">What the chosen engine needs to know.</p>
         </div>
         <div class="step__body">
           {% for engine in engines %}
@@ -133,12 +142,11 @@
             <div class="field">
               <label class="field__label" for="engine-language-{{ engine.slug }}">Language of the document</label>
               <div class="select-wrap">
-                <select class="select" id="engine-language-{{ engine.slug }}" name="{{ engine.language_field }}" aria-describedby="engine-language-{{ engine.slug }}-help">
+                <select class="select" id="engine-language-{{ engine.slug }}" name="{{ engine.language_field }}">
                   {% for name, code in engine.languages %}<option value="{{ code }}"{% if code == engine.language %} selected{% endif %}>{{ name }}</option>{% endfor %}
                 </select>
                 {{ icon("chevron-down", size="sm") }}
               </div>
-              <p class="field__help" id="engine-language-{{ engine.slug }}-help">{{ engine.name }} offers {{ engine.languages | length }} languages and reads the one chosen, with the letters and signs of its script.</p>
             </div>
             {% elif engine.modes %}
             <fieldset class="field">
@@ -148,10 +156,9 @@
                 <label class="switcher__option"><input type="radio" name="{{ engine.mode_field }}" value="{{ mode }}"{% if loop.first %} checked{% endif %}><span>{{ mode }}</span></label>
                 {% endfor %}
               </div>
-              <p class="field__help">One kind of content per run. Tables come back as tables, with a CSV of each.</p>
             </fieldset>
             {% else %}
-            <p class="muted">{{ engine.name }} has no settings: it reads the document as it is.</p>
+            <p class="muted">{{ engine.name }} has no settings.</p>
             {% endif %}
           </div>
           {% endfor %}
@@ -165,7 +172,7 @@
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">Runs in the background: you can leave this page and come back. The engine is loaded first, which can take a minute.</p>
+      <p class="sheet__note">You can leave this page while it runs.</p>
       <button class="btn btn--primary btn--lg" type="submit"{% if not ready %} disabled{% endif %}>Read with <span id="engine-name">{{ first or "the engine" }}</span> {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
@@ -180,7 +187,9 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Document</h2>
-          <p class="step__hint">Handwritten historical German, such as Kurrent from the 19th century or medieval manuscripts. A ZIP is read as a batch, with each model loaded once.</p>
+          {% call help("Document", "ocr/#historic-handwriting") %}
+          <p>For handwritten historical German, such as Kurrent from the 19th century or medieval manuscripts. A ZIP is read as a batch.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ dropzone("file", "Drop a document here", handwriting_formats, accept=handwriting_accept, id="handwriting-file") }}
@@ -190,7 +199,11 @@
         <div>
           <span class="label step__num">02</span>
           <h2 class="step__title">Model</h2>
-          <p class="step__hint">The lines of each page are found first ({{ line_detector }}), then read one by one. Choose the model trained on material closest to your documents.</p>
+          {% call help("Model", "ocr/#historic-handwriting") %}
+          <p>Choose the model trained on material closest to your documents. Its first use also downloads it.</p>
+          <p>The lines of each page are found first ({{ line_detector }}), then read one by one.</p>
+          {% for model in handwriting_models %}<p><strong>{{ model.label }}</strong>: {{ model.recognition }}</p>{% endfor %}
+          {% endcall %}
         </div>
         <div class="step__body">
           {% if handwriting_problem %}
@@ -204,7 +217,6 @@
                 <input class="radio" type="radio" name="model" value="{{ model.key }}"{% if loop.first %} checked{% endif %}>
                 <span class="choice__title">{{ model.label }}</span>
                 <span class="choice__text">{{ model.description }}</span>
-                <span class="choice__text choice__meta">{{ model.recognition }}</span>
               </label>
               {% endfor %}
             </div>
@@ -220,7 +232,7 @@
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">Runs in the background: you can leave this page and come back. Loading the models takes about a minute; the first use of a model also downloads it. Check the lines against the page, especially for unusual hands.</p>
+      <p class="sheet__note">You can leave this page while it runs.</p>
       <button class="btn btn--primary btn--lg" type="submit"{% if handwriting_problem %} disabled{% endif %}>Transcribe {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
@@ -236,7 +248,9 @@
         <div>
           <span class="label step__num">01</span>
           <h2 class="step__title">Document</h2>
-          <p class="step__hint">The model reads each page as a whole. A ZIP is read as a batch, with the model loaded once.</p>
+          {% call help("Document", "ocr/#hugging-face-model") %}
+          <p>The model reads each page as a whole. A ZIP is read as a batch.</p>
+          {% endcall %}
         </div>
         <div class="step__body">
           {{ dropzone("file", "Drop a document here", hf_formats, accept=hf_accept, id="hf-file") }}
@@ -246,13 +260,17 @@
         <div>
           <span class="label step__num">02</span>
           <h2 class="step__title">Model</h2>
-          <p class="step__hint">Any public vision-language model that Transformers reads directly (image-text-to-text), up to the size the GPU holds. Others are refused, with the reason. Check a model's license before you use its output.</p>
+          {% call help("Model", "ocr/#hugging-face-model") %}
+          <p>Any public <a href="https://huggingface.co/models?pipeline_tag=image-text-to-text" target="_blank" rel="noopener noreferrer">image-text-to-text model</a> that Transformers reads directly and the GPU can hold. Check its license before you use its output.</p>
+          <p>It is downloaded on first use, which can take several minutes. Your documents stay on the cluster.</p>
+          <p>Downloaded models are kept in <code>{{ hf_stored.folder }}</code> and count towards your storage quota.</p>
+          {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
             <label class="field__label" for="hf-repo">Hugging Face model</label>
             <input class="input" id="hf-repo" name="repo" type="text" required autocomplete="off" spellcheck="false" placeholder="{{ hf_example }}" aria-describedby="hf-repo-help">
-            <p class="field__help" id="hf-repo-help">Its name as owner/name, or the link to its page on <a href="https://huggingface.co/models?pipeline_tag=image-text-to-text" target="_blank" rel="noopener noreferrer">Hugging Face</a>. It is downloaded into your own folder on first use; your documents stay on the cluster.</p>
+            <p class="field__help" id="hf-repo-help">Its owner/name, or the link to its page.</p>
           </div>
           {% include "ocr/hf_models.html" %}
         </div>
@@ -261,18 +279,19 @@
         <div>
           <span class="label step__num">03</span>
           <h2 class="step__title">Instructions</h2>
-          <p class="step__hint">Sent with every page.</p>
+          {% call help("Instructions", "ocr/#hugging-face-model") %}
+          <p>The prompt is sent with every page. If the model's card names one, use that. Leave it empty for models that take no instruction.</p>
+          <p>A dense page needs about 1,000 to 2,000 tokens. Lower the limit if a model keeps repeating itself.</p>
+          {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
             <label class="field__label" for="hf-prompt">Prompt</label>
-            <textarea class="textarea" id="hf-prompt" name="prompt" rows="3" aria-describedby="hf-prompt-help">{{ hf_prompt }}</textarea>
-            <p class="field__help" id="hf-prompt-help">A model trained with a prompt of its own reads best with that one; its model card names it. Leave it empty for models that take no instruction.</p>
+            <textarea class="textarea" id="hf-prompt" name="prompt" rows="3">{{ hf_prompt }}</textarea>
           </div>
           <div class="field">
             <label class="field__label" for="hf-tokens">Most tokens per page</label>
-            <input class="input input--short" id="hf-tokens" name="max_new_tokens" type="number" min="1" max="{{ hf_tokens_limit }}" value="{{ hf_tokens }}" required aria-describedby="hf-tokens-help">
-            <p class="field__help" id="hf-tokens-help">The longest text the model may write for one page; a dense page needs about 1,000 to 2,000. Lower it if a model keeps repeating itself.</p>
+            <input class="input input--short" id="hf-tokens" name="max_new_tokens" type="number" min="1" max="{{ hf_tokens_limit }}" value="{{ hf_tokens }}" required>
           </div>
         </div>
       </li>
@@ -284,14 +303,14 @@
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">Runs in the background: you can leave this page and come back. The model is loaded first; its first use also downloads it, which can take several minutes for a large one. Check the text against the page: a model can leave out or invent text.</p>
+      <p class="sheet__note">You can leave this page while it runs.</p>
       <button class="btn btn--primary btn--lg" type="submit">Read with the model {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 </div>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your documents", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your documents", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

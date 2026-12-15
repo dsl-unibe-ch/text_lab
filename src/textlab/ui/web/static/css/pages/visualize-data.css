@@ -12,6 +12,10 @@
   margin-top: var(--space-4);
 }
 
+.dataset:empty {
+  margin-top: 0;
+}
+
 .dataset__head {
   display: flex;
   flex-wrap: wrap;

@@ -23,7 +23,7 @@
     <input class="input" id="{{ prefix }}-papers" name="papers" type="text" autocomplete="off" spellcheck="false" placeholder="{{ home }}/papers"
            hx-get="{{ root }}/knowledge-graph/papers-folder" hx-trigger="input changed delay:600ms, change" hx-target="#{{ prefix }}-papers-check" hx-params="papers" hx-sync="this:replace"
            aria-describedby="{{ prefix }}-papers-check">
-    <div id="{{ prefix }}-papers-check" aria-live="polite"><p class="field__help">The PDFs directly in this folder are read where they are; nothing is copied.</p></div>
+    <div id="{{ prefix }}-papers-check" aria-live="polite"></div>
   </div>
 </div>
 {% endmacro %}
@@ -39,17 +39,16 @@
   <div class="field" data-when="session">
     <label class="field__label" for="{{ prefix }}-model">Model</label>
     <div class="select-wrap">
-      <select class="select" id="{{ prefix }}-model" name="model" aria-describedby="{{ prefix }}-model-help">
+      <select class="select" id="{{ prefix }}-model" name="model">
         {% for name in options.models %}<option{% if loop.first %} selected{% endif %}>{{ name }}</option>{% endfor %}
       </select>
       {{ icon("chevron-down", size="sm") }}
     </div>
-    <p class="field__help" id="{{ prefix }}-model-help">Runs on this session's GPU ({{ options.gpu }}): the titles and abstracts stay in your session.</p>
   </div>
   <div class="field" data-when="gpustack" hidden>
     <label class="field__label" for="{{ prefix }}-key">GPUStack API key</label>
     <input class="input" id="{{ prefix }}-key" name="api_key" type="password" autocomplete="off" spellcheck="false" aria-describedby="{{ prefix }}-key-help">
-    <p class="field__help" id="{{ prefix }}-key-help">The titles and abstracts go to the University's GPUStack service, which runs {{ gpustack_model }}; they stay on University infrastructure. The key is used for this job only, and not kept.</p>
+    <p class="field__help" id="{{ prefix }}-key-help">Titles and abstracts go to the University's GPUStack service ({{ gpustack_model }}). The key is not kept.</p>
   </div>
 </div>
 {% endmacro %}

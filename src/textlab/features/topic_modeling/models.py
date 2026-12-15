@@ -77,21 +77,9 @@ _ALGORITHM_LABELS = {
 }
 
 _ALGORITHM_DESCRIPTIONS = {
-    Algorithm.BERTOPIC: (
-        "Groups the documents by meaning with a language model, then names "
-        "each group by its typical words. Finds the number of topics by "
-        "itself, and can follow topics over time."
-    ),
-    Algorithm.TOP2VEC: (
-        "Places documents and words in one space and finds where documents "
-        "gather. Finds the number of topics by itself; learns from your "
-        "texts or uses a language model."
-    ),
-    Algorithm.LDA: (
-        "The classic statistical model: each document is a mix of topics, "
-        "each topic a mix of words. Fast; you set the number of topics. "
-        "Suits longer texts best."
-    ),
+    Algorithm.BERTOPIC: "Groups documents by meaning. Suits most collections.",
+    Algorithm.TOP2VEC: "Finds where documents gather. For larger collections.",
+    Algorithm.LDA: "The classic word count model. You set the topic number.",
 }
 
 #: Human-readable names of the Top2Vec embedding backends.

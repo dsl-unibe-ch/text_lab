@@ -29,7 +29,7 @@
     <div class="tabs__panel stack" role="tabpanel" id="{{ job.id }}-listen" aria-labelledby="{{ job.id }}-tab-listen" data-player data-duration="{{ '%.2f' | format(view.duration) }}">
       {{ player.controls(job, view) }}
       {% if view.editable and view.turns %}
-      <p class="result__hint">Heard something else? Press <strong>Edit</strong> beside a passage to correct it. The downloads follow your corrections.</p>
+      <p class="result__hint">Press <strong>Edit</strong> beside a passage to correct it.</p>
       {% endif %}
       {{ player.transcript(view, edit=(root ~ "/transcription/" ~ job.id ~ "/passages/") if view.editable else "") }}
     </div>

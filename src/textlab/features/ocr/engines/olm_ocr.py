@@ -32,10 +32,7 @@ class OlmOcr(Engine):
     """OlmOCR's pipeline on one PDF."""
 
     name = "OlmOCR"
-    description = (
-        "A whole PDF to clean Markdown, with headings, lists and "
-        "equations. Made for scientific papers, mostly in English."
-    )
+    description = "Scientific papers to Markdown, mostly in English."
     markdown = True
 
     def recognize(

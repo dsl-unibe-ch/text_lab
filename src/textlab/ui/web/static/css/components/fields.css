@@ -37,7 +37,7 @@ legend {
 .field__help {
   margin: 0;
   color: var(--ink-3);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .field__error {

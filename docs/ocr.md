@@ -151,6 +151,11 @@ read one by one by the model, a handwriting recognition model of the
 Digital Humanities group of the University of Bern. Loading the models
 takes about a minute; the first use of a model also downloads it.
 
+| Model | Trained on | Character error rate |
+|---|---|---|
+| **German Kurrent, 19th century** | Mainly Swiss records, such as Federal Council minutes and parliamentary protocols | 7.7% on unseen hands (Federal Council minutes, 1848-1903) |
+| **Medieval German, 14th-17th century** | The Rats- und Richtebücher, the Bullinger correspondence, the Königsfelden charters and the AAEB collections | About 14% |
+
 **The result** shows each page beside its lines, numbered in reading
 order. Each line is outlined on the page; point at an outline or a line
 and both are marked, and click an outline to bring its line into view.

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, notice with context %}
+{% from "components/macros.html" import masthead, help, section_head, notice with context %}
 {% from "knowledge_graph/macros.html" import papers_source, topic_model with context %}
 {% block title %}{{ project.name }} · Knowledge Graph{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/knowledge-graph.css') }}">{% endblock %}
@@ -172,7 +172,9 @@
           hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
       <div class="project-tool__head">
         <h2 class="step__title">Add papers</h2>
-        <p class="step__hint">New PDFs are read; those read before are reused, and those that failed are tried again. Then every paper's topics are extracted.</p>
+        {% call help("Add papers", "knowledge_graph/#project-tools") %}
+        <p>New PDFs are read. Those read before are reused, and those that failed are tried again. Then every paper's topics are extracted.</p>
+        {% endcall %}
       </div>
       {{ papers_source("update") }}
       {{ topic_model("update") }}
@@ -184,7 +186,9 @@
           hx-post="{{ base }}/topics" hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
       <div class="project-tool__head">
         <h2 class="step__title">Extract the topics again</h2>
-        <p class="step__hint">With another model, say, or after topic extraction failed. The PDFs are not read again; the topics before stay until every paper has new ones.</p>
+        {% call help("Extract the topics again", "knowledge_graph/#project-tools") %}
+        <p>For example with another model, or after it failed. The PDFs are not read again. The topics before stay until every paper has new ones.</p>
+        {% endcall %}
       </div>
       {{ topic_model("topics") }}
       <div class="project-tool__submit"><button class="btn btn--primary" type="submit">Extract the topics {{ icon("arrow-right", size="sm") }}</button></div>
@@ -194,7 +198,9 @@
     <div class="project-tool project-tool--plain">
       <div class="project-tool__head">
         <h2 class="step__title">Rebuild the paper table</h2>
-        <p class="step__hint">From the papers read, as saved in their folders: if the table is missing or was changed. The topics stay as they are.</p>
+        {% call help("Rebuild the paper table", "knowledge_graph/#project-tools") %}
+        <p>Use it if the table is missing or was changed. It is made from the papers read, as saved in their folders. The topics stay as they are.</p>
+        {% endcall %}
       </div>
       <div class="project-tool__submit"><button class="btn" type="button" hx-post="{{ base }}/table" hx-disabled-elt="this">Rebuild the table</button></div>
     </div>
@@ -202,7 +208,7 @@
 </details>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Updates", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Updates", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

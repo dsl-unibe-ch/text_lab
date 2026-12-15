@@ -62,10 +62,7 @@ class EasyOcr(PageEngine):
     """EasyOCR, with a paragraph per detected text block."""
 
     name = "EasyOCR"
-    description = (
-        "Printed text in many languages, block by block. Quick, and good "
-        "on photos and signs; reads no tables."
-    )
+    description = "Quick. Printed text, photos and signs; no tables."
     languages = EASYOCR_LANGUAGE_MAPPING
     default_language = "English"
 

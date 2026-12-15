@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, notice, section_head, dropzone with context %}
+{% from "components/macros.html" import masthead, help, notice, section_head, dropzone with context %}
 {% block title %}Meeting Notes{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/meeting-notes.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/meeting-notes.js') }}" defer></script>{% endblock %}
@@ -27,7 +27,9 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Recording</h2>
-        <p class="step__hint">It is transcribed first, as on the Transcription page, then summarized.</p>
+        {% call help("Recording", "meeting_notes/#from-a-recording") %}
+        <p>The recording is transcribed first, as on the Transcription page, then summarized.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("recording", "Drop a recording here", audio_formats, accept=audio_accept) }}
@@ -38,7 +40,10 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Transcript</h2>
-        <p class="step__hint">The <code>_transcription.csv</code> file of a transcription keeps the speakers and times; a text file or pasted text works too.</p>
+        {% call help("Transcript", "meeting_notes/#from-a-transcript") %}
+        <p>The <code>_transcription.csv</code> file of a transcription keeps the speakers and times. A text file or pasted text works too.</p>
+        <p>Pasted text is used when no file is chosen.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("transcript", "Drop a transcript here", "CSV TSV from Transcription, or TXT", accept=transcript_accept, required=false) }}
@@ -46,8 +51,7 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
           <summary>Paste the text instead</summary>
           <div class="field">
             <label class="field__label" for="text">Transcript</label>
-            <textarea class="textarea" id="text" name="text" rows="8" placeholder="One line per passage. Lines that start with SPEAKER_00: keep their speaker." aria-describedby="text-help"></textarea>
-            <p class="field__help" id="text-help">Used when no file is chosen.</p>
+            <textarea class="textarea" id="text" name="text" rows="8" placeholder="One line per passage. Lines that start with SPEAKER_00: keep their speaker."></textarea>
           </div>
         </details>
       </div>
@@ -57,7 +61,10 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
       <div>
         <span class="label step__num">02</span>
         <h2 class="step__title">Language and speakers</h2>
-        <p class="step__hint">For the transcription.</p>
+        {% call help("Language and speakers", "meeting_notes/#from-a-recording") %}
+        <p>Detection listens to the first 30 seconds of the recording.</p>
+        <p>Giving the number of speakers makes telling them apart more reliable.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         <div class="form-grid">
@@ -72,7 +79,7 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
               </select>
               {{ icon("chevron-down", size="sm") }}
             </div>
-            <p class="field__help" id="language-help">Detection listens to the first 30 seconds. It hears Swiss German as German: choose Swiss German yourself.</p>
+            <p class="field__help" id="language-help">Choose Swiss German yourself: it is detected as German.</p>
           </div>
           <fieldset class="field">
             <legend class="field__label">Number of speakers, if you know it</legend>
@@ -95,7 +102,11 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
       <div>
         <span class="label step__num"><span data-when="audio">03</span><span data-when="transcript" hidden>02</span></span>
         <h2 class="step__title">Summary</h2>
-        <p class="step__hint">Every point cites the passages it comes from, so you can check it.</p>
+        {% call help("Summary", "meeting_notes/#the-summary") %}
+        <p>Every point cites the passages it comes from, so you can check it.</p>
+        <p>The first language model is a good start. Larger models write better summaries and take longer.</p>
+        <p><strong>As spoken</strong> writes the summary in the language of the recording or transcript.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         <fieldset class="field">
@@ -106,12 +117,11 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
           <div class="field">
             <label class="field__label" for="llm">Language model</label>
             <div class="select-wrap">
-              <select class="select" id="llm" name="llm" aria-describedby="llm-help">
+              <select class="select" id="llm" name="llm">
                 {% for model in models %}<option{% if loop.first %} selected{% endif %}>{{ model }}</option>{% endfor %}
               </select>
               {{ icon("chevron-down", size="sm") }}
             </div>
-            <p class="field__help" id="llm-help">The first is a good start. Larger models write better summaries and take longer.</p>
           </div>
           <fieldset class="field">
             <legend class="field__label">Language of the summary</legend>
@@ -119,7 +129,6 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
               <label class="switcher__option"><input type="radio" name="output_language" value="English" checked><span>English</span></label>
               <label class="switcher__option"><input type="radio" name="output_language" value="transcript"><span>As spoken</span></label>
             </div>
-            <p class="field__help">"As spoken" writes it in the language of the recording or transcript.</p>
           </fieldset>
         </div>
       </div>
@@ -132,13 +141,13 @@ stays, send <code>ollama.log</code> from the session's folder to support.</p>
   </div>
 
   <div class="sheet__submit">
-    <p class="sheet__note">Runs in the background: you can leave this page and come back. The summary appears as it is written.</p>
+    <p class="sheet__note">You can leave this page while it runs.</p>
     <button class="btn btn--primary btn--lg" type="submit"><span data-when="audio">Transcribe and summarize</span><span data-when="transcript" hidden>Summarize</span> {{ icon("arrow-right", size="sm") }}</button>
   </div>
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your notes", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your notes", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

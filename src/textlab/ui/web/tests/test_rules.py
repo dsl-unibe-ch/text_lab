@@ -6,6 +6,8 @@
   Policy would block them) and no emojis.
 - Every icon and static file a template names exists.
 - Every style sheet and script is linked where it belongs.
+- Text in view beside the controls is short, and links to the user guide
+  lead to a page and heading that exist.
 - The dark colours are the same for the system setting and the switch.
 - The vendored files are the ones checked against the registry.
 """
@@ -371,6 +373,66 @@ def test_a_page_style_sheet_styles_only_its_own_templates():
                     name,
                     root,
                 )
+
+
+#: The most characters of a line of help that is always in view.
+HELP_LIMIT = 90
+#: The classes of such lines.
+HELP_CLASSES = "field__help|option__text|choice__text|sheet__note"
+#: The user guide's folder and address.
+GUIDE = WEB.parents[3] / "docs"
+GUIDE_URL = "https://text-lab.dsl.unibe.ch/"
+
+
+@pytest.mark.parametrize("path", TEMPLATES, ids=TEMPLATE_IDS)
+def test_help_in_view_is_one_short_line(path):
+    # Users found the forms crowded with small text. What a step is about
+    # goes into the macro "help", behind an "i", or into the user guide.
+    text = re.sub(r"\{#.*?#\}", "", path.read_text(), flags=re.S)
+    for _tag, line in re.findall(
+        rf'<(p|span)\b[^>]*class="(?:{HELP_CLASSES})\b[^"]*"[^>]*>(.*?)</\1>',
+        text,
+        flags=re.S,
+    ):
+        # Alternatives of an {% if %} are lines of their own.
+        for part in re.split(r"\{%.*?%\}", line):
+            shown = re.sub(r"<[^>]+>|\{\{.*?\}\}", "", part).strip()
+            assert len(shown) <= HELP_LIMIT, shown
+
+
+def test_help_cards_are_hidden_until_they_are_opened():
+    # The browser hides a closed popover with "display: none"; a display
+    # of ours on the card would show every card at once.
+    css = (STATIC_DIR / "css" / "components" / "help.css").read_text()
+    display = [
+        selectors
+        for selectors, body in top_level_rules(css)
+        if "display:" in body and any("help__card" in s for s in selectors)
+    ]
+    assert display == [{".help__card:popover-open"}]
+
+
+def guide_headings(page):
+    """Return the anchors of a user guide page, as MkDocs makes them."""
+    anchors = {""}
+    for title in re.findall(r"^#+ (.+)$", page.read_text(), flags=re.M):
+        kept = re.sub(r"[^\w\s-]", "", title).strip().lower()
+        anchors.add(re.sub(r"[-\s]+", "-", kept))
+    return anchors
+
+
+def test_links_to_the_guide_lead_somewhere():
+    links = set()
+    for path in TEMPLATES:
+        text = path.read_text()
+        links |= set(re.findall(rf'"{GUIDE_URL}([^"{{]*)"', text))
+        links |= set(re.findall(r'call help\("[^"]+", "([^"]+)"', text))
+    assert len(links) > 10
+    for link in links:
+        name, _, anchor = link.partition("#")
+        page = GUIDE / f"{name.strip('/') or 'index'}.md"
+        assert page.is_file(), link
+        assert anchor in guide_headings(page), link
 
 
 def test_the_menu_button_is_hidden_on_wide_screens():

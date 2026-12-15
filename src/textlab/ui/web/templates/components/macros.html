@@ -32,6 +32,24 @@
 </div>
 {% endmacro %}
 
+{#- Help behind an "i", right after the title it belongs to: a button that
+  shows a card when pointed at or clicked (js/components/help.js). about
+  names the step or chart for screen readers; the call block holds a few
+  sentences; guide is the part of the user guide that says more (its path,
+  such as "ocr/#options"). Where no title stands beside it, as under a
+  chart, label puts words next to the "i". What a page says about its
+  controls goes here; only a line that keeps users from a mistake stays in
+  view. -#}
+{% macro help(about, guide="", label="") %}
+<div class="help" data-help>
+  <button class="help__toggle" type="button" data-help-toggle aria-expanded="false">{{ icon("info") }}{% if label %}<span>{{ label }}</span>{% endif %}<span class="visually-hidden">{{ ": " if label else "About: " }}{{ about }}</span></button>
+  <div class="help__card" popover="manual" data-help-card>
+    {{ caller() }}
+    {% if guide %}<p><a href="https://text-lab.dsl.unibe.ch/{{ guide }}" target="_blank" rel="noopener">More in the guide {{ icon("arrow-up-right", size="sm") }}</a></p>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
 {#- A message in the page: info, success, warning or error. The text comes
   from the call block; details (a traceback, a log line) are folded away
   with a button to copy them for a problem report. -#}

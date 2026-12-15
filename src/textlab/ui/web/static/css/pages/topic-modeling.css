@@ -12,6 +12,10 @@
   margin-top: var(--space-4);
 }
 
+.collection:empty {
+  margin-top: 0;
+}
+
 .collection__head {
   display: flex;
   flex-wrap: wrap;

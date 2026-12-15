@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, dropzone with context %}
+{% from "components/macros.html" import masthead, help, section_head, dropzone with context %}
 {% block title %}Topic Modeling{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/topic-modeling.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/topic-modeling.js') }}" defer></script>{% endblock %}
@@ -19,7 +19,11 @@
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Collection</h2>
-        <p class="step__hint">A table with one document per row, such as survey answers or articles, or a ZIP of text files, one document each. Keep other columns in the table: they stay next to each document's topic in the download.</p>
+        {% call help("Collection", "topic_modeling/#preparing-your-data") %}
+        <p>A table with one document per row, such as survey answers or articles, or a ZIP of text files, one document each.</p>
+        <p>The column with the longest texts is chosen for you. The other columns stay next to each document's topic in the download.</p>
+        <p><strong>Topics over time</strong> needs a column of dates or years, and BERTopic. Rows without a readable time are left out.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         <div hx-post="{{ root }}/topic-modeling/collection" hx-trigger="change" hx-encoding="multipart/form-data"
@@ -30,9 +34,7 @@
           <progress class="meter__bar" max="1" value="0"></progress>
           <p class="label" data-upload-progress-text>Uploading</p>
         </div>
-        <div class="collection" id="collection" aria-live="polite">
-          <p class="muted">Its columns appear here once it is read.</p>
-        </div>
+        <div class="collection" id="collection" aria-live="polite"></div>
       </div>
     </li>
 
@@ -40,7 +42,10 @@
       <div>
         <span class="label step__num">02</span>
         <h2 class="step__title">Algorithm</h2>
-        <p class="step__hint">BERTopic suits most collections. Try another to compare: topics found the same way by several are the most reliable.</p>
+        {% call help("Algorithm", "topic_modeling/#choosing-an-algorithm") %}
+        <p>BERTopic suits most collections. Try another to compare: topics that several algorithms find are the most reliable.</p>
+        <p>The language picks the common words to leave out and, for BERTopic, the language model.</p>
+        {% endcall %}
       </div>
       <div class="step__body stack">
         <fieldset class="field">
@@ -58,12 +63,11 @@
         <div class="field">
           <label class="field__label" for="language">Language of the texts</label>
           <div class="select-wrap">
-            <select class="select" id="language" name="language" aria-describedby="language-help">
+            <select class="select" id="language" name="language">
               {% for language in languages %}<option{% if loop.first %} selected{% endif %}>{{ language }}</option>{% endfor %}
             </select>
             {{ icon("chevron-down", size="sm") }}
           </div>
-          <p class="field__help" id="language-help">Picks the stopwords to leave out and, for BERTopic, the language model: English, or a multilingual one for the others.</p>
         </div>
       </div>
     </li>
@@ -72,7 +76,20 @@
       <div>
         <span class="label step__num">03</span>
         <h2 class="step__title">Settings</h2>
-        <p class="step__hint">The defaults suit a first run. Change them to compare, a few at a time.</p>
+        {% call help("Settings", "topic_modeling/#settings") %}
+        <p>The defaults suit a first run. Change a few at a time and compare.</p>
+        <div class="stack" data-when="bertopic">
+          <p><strong>By density</strong> finds the topics and leaves documents that fit none as outliers. <strong>Into a set number</strong> puts every document into a topic.</p>
+          <p><strong>Words to leave out</strong> are words of your field that would name every topic. Common words of the language are left out anyway.</p>
+        </div>
+        <div class="stack" data-when="top2vec" hidden>
+          <p>A pre-trained model knows the language. Doc2Vec learns from your texts alone and needs more of them.</p>
+          <p>If no topics are found, lower <strong>Words seen at least</strong>.</p>
+        </div>
+        <div class="stack" data-when="lda" hidden>
+          <p>LDA always gives the number of topics you set: try a few, such as 5, 10 and 20.</p>
+        </div>
+        {% endcall %}
       </div>
       <div class="step__body stack">
 
@@ -85,7 +102,6 @@
                 <label class="switcher__option"><input type="radio" name="bt_clustering" value="hdbscan" checked><span>By density (HDBSCAN)</span></label>
                 <label class="switcher__option"><input type="radio" name="bt_clustering" value="kmeans"><span>Into a set number (KMeans)</span></label>
               </div>
-              <p class="field__help">By density finds the topics and leaves documents that fit none as outliers. A set number puts every document into one of them.</p>
             </fieldset>
 
             <div class="stack" data-when="hdbscan">
@@ -100,13 +116,12 @@
                 <div class="field" data-when="set" hidden>
                   <label class="field__label" for="bt-topics">Topics</label>
                   <input class="input input--short" id="bt-topics" name="bt_topics" type="number" min="2" max="100" value="10">
-                  <p class="field__help">The topics found are merged until this many are left.</p>
                 </div>
               </div>
               <div class="field">
                 <label class="field__label" for="bt-min-size">Documents per topic, at least</label>
                 <input class="input input--short" id="bt-min-size" name="bt_min_size" type="number" min="3" max="500" value="10" aria-describedby="bt-min-size-help">
-                <p class="field__help" id="bt-min-size-help">Smaller finds more, smaller topics; larger finds fewer, broader ones.</p>
+                <p class="field__help" id="bt-min-size-help">Lower finds more, smaller topics.</p>
               </div>
               <details class="disclosure">
                 <summary>Outliers</summary>
@@ -114,7 +129,7 @@
                   <div class="field">
                     <label class="field__label" for="bt-min-samples">Outlier sensitivity</label>
                     <input class="input input--short" id="bt-min-samples" name="bt_min_samples" type="number" min="1" max="500" placeholder="as above" aria-describedby="bt-min-samples-help">
-                    <p class="field__help" id="bt-min-samples-help">Lower leaves fewer documents as outliers. Empty: the documents per topic.</p>
+                    <p class="field__help" id="bt-min-samples-help">Lower leaves fewer outliers.</p>
                   </div>
                   <label class="check"><input class="checkbox" type="checkbox" name="bt_reduce_outliers" value="1"><span>Give every outlier the topic it is closest to</span></label>
                 </div>
@@ -129,8 +144,7 @@
 
           <div class="field">
             <label class="field__label" for="bt-stopwords">Words to leave out</label>
-            <textarea class="textarea" id="bt-stopwords" name="bt_stopwords" rows="2" placeholder="patient, report, conclusion" aria-describedby="bt-stopwords-help"></textarea>
-            <p class="field__help" id="bt-stopwords-help">Separated by commas: words of your field that would name every topic. Common words of the language are left out anyway.</p>
+            <textarea class="textarea" id="bt-stopwords" name="bt_stopwords" rows="2" placeholder="patient, report, conclusion"></textarea>
           </div>
 
           <details class="disclosure" data-switch="bt_embedding">
@@ -139,10 +153,10 @@
               <fieldset class="field">
                 <legend class="visually-hidden">Language model</legend>
                 <div class="choices">
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="default" checked><span class="choice__title">After the language</span><span class="choice__text">{{ embedding_english }} for English, {{ embedding_multilingual }} for the others.</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="english"><span class="choice__title">English</span><span class="choice__text">{{ embedding_english }}: reads up to 256 tokens of each document.</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="multilingual"><span class="choice__title">Multilingual</span><span class="choice__text">{{ embedding_multilingual }}: reads up to 128 tokens of each document.</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="custom"><span class="choice__title">Another, from Hugging Face</span><span class="choice__text">A sentence-transformers model, downloaded into your own folder on first use. For long documents, one with a longer context, such as BAAI/bge-m3.</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="default" checked><span class="choice__title">Follow the language of the texts</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="english"><span class="choice__title">English</span><span class="choice__text">{{ embedding_english }}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="multilingual"><span class="choice__title">Multilingual</span><span class="choice__text">{{ embedding_multilingual }}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="custom"><span class="choice__title">Another, from Hugging Face</span><span class="choice__text">A sentence-transformers model, downloaded into your own folder</span></label>
                 </div>
               </fieldset>
               <div class="stack" data-when="custom" hidden>
@@ -150,9 +164,9 @@
                   <label class="field__label" for="bt-custom-model">Model</label>
                   <input class="input" id="bt-custom-model" name="bt_custom_model" type="text" autocomplete="off" spellcheck="false" placeholder="jinaai/jina-embeddings-v2-base-en">
                 </div>
-                <label class="check"><input class="checkbox" type="checkbox" name="bt_trust_code" value="1"><span>Let the model run code from its repository. Some long-context models need it; allow it only for repositories you trust, as the code runs under your account.</span></label>
+                <label class="check"><input class="checkbox" type="checkbox" name="bt_trust_code" value="1"><span>Let the model run code from its repository. Only for repositories you trust: it runs under your account.</span></label>
               </div>
-              <label class="check"><input class="checkbox" type="checkbox" name="bt_chunk" value="1"><span>Read long documents in pieces and average them, so the whole document shapes its topic, not only its beginning. Slower for long documents.</span></label>
+              <label class="check"><input class="checkbox" type="checkbox" name="bt_chunk" value="1"><span>Read long documents to their end, in pieces (slower)</span></label>
             </div>
           </details>
 
@@ -164,7 +178,6 @@
               <div class="field">
                 <label class="field__label" for="bt-min-df">A keyword appears in at least this many topics</label>
                 <input class="input input--short" id="bt-min-df" name="bt_min_df" type="number" min="1" max="500" value="1">
-                <p class="field__help">Keep 1 unless memory runs short on a very large vocabulary; it must not exceed the number of topics.</p>
               </div>
             </div>
           </details>
@@ -221,7 +234,6 @@
               <label class="choice"><input class="radio" type="radio" name="t2v_backend" value="{{ value }}"{% if loop.first %} checked{% endif %}><span class="choice__title">{{ label }}</span></label>
               {% endfor %}
             </div>
-            <p class="field__help">A pre-trained model knows the language; Doc2Vec learns from your texts alone and needs more of them.</p>
           </fieldset>
           <div class="form-grid">
             <div class="field">
@@ -235,11 +247,9 @@
             </div>
             <div class="field">
               <label class="field__label" for="t2v-min-count">Words seen at least</label>
-              <input class="input input--short" id="t2v-min-count" name="t2v_min_count" type="number" min="1" max="500" value="10" aria-describedby="t2v-min-count-help">
-              <p class="field__help" id="t2v-min-count-help">Rarer words are left out. Lower it for small collections, or if no topics are found.</p>
+              <input class="input input--short" id="t2v-min-count" name="t2v_min_count" type="number" min="1" max="500" value="10">
             </div>
           </div>
-          <p class="muted">Top2Vec reads the texts as they are: there are no words to leave out.</p>
         </div>
 
         {#- LDA -#}
@@ -267,26 +277,25 @@
       <div>
         <span class="label step__num">04</span>
         <h2 class="step__title">Checks</h2>
-        <p class="step__hint">Diversity and coherence are always computed.</p>
       </div>
       <div class="step__body options">
         <div class="option">
           <input class="checkbox" type="checkbox" id="stability" name="stability" value="1" aria-describedby="stability-text">
           <label class="option__title" for="stability">Check stability</label>
-          <p class="option__text" id="stability-text">Runs the model {{ stability_runs }} times with other random seeds and compares the topics. Takes about three times as long.</p>
+          <p class="option__text" id="stability-text">Runs the model {{ stability_runs }} times and compares the topics. Takes longer.</p>
         </div>
       </div>
     </li>
   </ol>
 
   <div class="sheet__submit">
-    <p class="sheet__note">Runs in the background: you can leave this page and come back. You can run the same collection again with other settings.</p>
+    <p class="sheet__note">You can leave this page while it runs.</p>
     <button class="btn btn--primary btn--lg" type="submit">Find topics {{ icon("arrow-right", size="sm") }}</button>
   </div>
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your runs", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your runs", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

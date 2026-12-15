@@ -321,6 +321,11 @@ Checked by `tests/test_rules.py`:
 - Colours, spacing and type come from the tokens in `static/css/tokens.css`,
   in light and dark.
 
+- Text that is always in view beside the controls (`field__help`,
+  `option__text`, `choice__text`, `sheet__note`) is one line of at most 90
+  characters, and links to the user guide lead to a page and heading that
+  exist (see [Text on the pages](#text-on-the-pages)).
+
 Also: no processing in routes or templates (it belongs in the service), and
 no files fetched from outside the cluster (no CDN).
 
@@ -333,6 +338,33 @@ capitals for labels (the `label` class). Forms are sheets of numbered
 steps, jobs are records in a ledger, downloads are file listings. Keep to
 these patterns, and to the tokens in `static/css/tokens.css`, rather than
 adding cards, shadows or icons.
+
+### Text on the pages
+
+Users found the first version crowded with small text, so a page shows
+controls, not explanations. Before adding a sentence, take the first of
+these that fits:
+
+1. **Nothing**, if the label, the placeholder or the control says it
+   already. Better a clearer label than a note under it.
+2. **The macro `help`** (`components/macros.html`): an "i" right after a
+   step's title, one per step, that shows a card when pointed at, tapped
+   or clicked (`js/components/help.js`). Under a chart, where no title
+   stands beside it, `label="How to read this"` puts words next to it. A
+   few sentences and a link to the part of the user guide that says more:
+
+   ```jinja
+   {% call help("Options", "ocr/#options") %}
+   <p><strong>Highest quality</strong> sends every page through the model.</p>
+   {% endcall %}
+   ```
+
+3. **One short line in view**, only where missing it costs the user
+   something: a wrong result (Swiss German is detected as German), where
+   their data goes, code that runs under their account. Also the few words
+   that tell choices apart (an engine's `description`).
+
+Details, numbers and background belong in the user guide (`docs/`).
 
 ### Style sheets
 

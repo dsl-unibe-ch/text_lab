@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/macros.html" import masthead, section_head, dropzone with context %}
+{% from "components/macros.html" import masthead, help, section_head, dropzone with context %}
 {% block title %}Transcription{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/transcription.css') }}">{% endblock %}
 {% block content %}
@@ -20,7 +20,9 @@
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Recording</h2>
-        <p class="step__hint">One audio file. Video files need their sound saved as audio first.</p>
+        {% call help("Recording", "transcription/#formats") %}
+        <p>For a video, save its sound as an audio file first.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("recording", "Drop a recording here", audio_formats, accept=audio_accept) }}
@@ -31,7 +33,9 @@
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Recordings</h2>
-        <p class="step__hint">A ZIP file. Every recording in it is transcribed with the settings below; the results come back as one ZIP.</p>
+        {% call help("Recordings", "transcription/#a-zip-of-recordings") %}
+        <p>Every recording in the ZIP is transcribed with the same settings. The results come back as one ZIP.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("archive", "Drop a ZIP file here", "ZIP of " ~ audio_formats, accept=".zip") }}
@@ -42,11 +46,15 @@
       <div>
         <span class="label step__num">01</span>
         <h2 class="step__title">Recording and transcript</h2>
-        <p class="step__hint">Listen to a recording with a transcript Text Lab made earlier, for example to check names and difficult passages. Nothing is transcribed again.</p>
+        {% call help("Recording and transcript", "transcription/#review-a-transcript") %}
+        <p>Listen to a recording beside a transcript Text Lab made earlier, and correct it. Nothing is transcribed again.</p>
+        <p>With the <code>_words.csv</code> file, each word is marked as it is spoken.</p>
+        <p>Files on the cluster are read where they are, not copied.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         {{ dropzone("review_audio", "Drop the recording here", audio_formats, accept=audio_accept, required=false) }}
-        {{ dropzone("review_transcript", "Drop the transcript here", "CSV TSV from a Text Lab transcription: the words table marks each word as it is spoken", accept=table_accept, required=false) }}
+        {{ dropzone("review_transcript", "Drop the transcript here", "CSV TSV from a Text Lab transcription", accept=table_accept, required=false) }}
         <details class="disclosure">
           <summary>Use files on the cluster instead</summary>
           <div class="form-grid">
@@ -59,7 +67,6 @@
               <input class="input" id="transcript-path" name="transcript_path" placeholder="/storage/research/..." autocomplete="off" spellcheck="false">
             </div>
           </div>
-          <p class="field__help">Full paths of files you can read. They are read where they are, not copied.</p>
         </details>
       </div>
     </li>
@@ -68,7 +75,10 @@
       <div>
         <span class="label step__num">02</span>
         <h2 class="step__title">Language and model</h2>
-        <p class="step__hint">The model follows from the language.</p>
+        {% call help("Language and model", "transcription/#options") %}
+        <p>Detection listens to the first 30 seconds of each recording.</p>
+        <p>The model follows from the language: Whisper for most, models of its own for Swiss German. To use another, give the name of a Whisper model or the full path of its folder.</p>
+        {% endcall %}
       </div>
       <div class="step__body">
         <div class="form-grid">
@@ -83,20 +93,18 @@
               </select>
               {{ icon("chevron-down", size="sm") }}
             </div>
-            <p class="field__help" id="language-help">Detection listens to the first 30 seconds of each recording. It hears Swiss German as German: choose Swiss German yourself.</p>
+            <p class="field__help" id="language-help">Choose Swiss German yourself: it is detected as German.</p>
           </div>
           <div class="field">
             <span class="field__label">Model</span>
             <p class="readout" id="model-readout" aria-live="polite">{{ default_model }}</p>
-            <p class="field__help">Whisper, for most languages; Swiss German has models of its own.</p>
           </div>
         </div>
         <details class="disclosure">
           <summary>Use another model</summary>
           <div class="field">
             <label class="field__label" for="model">Model name or folder</label>
-            <input class="input" id="model" name="model" placeholder="large-v3" autocomplete="off" spellcheck="false" aria-describedby="model-help">
-            <p class="field__help" id="model-help">A Whisper model WhisperX can load, by name or as the full path of a folder. It replaces the model above.</p>
+            <input class="input" id="model" name="model" placeholder="large-v3" autocomplete="off" spellcheck="false">
           </div>
         </details>
       </div>
@@ -106,13 +114,16 @@
       <div>
         <span class="label step__num">03</span>
         <h2 class="step__title">Options</h2>
-        <p class="step__hint">Both can stay as they are.</p>
+        {% call help("Options", "transcription/#options") %}
+        <p><strong>Skip silence first</strong> finds the speech in the recording, and only that is transcribed.</p>
+        <p><strong>Speakers</strong>: each passage is marked with who speaks. Giving their number makes this more reliable.</p>
+        {% endcall %}
       </div>
       <div class="step__body options">
         <div class="option">
           <input class="checkbox" type="checkbox" id="vad" name="vad" value="1" data-reveal="vad-more" aria-describedby="vad-text">
           <label class="option__title" for="vad">Skip silence first</label>
-          <p class="option__text" id="vad-text">Voice activity detection finds the speech, and only that is transcribed. Helps with long pauses and background noise.</p>
+          <p class="option__text" id="vad-text">For long pauses and background noise.</p>
           <div class="option__more" id="vad-more" hidden>
             <label class="field__label" for="vad-pause">Join speech across pauses up to <output for="vad-pause" data-output-of="vad-pause">{{ vad_pause[2] }}</output> s</label>
             <input class="range" type="range" id="vad-pause" name="vad_pause" min="{{ vad_pause[0] }}" max="{{ vad_pause[1] }}" step="0.05" value="{{ vad_pause[2] }}">
@@ -121,7 +132,7 @@
         <div class="option">
           <span class="option__mark" aria-hidden="true"></span>
           <p class="option__title">Speakers are told apart</p>
-          <p class="option__text">Each passage is marked with who speaks. If you know how many people speak, say so: it makes the result more reliable.</p>
+          <p class="option__text">Say how many people speak, if you know.</p>
           <div class="option__more inline-fields">
             <div class="field">
               <label class="field__label" for="min-speakers">At least</label>
@@ -143,14 +154,13 @@
   </div>
 
   <div class="sheet__submit">
-    <p class="sheet__note" data-when="one batch">Runs in the background: you can leave this page and come back.</p>
-    <p class="sheet__note" data-when="review" hidden>Opens beside the transcriptions; it does not wait for them.</p>
+    <p class="sheet__note" data-when="one batch">You can leave this page while it runs.</p>
     <button class="btn btn--primary btn--lg" type="submit"><span data-when="one batch">Transcribe</span><span data-when="review" hidden>Open in the player</span> {{ icon("arrow-right", size="sm") }}</button>
   </div>
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your transcriptions", "Kept until you remove them or the session ends", id="jobs-title") }}
+  {{ section_head("Your transcriptions", "Kept until the session ends", id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

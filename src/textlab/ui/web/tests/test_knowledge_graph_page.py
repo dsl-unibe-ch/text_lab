@@ -211,7 +211,10 @@ def test_a_folder_of_papers_is_counted(client, kg, papers, tmp_path):
     assert "No PDFs directly in this folder" in check(str(tmp_path / "empty"))
     assert "starting with / or ~" in check("papers")
     assert "There is no folder" in check(str(tmp_path / "missing"))
-    assert "nothing is copied" in check("")
+    # An empty field says nothing; the help beside "Papers" explains it.
+    assert check("").strip() == ""
+    page = client.get(f"{BASE}/knowledge-graph").text
+    assert "Nothing is copied" in page
 
 
 def test_a_project_is_built_from_an_upload(
