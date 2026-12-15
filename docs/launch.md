@@ -51,6 +51,12 @@ Each session has its own password, made when the session starts. Only you see it
 
 You stay signed in until you sign out, close the browser, or the session ends. If Text Lab asks you to sign in (for example in another browser), go back to **My Interactive Sessions** and click **Connect to Text Lab** again.
 
+## Language
+
+Text Lab is available in English, German and French. It follows the language of your browser; to choose another, click the language code (**EN**, **DE** or **FR**) in the bar at the top, or a language below the sign-in form. Text Lab remembers the choice for later sessions. The page is loaded again, so choose the language before you fill in a form or while nothing is being uploaded; jobs that are running are not affected.
+
+The German and French texts were translated by a machine and may contain mistakes; in doubt, the English version applies. What the tools report while they work, such as progress, notes and the reason of a failure, is always in English, and so are the **Models** tab and the files you download. The language of the interface does not change your results. If you find a mistake, please write to [support.dsl@unibe.ch](mailto:support.dsl@unibe.ch).
+
 ## Before the Session Ends
 
 The bar at the top of Text Lab shows when your session ends and how much time is left. When the session ends, Text Lab stops: jobs still running are cancelled, and all results and files of the session are deleted.

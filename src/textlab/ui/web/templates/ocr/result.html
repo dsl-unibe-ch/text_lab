@@ -10,10 +10,10 @@
 {% set pages = document.pages %}
 {% set files = root ~ "/jobs/" ~ job.id ~ "/files/" %}
 <div class="result ocr-result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ pages | length }} page{{ "s" if pages | length != 1 }}</li>
-    {% if document.text_layer_pages %}<li>{{ document.text_layer_pages }} read from {{ "its" if document.text_layer_pages == 1 else "their" }} text layer</li>{% endif %}
-    {% if pages | length - document.text_layer_pages %}<li>{{ pages | length - document.text_layer_pages }} read by the model</li>{% endif %}
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{% trans count=pages | length %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
+    {% if document.text_layer_pages %}<li>{% trans count=document.text_layer_pages %}{{ count }} read from its text layer{% pluralize %}{{ count }} read from their text layer{% endtrans %}</li>{% endif %}
+    {% if pages | length - document.text_layer_pages %}<li>{% trans count=pages | length - document.text_layer_pages %}{{ count }} read by the model{% endtrans %}</li>{% endif %}
     {% for count in recognized.counts[:4] %}<li>{{ count }}</li>{% endfor %}
   </ul>
 
@@ -22,11 +22,11 @@
   {% endfor %}
 
   <div class="tabs">
-    <div class="tabs__list" role="tablist" aria-label="Result of {{ job.title }}">
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-pages" aria-selected="true" aria-controls="{{ job.id }}-pages">Pages</button>
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-tables" aria-selected="false" aria-controls="{{ job.id }}-tables" tabindex="-1">Tables ({{ document.tables | length }})</button>
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-figures" aria-selected="false" aria-controls="{{ job.id }}-figures" tabindex="-1">Figures ({{ document.figures | length }})</button>
-      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-models" aria-selected="false" aria-controls="{{ job.id }}-models" tabindex="-1">Models</button>
+    <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Result of {{ title }}{% endtrans %}">
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-pages" aria-selected="true" aria-controls="{{ job.id }}-pages">{% trans %}Pages{% endtrans %}</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-tables" aria-selected="false" aria-controls="{{ job.id }}-tables" tabindex="-1">{% trans count=document.tables | length %}Tables ({{ count }}){% endtrans %}</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-figures" aria-selected="false" aria-controls="{{ job.id }}-figures" tabindex="-1">{% trans count=document.figures | length %}Figures ({{ count }}){% endtrans %}</button>
+      <button class="tabs__tab" type="button" role="tab" id="{{ job.id }}-tab-models" aria-selected="false" aria-controls="{{ job.id }}-models" tabindex="-1">{% trans %}Models{% endtrans %}</button>
     </div>
 
     <div class="tabs__panel" role="tabpanel" id="{{ job.id }}-pages" aria-labelledby="{{ job.id }}-tab-pages">
@@ -34,11 +34,11 @@
         {{ pager_bar(job.id, pages) }}
 
         {% for item in pages %}
-        <section class="ocr-page" data-pager-page="{{ loop.index0 }}" aria-label="Page {{ item.number }}"{% if not loop.first %} hidden{% endif %}>
+        <section class="ocr-page" data-pager-page="{{ loop.index0 }}" aria-label="{{ _("Page %(number)s", number=item.number) }}"{% if not loop.first %} hidden{% endif %}>
           <div class="ocr-page__scan">
             {% if item.image %}
             <div class="scan">
-              <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="Page {{ item.number }} as an image" loading="lazy">
+              <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ _("Page %(number)s as an image", number=item.number) }}" loading="lazy">
               <svg class="scan__boxes" viewBox="0 0 {{ item.width }} {{ item.height }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 {% for region in item.regions if region.box %}
                 <rect class="box rt-{{ region.type }}" x="{{ '%.1f' | format(region.box[0]) }}" y="{{ '%.1f' | format(region.box[1]) }}" width="{{ '%.1f' | format(region.box[2]) }}" height="{{ '%.1f' | format(region.box[3]) }}" data-region="{{ job.id }}-{{ region.id }}"><title>{{ recognized.label(region.type) }}</title></rect>
@@ -47,14 +47,14 @@
             </div>
             {% set kinds = recognized.types(item) %}
             {% if kinds %}
-            <ul class="legend" aria-label="Outlined on the page">
+            <ul class="legend" aria-label="{{ _("Outlined on the page") }}">
               {% for kind in kinds %}<li class="rt-{{ kind }}">{{ recognized.label(kind) }}</li>{% endfor %}
             </ul>
             {% endif %}
             {% else %}
-            <p class="muted">There is no image of this page.</p>
+            <p class="muted">{% trans %}There is no image of this page.{% endtrans %}</p>
             {% endif %}
-            <p class="label ocr-page__route">{{ "Read from its text layer" if item.text_layer else "Read by the recognition model" }}</p>
+            <p class="label ocr-page__route">{{ _("Read from its text layer") if item.text_layer else _("Read by the recognition model") }}</p>
           </div>
 
           <div class="ocr-page__text">
@@ -75,9 +75,9 @@
                   <img src="{{ files }}{{ region.image | urlencode }}" alt="{{ region.text or recognized.label(region.type) }}" loading="lazy">
                   {% if region.text %}<figcaption>{{ region.text }}</figcaption>{% endif %}
                 </figure>
-                {% if region.description %}<p class="ocr-generated"><span class="label">Generated description</span> {{ region.description }}</p>{% endif %}
+                {% if region.description %}<p class="ocr-generated"><span class="label">{% trans %}Generated description{% endtrans %}</span> {{ region.description }}</p>{% endif %}
                 {% elif region.type == "checkbox" %}
-                <p class="ocr-mark"><span class="mark mark--{{ region.mark }}" role="img" aria-label="{{ region.mark | capitalize }}"></span> {{ region.text }}</p>
+                <p class="ocr-mark"><span class="mark mark--{{ region.mark }}" role="img" aria-label="{{ region.mark | capitalize | translated }}"></span> {{ region.text }}</p>
                 {% elif region.type in ("header", "footer", "footnote", "reference") %}
                 <p class="ocr-block__small">{{ region.text }}</p>
                 {% else %}
@@ -87,7 +87,7 @@
             </div>
             {% endif %}
             {% else %}
-            <p class="muted">No text was found on this page.</p>
+            <p class="muted">{% trans %}No text was found on this page.{% endtrans %}</p>
             {% endfor %}
           </div>
         </section>
@@ -99,8 +99,8 @@
       {% for table in document.tables %}
       <div class="ocr-table-item">
         <div class="document__head">
-          <h4 class="document__name">Table {{ loop.index }} · page {{ table.page }}</h4>
-          {% if table.csv %}<a class="text-button" href="{{ files }}{{ table.csv | urlencode }}" download>{{ icon("download", size="sm") }} CSV</a>{% endif %}
+          <h4 class="document__name">{% trans number=loop.index, page=table.page %}Table {{ number }} · page {{ page }}{% endtrans %}</h4>
+          {% if table.csv %}<a class="text-button" href="{{ files }}{{ table.csv | urlencode }}" download>{{ icon("download", size="sm") }} {% trans %}CSV{% endtrans %}</a>{% endif %}
         </div>
         {% if table.region.html %}
         <div class="table-wrap ocr-table">{{ table.region.html | safe }}</div>
@@ -109,7 +109,7 @@
         {% endif %}
       </div>
       {% else %}
-      <p class="muted">No tables were found in this document.</p>
+      <p class="muted">{% trans %}No tables were found in this document.{% endtrans %}</p>
       {% endfor %}
     </div>
 
@@ -119,23 +119,23 @@
         {% for number, region in document.figures %}
         <li class="figure-card">
           <img src="{{ files }}{{ region.image | urlencode }}" alt="{{ region.text or recognized.label(region.type) }}" loading="lazy">
-          <p class="label">{{ recognized.label(region.type) }} · page {{ number }}</p>
+          <p class="label">{{ recognized.label(region.type) }} · {% trans number=number %}page {{ number }}{% endtrans %}</p>
           {% if region.text %}<p class="figure-card__caption">{{ region.text }}</p>{% endif %}
           {% if region.description %}
-          <p class="ocr-generated"><span class="label">Generated description{% if region.described_by %} · {{ region.described_by }}{% endif %}</span> {{ region.description }}</p>
-          {% if region.visible_text %}<p class="ocr-generated"><span class="label">Text in the figure</span> {{ region.visible_text }}</p>{% endif %}
+          <p class="ocr-generated"><span class="label">{% trans %}Generated description{% endtrans %}{% if region.described_by %} · {{ region.described_by }}{% endif %}</span> {{ region.description }}</p>
+          {% if region.visible_text %}<p class="ocr-generated"><span class="label">{% trans %}Text in the figure{% endtrans %}</span> {{ region.visible_text }}</p>{% endif %}
           {% endif %}
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="muted">No figures, charts or seals were found.</p>
+      <p class="muted">{% trans %}No figures, charts or seals were found.{% endtrans %}</p>
       {% endif %}
     </div>
 
     <div class="tabs__panel stack" role="tabpanel" id="{{ job.id }}-models" aria-labelledby="{{ job.id }}-tab-models" hidden>
       {{ spec(document.models, mono=true) }}
-      <p class="muted">Also in <code>models_used.txt</code> in the Everything download.</p>
+      <p class="muted">{% trans %}Also in <code>models_used.txt</code> in the Everything download.{% endtrans %}</p>
     </div>
   </div>
 </div>

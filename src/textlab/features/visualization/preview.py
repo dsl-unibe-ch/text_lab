@@ -15,6 +15,7 @@ import io
 import math
 import os
 import re
+from collections.abc import Callable
 
 import pandas as pd
 
@@ -56,6 +57,35 @@ KIND_NAMES = {
     CATEGORICAL: "category",
     TEXT: "text",
 }
+
+#: The requests suggested for a table, with places for its columns' names.
+EXAMPLE_REQUESTS = (
+    "Plot the distribution of %(first)s.",
+    "Is %(first)s different between the groups of %(second)s? Run a test "
+    "and show box plots.",
+    "How are %(first)s and %(second)s related? Show a scatter plot and test "
+    "the correlation.",
+    "Is %(first)s associated with %(second)s?",
+    "Make a word cloud of %(first)s.",
+)
+
+#: What is said of a column's values, with places for them.
+VALUE_TEXTS = {
+    "nested": "lists or objects",
+    "numbers": "%(least)s to %(most)s, mean %(mean)s",
+    "dates": "%(first)s to %(last)s",
+    "text": "%(count)s characters on average",
+}
+
+#: Why a file cannot be previewed.
+UNREADABLE = (
+    "%(name)s could not be read as a table. Check that it is a CSV, TSV, "
+    "Excel or JSON file with the column names in its first row."
+)
+EMPTY = (
+    "%(name)s holds no data: it needs column names in its first row and at "
+    "least one row of values."
+)
 
 #: Column names of identifiers, which make no sense to plot or test.
 _IDENTIFIER = re.compile(r"(?i)(id|index|key)|.+[_\s-]id|id[_\s-].+")
@@ -107,8 +137,16 @@ class TablePreview:
         return tuple(column.name for column in self.columns)
 
 
+def _english(text: str, **values: str) -> str:
+    """Return one of this module's texts in English, its places filled."""
+    return text % values
+
+
 def preview_table(
-    name: str, path: str | os.PathLike, nrows: int = PROFILE_ROWS
+    name: str,
+    path: str | os.PathLike,
+    nrows: int = PROFILE_ROWS,
+    say: Callable[..., str] = _english,
 ) -> TablePreview:
     """Read the first rows of a table file and describe its columns.
 
@@ -121,6 +159,8 @@ def preview_table(
             (CSV, TSV, Excel, JSON or JSON lines).
         path: The file.
         nrows: Rows to read.
+        say: Returns one of this module's texts in the user's language,
+            with the values in its places.
 
     Returns:
         The preview.
@@ -131,19 +171,12 @@ def preview_table(
     """
     table = get_fast_data_preview(os.fspath(path), name, nrows=nrows)
     if table is None:
-        raise ValueError(
-            f"{name} could not be read as a table. Check that it is a CSV, "
-            "TSV, Excel or JSON file with the column names in its first "
-            "row."
-        )
+        raise ValueError(say(UNREADABLE, name=name))
     table = drop_empty_unnamed_columns(table)
     if len(table.columns) == 0 or len(table) == 0:
-        raise ValueError(
-            f"{name} holds no data: it needs column names in its first row "
-            "and at least one row of values."
-        )
+        raise ValueError(say(EMPTY, name=name))
     columns = tuple(
-        _describe(str(column), table.iloc[:, index])
+        _describe(str(column), table.iloc[:, index], say)
         for index, column in enumerate(table.columns)
     )
     rows = tuple(
@@ -153,12 +186,18 @@ def preview_table(
     return TablePreview(columns, rows, len(table), len(table) < nrows)
 
 
-def example_requests(preview: TablePreview, limit: int = 4) -> tuple[str, ...]:
+def example_requests(
+    preview: TablePreview,
+    limit: int = 4,
+    say: Callable[..., str] = _english,
+) -> tuple[str, ...]:
     """Suggest requests that name a table's own columns.
 
     Args:
         preview: The table's preview.
         limit: The most requests to suggest.
+        say: Returns one of :data:`EXAMPLE_REQUESTS` in the user's
+            language, with the columns' names in its places.
 
     Returns:
         Requests for what the table's columns allow: a distribution, a
@@ -183,31 +222,35 @@ def example_requests(preview: TablePreview, limit: int = 4) -> tuple[str, ...]:
     ]
     found = []
     if numbers:
-        found.append(f"Plot the distribution of {numbers[0]}.")
+        found.append(say(EXAMPLE_REQUESTS[0], first=numbers[0]))
     if numbers and groups:
         found.append(
-            f"Is {numbers[0]} different between the groups of {groups[0]}? "
-            "Run a test and show box plots."
+            say(EXAMPLE_REQUESTS[1], first=numbers[0], second=groups[0])
         )
     if len(numbers) > 1:
         found.append(
-            f"How are {numbers[0]} and {numbers[1]} related? Show a scatter "
-            "plot and test the correlation."
+            say(EXAMPLE_REQUESTS[2], first=numbers[0], second=numbers[1])
         )
     if len(groups) > 1:
-        found.append(f"Is {groups[0]} associated with {groups[1]}?")
+        found.append(
+            say(EXAMPLE_REQUESTS[3], first=groups[0], second=groups[1])
+        )
     if texts:
-        found.append(f"Make a word cloud of {texts[0]}.")
+        found.append(say(EXAMPLE_REQUESTS[4], first=texts[0]))
     return tuple(found[:limit])
 
 
-def _describe(name: str, series: pd.Series) -> ColumnInfo:
-    """Describe one column of a table's first rows."""
+def _describe(
+    name: str, series: pd.Series, say: Callable[..., str]
+) -> ColumnInfo:
+    """Describe one column of a table's first rows, in words of ``say``."""
     present = series.dropna()
     filled = len(present) / len(series) if len(series) else 0.0
     if not present.empty and isinstance(present.iloc[0], list | dict):
         distinct = int(present.astype(str).nunique())
-        return ColumnInfo(name, "nested", filled, distinct, "lists or objects")
+        return ColumnInfo(
+            name, "nested", filled, distinct, say(VALUE_TEXTS["nested"])
+        )
     kind = column_kind(series)
     try:
         distinct = int(present.nunique())
@@ -217,15 +260,21 @@ def _describe(name: str, series: pd.Series) -> ColumnInfo:
     if present.empty:
         pass
     elif kind == NUMERIC:
-        values = (
-            f"{_number(present.min())} to {_number(present.max())}, "
-            f"mean {_number(present.mean())}"
+        values = say(
+            VALUE_TEXTS["numbers"],
+            least=_number(present.min()),
+            most=_number(present.max()),
+            mean=_number(present.mean()),
         )
     elif kind == DATETIME:
-        values = f"{present.min():%Y-%m-%d} to {present.max():%Y-%m-%d}"
+        values = say(
+            VALUE_TEXTS["dates"],
+            first=f"{present.min():%Y-%m-%d}",
+            last=f"{present.max():%Y-%m-%d}",
+        )
     elif kind == TEXT:
         length = present.astype(str).str.len().mean()
-        values = f"{length:,.0f} characters on average"
+        values = say(VALUE_TEXTS["text"], count=f"{length:,.0f}")
     else:
         counts = present.astype(str).value_counts()
         shown = [

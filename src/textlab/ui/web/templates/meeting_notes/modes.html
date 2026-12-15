@@ -4,8 +4,8 @@
   {% for key, label, description in modes %}
   <label class="choice">
     <input class="radio" type="radio" name="{{ name }}" value="{{ key }}"{% if key == chosen %} checked{% endif %}>
-    <span class="choice__title">{{ label }}</span>
-    <span class="choice__text">{{ description }}</span>
+    <span class="choice__title">{{ label | translated }}</span>
+    <span class="choice__text">{{ description | translated }}</span>
   </label>
   {% endfor %}
 </div>

@@ -258,7 +258,7 @@ def test_notes_from_a_recording_play_their_sources(
     assert 'class="result" data-player data-duration="12.50"' in card
     assert '<button class="cite" type="button" data-seek="1.20"' in card
     assert "data-goto" not in card
-    assert "1 citation of passages that do not exist was removed" in card
+    assert "1 citation of a passage that does not exist was removed" in card
     assert f'src="{BASE}/jobs/{job_id}/files/standup.mp3"' in card
     assert "standup_transcription.csv" in listed(card)
     assert "standup.mp3" not in listed(card)

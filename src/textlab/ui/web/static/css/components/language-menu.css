@@ -1,0 +1,61 @@
+/*
+ * The choice of a language: the menu in the status bar and the line below
+ * the sheet of the pages without login. A shared component: head.html
+ * loads it on every page.
+ */
+
+/* ---- Language menu ---------------------------------------------------- */
+
+.language-menu {
+  position: relative;
+}
+
+/* Narrower than the popover of the jobs, which lists file names. */
+.language-menu__panel {
+  width: 16rem;
+}
+
+.language-form {
+  display: grid;
+  border-top: var(--hairline) solid var(--ink);
+}
+
+.language-form__option {
+  padding: 0.55rem 0;
+  border: 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.language-form__option:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.language-form__option[aria-current="true"] {
+  color: var(--red-text);
+  font-weight: 600;
+}
+
+/* Without login, the languages stand side by side. */
+.auth__language .language-form {
+  display: flex;
+  gap: var(--space-4);
+  border-top: 0;
+}
+
+.auth__language .language-form__option {
+  padding: 0;
+  border-bottom: 0;
+  font-size: var(--text-sm);
+}
+
+.auth__note {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}

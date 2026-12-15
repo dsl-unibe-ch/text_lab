@@ -6,11 +6,11 @@
 {% from "components/macros.html" import notice %}
 {% set result = job.result %}
 <div class="result">
-  <ul class="facts" aria-label="About the translation">
-    <li>{{ result.source or "Detected" }} to {{ result.target }}</li>
+  <ul class="facts" aria-label="{{ _("About the translation") }}">
+    <li>{% trans source=(result.source | language_label) or _("Detected"), target=result.target | language_label %}{{ source }} to {{ target }}{% endtrans %}</li>
     <li>{{ result.engine }}</li>
-    <li>{{ result.translated }} of {{ result.documents | length }} document{{ "s" if result.documents | length != 1 }} translated</li>
-    {% if result.glossary_terms %}<li>{{ result.glossary_terms }} glossary term{{ "s" if result.glossary_terms != 1 }}</li>{% endif %}
+    <li>{% trans count=result.documents | length, done=result.translated %}{{ done }} of {{ count }} document translated{% pluralize %}{{ done }} of {{ count }} documents translated{% endtrans %}</li>
+    {% if result.glossary_terms %}<li>{% trans count=result.glossary_terms %}{{ count }} glossary term{% pluralize %}{{ count }} glossary terms{% endtrans %}</li>{% endif %}
   </ul>
 
   {% for remark in result.remarks %}
@@ -22,14 +22,14 @@
     <li class="document{% if document.error %} document--failed{% endif %}">
       <div class="document__head">
         <h4 class="document__name">{{ document.name }}</h4>
-        {% if document.language %}<p class="label">{{ document.language }}</p>{% endif %}
+        {% if document.language %}<p class="label">{{ document.language_shown }}</p>{% endif %}
       </div>
 
       {% if document.error %}
       {% call notice("error") %}<p>{{ document.error }}</p>{% endcall %}
       {% endif %}
       {% for issue in document.blocked %}
-      {% call notice("warning", "An output could not be made") %}<p>{{ issue }}</p>{% endcall %}
+      {% call notice("warning", _("An output could not be made")) %}<p>{{ issue }}</p>{% endcall %}
       {% endfor %}
 
       {% if document.files %}
@@ -38,7 +38,7 @@
         <li>
           <a class="file" href="{{ root }}/jobs/{{ job.id }}/files/{{ item.name | urlencode }}" download>
             <span class="file__name">{{ item.name }}</span>
-            <span class="file__kind">{{ item.kind }}</span>
+            <span class="file__kind">{{ item.kind | translated }}</span>
             <span class="file__size">{{ item.size | file_size }}</span>
             {{ icon("download", size="sm") }}
           </a>
@@ -49,7 +49,7 @@
 
       {% if document.warnings %}
       <details class="disclosure">
-        <summary>Notes from the checks ({{ document.warnings | length }})</summary>
+        <summary>{% trans count=document.warnings | length %}Notes from the checks ({{ count }}){% endtrans %}</summary>
         <ul class="plain-list">
           {% for warning in document.warnings %}<li>{{ warning }}</li>{% endfor %}
         </ul>
@@ -58,11 +58,11 @@
 
       {% if document.pairs %}
       <details class="disclosure compare-toggle">
-        <summary>Compare source and translation ({{ "{:,}".format(document.passages) }} passage{{ "s" if document.passages != 1 }})</summary>
-        <div class="compare" role="table" aria-label="{{ document.name }}: source and translation">
+        <summary>{% trans count=document.passages, passages=document.passages | number %}Compare source and translation ({{ passages }} passage){% pluralize %}Compare source and translation ({{ passages }} passages){% endtrans %}</summary>
+        <div class="compare" role="table" aria-label="{% trans name=document.name %}{{ name }}: source and translation{% endtrans %}">
           <div class="compare__row compare__row--head" role="row">
-            <span class="label" role="columnheader">Source</span>
-            <span class="label" role="columnheader">{{ result.target }}</span>
+            <span class="label" role="columnheader">{% trans %}Source{% endtrans %}</span>
+            <span class="label" role="columnheader">{{ result.target | language_label }}</span>
           </div>
           {% for source, translation in document.pairs %}
           <div class="compare__row" role="row">
@@ -72,7 +72,7 @@
           {% endfor %}
         </div>
         {% if document.passages > document.pairs | length %}
-        <p class="muted">The first {{ "{:,}".format(document.pairs | length) }} of {{ "{:,}".format(document.passages) }} passages. The side-by-side file has all of them.</p>
+        <p class="muted">{% trans shown=document.pairs | length | number, passages=document.passages | number %}The first {{ shown }} of {{ passages }} passages. The side-by-side file has all of them.{% endtrans %}</p>
         {% endif %}
       </details>
       {% endif %}

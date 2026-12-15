@@ -6,25 +6,25 @@
 {% from "components/macros.html" import notice %}
 {% set state = job.state %}
 {% set fraction = job.progress.fraction if job.progress and job.progress.fraction is not none else none %}
-<div class="output output--{{ state }}" id="job-{{ job.id }}"{% if job.active %} data-job-active aria-busy="true"{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}{% if state == "done" %} data-detected="{{ job.result.source if job.result.detected is not none else '' }}" data-detected-name="{{ job.result.source_name if job.result.detected is not none else '' }}"{% endif %}>
+<div class="output output--{{ state }}" id="job-{{ job.id }}"{% if job.active %} data-job-active aria-busy="true"{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}{% if state == "done" %} data-detected="{{ job.result.source if job.result.detected is not none else '' }}" data-detected-name="{{ job.result.source_name | language_label if job.result.detected is not none else '' }}"{% endif %}>
   {% if job.active %}
   <div class="output__status" role="status">
-    <progress class="meter__bar" max="1"{% if fraction is not none %} value="{{ '%.3f' | format(fraction) }}"{% endif %} aria-label="Translating"></progress>
+    <progress class="meter__bar" max="1"{% if fraction is not none %} value="{{ '%.3f' | format(fraction) }}"{% endif %} aria-label="{{ _("Translating") }}"></progress>
     <div class="output__status-line">
       <p class="output__message">
         {% if state == "waiting" %}
-          {% if running and running.listed %}Waits for "{{ running.title }}" to finish: jobs use the GPU one at a time.
-          {% elif running %}Waits for the previous translation to stop.
-          {% else %}Starts in a moment.{% endif %}
-        {% elif job.cancelling %}Stopping.
-        {% else %}{{ job.progress.message if job.progress else "Translating" }}{% endif %}
+          {% if running and running.listed %}{% trans title=running.title %}Waits for "{{ title }}" to finish: jobs use the GPU one at a time.{% endtrans %}
+          {% elif running %}{% trans %}Waits for the previous translation to stop.{% endtrans %}
+          {% else %}{% trans %}Starts in a moment.{% endtrans %}{% endif %}
+        {% elif job.cancelling %}{% trans %}Stopping.{% endtrans %}
+        {% else %}{{ job.progress.message if job.progress else _("Translating") }}{% endif %}
       </p>
       <div class="cluster">
         {% if state == "waiting" and running and running.listed and running.cancellable %}
-        <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ running.id }}/cancel" hx-swap="none" hx-confirm='Cancel "{{ running.title }}"? What it has done so far is lost.' hx-disabled-elt="this">Cancel that job</button>
+        <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ running.id }}/cancel" hx-swap="none" hx-confirm='{% trans title=running.title %}Cancel "{{ title }}"? What it has done so far is lost.{% endtrans %}' hx-disabled-elt="this">{% trans %}Cancel that job{% endtrans %}</button>
         {% endif %}
         {% if not job.cancelling %}
-        <button class="text-button" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/cancel" hx-target="closest .output" hx-swap="outerHTML" hx-disabled-elt="this">Stop</button>
+        <button class="text-button" type="button" hx-post="{{ root }}/jobs/{{ job.id }}/cancel" hx-target="closest .output" hx-swap="outerHTML" hx-disabled-elt="this">{% trans %}Stop{% endtrans %}</button>
         {% endif %}
       </div>
     </div>
@@ -33,25 +33,25 @@
 
   {% elif state == "done" %}
   {% set result = job.result %}
-  <div class="output__text" id="output-{{ job.id }}" data-output-text tabindex="0" aria-label="Translation into {{ result.target_name }}">{{ result.text }}</div>
+  <div class="output__text" id="output-{{ job.id }}" data-output-text tabindex="0" aria-label="{% trans language=result.target_name | language_label %}Translation into {{ language }}{% endtrans %}">{{ result.text }}</div>
   {% for remark in result.notices %}
   {% call notice("info") %}<p>{{ remark }}</p>{% endcall %}
   {% endfor %}
   <div class="pane__foot">
-    <ul class="facts output__facts" aria-label="About the translation">
-      <li>{{ result.source_name }}{% if result.detected is not none %}, detected{% endif %} to {{ result.target_name }}</li>
+    <ul class="facts output__facts" aria-label="{{ _("About the translation") }}">
+      <li>{% if result.detected is not none %}{% trans source=result.source_name | language_label, target=result.target_name | language_label %}{{ source }}, detected to {{ target }}{% endtrans %}{% else %}{% trans source=result.source_name | language_label, target=result.target_name | language_label %}{{ source }} to {{ target }}{% endtrans %}{% endif %}</li>
       <li>{{ result.engine }}</li>
-      {% if result.glossary_terms %}<li>{{ result.glossary_terms }} glossary term{{ "s" if result.glossary_terms != 1 }}</li>{% endif %}
-      <li>{{ "{:,}".format(result.words) }} word{{ "s" if result.words != 1 }}</li>
+      {% if result.glossary_terms %}<li>{% trans count=result.glossary_terms %}{{ count }} glossary term{% pluralize %}{{ count }} glossary terms{% endtrans %}</li>{% endif %}
+      <li>{% trans count=result.words, words=result.words | number %}{{ words }} word{% pluralize %}{{ words }} words{% endtrans %}</li>
       <li>{{ result.took }}</li>
     </ul>
-    <button class="text-button" type="button" data-copy-from="output-{{ job.id }}">{{ icon("copy", size="sm") }} Copy</button>
+    <button class="text-button" type="button" data-copy-from="output-{{ job.id }}">{{ icon("copy", size="sm") }} {% trans %}Copy{% endtrans %}</button>
   </div>
 
   {% elif state == "failed" %}
-  {% call notice("error", "The translation failed", details=job.error_details) %}<p>{{ job.error }}</p>{% endcall %}
+  {% call notice("error", _("The translation failed"), details=job.error_details) %}<p>{{ job.error }}</p>{% endcall %}
 
   {% else %}
-  <p class="output__placeholder">Stopped. Press Translate to start again.</p>
+  <p class="output__placeholder">{% trans %}Stopped. Press Translate to start again.{% endtrans %}</p>
   {% endif %}
 </div>

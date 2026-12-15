@@ -28,6 +28,7 @@ from starlette.datastructures import FormData, Headers, UploadFile
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from textlab.common.upload_safety import safe_upload_name
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.render import file_size
 
 #: Bytes copied at a time when saving an upload.
@@ -51,7 +52,10 @@ class BodyTooLargeError(UploadError):
             limit: The upload limit, in bytes.
         """
         super().__init__(
-            f"The upload is larger than Text Lab accepts ({file_size(limit)})."
+            _(
+                "The upload is larger than Text Lab accepts (%(size)s).",
+                size=file_size(limit),
+            )
         )
         self.limit = limit
 
@@ -176,8 +180,11 @@ def check_suffix(upload: UploadFile, suffixes: Collection[str]) -> None:
     if suffix not in {item.lower() for item in suffixes}:
         accepted = ", ".join(sorted(item.lstrip(".") for item in suffixes))
         raise UploadError(
-            f"{display_name(upload)} is not a file this page reads. "
-            f"Accepted: {accepted}."
+            _(
+                "%(name)s is not a file this page reads. Accepted: %(types)s.",
+                name=display_name(upload),
+                types=accepted,
+            )
         )
 
 
@@ -199,7 +206,7 @@ def single_file(
     """
     found = files(form, field)
     if not found:
-        raise UploadError("Choose a file first.")
+        raise UploadError(_("Choose a file first."))
     if suffixes is not None:
         check_suffix(found[0], suffixes)
     return found[0]

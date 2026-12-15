@@ -4,11 +4,11 @@
   (jobs/indicator_parts.html), so it is ready as soon as a job is done. -#}
 {% set ready = session_jobs | selectattr("has_outputs") | list %}
 {% if ready %}
-<a class="statusbar__button statusbar__outputs" id="session-outputs" href="{{ root }}/outputs" download title="The files of {{ ready | length }} finished job{{ '' if ready | length == 1 else 's' }}, as one ZIP"{% if oob %} hx-swap-oob="true"{% endif %}>
-  {{ icon("download", size="sm") }}<span class="statusbar__wide">Download</span> outputs
+<a class="statusbar__button statusbar__outputs" id="session-outputs" href="{{ root }}/outputs" download title="{% trans count=ready | length %}The files of 1 finished job, as one ZIP{% pluralize %}The files of {{ count }} finished jobs, as one ZIP{% endtrans %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {{ icon("download", size="sm") }}{% trans %}<span class="statusbar__wide">Download</span> outputs{% endtrans %}
 </a>
 {% else %}
-<span class="statusbar__button statusbar__outputs" id="session-outputs" aria-disabled="true" title="No job has finished with files to download yet"{% if oob %} hx-swap-oob="true"{% endif %}>
-  {{ icon("download", size="sm") }}<span class="statusbar__wide">Download</span> outputs
+<span class="statusbar__button statusbar__outputs" id="session-outputs" aria-disabled="true" title="{{ _("No job has finished with files to download yet") }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {{ icon("download", size="sm") }}{% trans %}<span class="statusbar__wide">Download</span> outputs{% endtrans %}
 </span>
 {% endif %}

@@ -34,6 +34,8 @@ from textlab.common.progress import Progress
 from textlab.features.topic_modeling import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import Download, JobContext, render_card, runner_of
 from textlab.ui.web.pages.topic_charts import TopicsView
 from textlab.ui.web.render import renderer
@@ -63,10 +65,10 @@ EMBEDDING_MODELS = {
 #: Dimension reduction choices for BERTopic: form value, the setting's
 #: value, and the choice's name.
 REDUCTIONS = {
-    "umap": ("UMAP", "UMAP, keeps local and global structure"),
-    "pca": ("PCA", "PCA, fast and linear"),
-    "svd": ("Truncated SVD", "Truncated SVD, fast and linear"),
-    "none": ("None", "None, cluster the embeddings as they are"),
+    "umap": ("UMAP", N_("UMAP, keeps local and global structure")),
+    "pca": ("PCA", N_("PCA, fast and linear")),
+    "svd": ("Truncated SVD", N_("Truncated SVD, fast and linear")),
+    "none": ("None", N_("None, cluster the embeddings as they are")),
 }
 
 #: Top2Vec's training depths.
@@ -127,7 +129,10 @@ def page(request: Request) -> HTMLResponse:
         "topic_modeling/page.html",
         page_id=PAGE,
         accept=",".join(EXTENSIONS),
-        formats=uploads.format_names(TABLE_EXTENSIONS) + ", or a ZIP of TXT",
+        formats=_(
+            "%(formats)s, or a ZIP of TXT",
+            formats=uploads.format_names(TABLE_EXTENSIONS),
+        ),
         algorithms=list(service.Algorithm),
         languages=service.SUPPORTED_LANGUAGES,
         embedding_english=service.DEFAULT_EMBEDDING_MODEL_ENGLISH,
@@ -215,7 +220,7 @@ async def find_topics(request: Request, session: Checked) -> HTMLResponse:
     draft = runner.draft(key) if collection else None
     if collection is None or draft is None:
         raise uploads.UploadError(
-            "Choose the collection first: a table or a ZIP of text files."
+            _("Choose the collection first: a table or a ZIP of text files.")
         )
     config = read_config(form, collection)
     job = runner.create(
@@ -281,7 +286,7 @@ def number(
         default: The value when the field is missing or empty.
         low: The smallest value allowed.
         high: The largest value allowed.
-        label: The setting's name, for the error message.
+        label: The setting's name in English, for the error message.
         whole: Whether the value must be a whole number.
 
     Returns:
@@ -298,9 +303,19 @@ def number(
     except ValueError:
         value = math.nan
     if not (low <= value <= high) or (whole and not value.is_integer()):
-        kind = "a whole number" if whole else "a number"
+        range_ = {"low": f"{low:g}", "high": f"{high:g}"}
         raise uploads.UploadError(
-            f"{label} must be {kind} from {low:g} to {high:g}."
+            _(
+                "%(setting)s must be a whole number from %(low)s to %(high)s.",
+                setting=_(label),
+                **range_,
+            )
+            if whole
+            else _(
+                "%(setting)s must be a number from %(low)s to %(high)s.",
+                setting=_(label),
+                **range_,
+            )
         )
     return int(value) if whole else value
 
@@ -320,7 +335,7 @@ def choice(
         field: The field's name.
         options: The values allowed.
         default: The value when the field is missing.
-        label: The setting's name, for the error message.
+        label: The setting's name in English, for the error message.
 
     Returns:
         The value.
@@ -330,7 +345,9 @@ def choice(
     """
     value = str(form.get(field) or default)
     if value not in options:
-        raise uploads.UploadError(f"Choose the {label} from the list.")
+        raise uploads.UploadError(
+            _("Choose the %(setting)s from the list.", setting=_(label))
+        )
     return value
 
 
@@ -353,14 +370,16 @@ def read_config(
     if collection.archive:
         text_column = ARCHIVE_TEXT_COLUMN
     else:
-        text_column = choice(form, "text_column", columns, "", "text column")
+        text_column = choice(
+            form, "text_column", columns, "", N_("text column")
+        )
     algorithm = service.Algorithm(
         choice(
             form,
             "algorithm",
             [str(item) for item in service.Algorithm],
             str(service.Algorithm.BERTOPIC),
-            "algorithm",
+            N_("algorithm"),
         )
     )
     date_column = None
@@ -372,14 +391,14 @@ def read_config(
     )
     if over_time:
         date_column = choice(
-            form, "date_column", columns, "", "timestamp column"
+            form, "date_column", columns, "", N_("timestamp column")
         )
         if date_column == text_column:
             raise uploads.UploadError(
-                "The timestamp column must be another than the text column."
+                _("The timestamp column must be another than the text column.")
             )
         time_bins = number(
-            form, "time_bins", time_bins, 2, 100, "The number of intervals"
+            form, "time_bins", time_bins, 2, 100, N_("The number of intervals")
         )
     settings = {
         service.Algorithm.BERTOPIC: bertopic_settings,
@@ -393,7 +412,7 @@ def read_config(
             "language",
             service.SUPPORTED_LANGUAGES,
             service.SUPPORTED_LANGUAGES[0],
-            "language",
+            N_("language"),
         ),
         text_column=text_column,
         enable_dtm=date_column is not None,
@@ -418,7 +437,7 @@ def topic_count(form: FormData, prefix: str, high: int) -> int | str:
     if str(form.get(f"{prefix}_count") or "auto") == "auto":
         return "auto"
     return number(
-        form, f"{prefix}_topics", 10, 2, high, "The number of topics"
+        form, f"{prefix}_topics", 10, 2, high, N_("The number of topics")
     )
 
 
@@ -438,7 +457,7 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
         "custom_stopwords": str(form.get("bt_stopwords") or "").strip(),
         "ngram_range": (1, 2) if checked(form, "bt_phrases") else (1, 1),
         "min_df": number(
-            form, "bt_min_df", 1, 1, 500, "The minimum topic frequency"
+            form, "bt_min_df", 1, 1, 500, N_("The minimum topic frequency")
         ),
         "reduce_frequent": checked(form, "bt_reduce_frequent"),
         "chunk_long_documents": checked(form, "bt_chunk"),
@@ -449,12 +468,12 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
             "bt_clustering",
             ("hdbscan", "kmeans"),
             "hdbscan",
-            "clustering",
+            N_("clustering"),
         )
         == "kmeans"
     ):
         clusters = number(
-            form, "bt_clusters", 10, 2, 100, "The number of topics"
+            form, "bt_clusters", 10, 2, 100, N_("The number of topics")
         )
         settings |= {
             "clustering_algo": "KMeans",
@@ -464,7 +483,7 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
         }
     else:
         size = number(
-            form, "bt_min_size", 10, 3, 500, "The documents per topic"
+            form, "bt_min_size", 10, 3, 500, N_("The documents per topic")
         )
         settings |= {
             "clustering_algo": "HDBSCAN",
@@ -476,7 +495,7 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
                     size,
                     1,
                     500,
-                    "The outlier sensitivity",
+                    N_("The outlier sensitivity"),
                 ),
             },
             "num_topics": topic_count(form, "bt", 100),
@@ -488,14 +507,14 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
         "bt_embedding",
         (*EMBEDDING_MODELS, "custom"),
         "default",
-        "embedding model",
+        N_("embedding model"),
     )
     trust = False
     if embedding == "custom":
         model_id = str(form.get("bt_custom_model") or "").strip()
         if not model_id:
             raise uploads.UploadError(
-                "Name the embedding model, or choose one of the others."
+                _("Name the embedding model, or choose one of the others.")
             )
         trust = checked(form, "bt_trust_code")
     else:
@@ -503,16 +522,16 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
     settings |= {"embedding_model_id": model_id, "trust_remote_code": trust}
 
     reduction = choice(
-        form, "bt_reduction", REDUCTIONS, "umap", "dimension reduction"
+        form, "bt_reduction", REDUCTIONS, "umap", N_("dimension reduction")
     )
     params: dict[str, Any] = {}
     if reduction != "none":
         params["n_components"] = number(
-            form, "bt_components", 5, 2, 50, "The target dimensions"
+            form, "bt_components", 5, 2, 50, N_("The target dimensions")
         )
         if reduction == "umap":
             params["n_neighbors"] = number(
-                form, "bt_neighbors", 15, 2, 200, "The neighbors"
+                form, "bt_neighbors", 15, 2, 200, N_("The neighbors")
             )
             params["min_dist"] = number(
                 form,
@@ -520,7 +539,7 @@ def bertopic_settings(form: FormData) -> dict[str, Any]:
                 0.0,
                 0.0,
                 1.0,
-                "The minimum distance",
+                N_("The minimum distance"),
                 whole=False,
             )
         params["random_state"] = 42 if checked(form, "bt_lock_seed") else None
@@ -550,13 +569,13 @@ def top2vec_settings(form: FormData) -> dict[str, Any]:
             "t2v_backend",
             service.TOP2VEC_BACKEND_LABELS,
             "transformer",
-            "embedding backend",
+            N_("embedding backend"),
         ),
         "top2vec_speed": choice(
-            form, "t2v_speed", TRAINING_DEPTHS, "learn", "training depth"
+            form, "t2v_speed", TRAINING_DEPTHS, "learn", N_("training depth")
         ),
         "top2vec_min_count": number(
-            form, "t2v_min_count", 10, 1, 500, "The minimum word count"
+            form, "t2v_min_count", 10, 1, 500, N_("The minimum word count")
         ),
     }
 
@@ -575,11 +594,11 @@ def lda_settings(form: FormData) -> dict[str, Any]:
     """
     return {
         "num_topics": number(
-            form, "lda_topics", 10, 2, 50, "The number of topics"
+            form, "lda_topics", 10, 2, 50, N_("The number of topics")
         ),
         "custom_stopwords": str(form.get("lda_stopwords") or "").strip(),
         "use_bigrams": checked(form, "lda_bigrams"),
-        "passes": number(form, "lda_passes", 10, 5, 50, "The passes"),
+        "passes": number(form, "lda_passes", 10, 5, 50, N_("The passes")),
     }
 
 

@@ -1,60 +1,60 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import masthead, help, section_head, dropzone, notice with context %}
-{% block title %}OCR{% endblock %}
+{% block title %}{% trans %}OCR{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/ocr.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/ocr.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/ocr/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/ocr/") }}
 
 {#- The OCR tools share one sheet: the switcher shows one tool's form, and
   only its controls are sent. Each form has its own route. -#}
 <div class="sheet" data-switch="tool">
-  <div class="switcher" role="radiogroup" aria-label="How to read the document">
+  <div class="switcher" role="radiogroup" aria-label="{{ _("How to read the document") }}">
     {% for value, label in ocr_tools %}
-    <label class="switcher__option"><input type="radio" name="tool" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+    <label class="switcher__option"><input type="radio" name="tool" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ label | translated }}</span></label>
     {% endfor %}
   </div>
 
-  <form data-when="standard" data-upload-form aria-label="Standard OCR"
+  <form data-when="standard" data-upload-form aria-label="{{ _("Standard OCR") }}"
         hx-post="{{ root }}/ocr/standard" hx-encoding="multipart/form-data"
         hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Document</h2>
-          {% call help("Document", "ocr/#how-it-reads") %}
-          <p>Pages with their own text are read from it. Scans and photos are read by a recognition model, in 109 languages.</p>
-          <p>A ZIP is read as a batch, which is faster than the files one by one.</p>
+          <h2 class="step__title">{% trans %}Document{% endtrans %}</h2>
+          {% call help(_("Document"), "ocr/#how-it-reads") %}
+          <p>{% trans %}Pages with their own text are read from it. Scans and photos are read by a recognition model, in 109 languages.{% endtrans %}</p>
+          <p>{% trans %}A ZIP is read as a batch, which is faster than the files one by one.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
-          {{ dropzone("file", "Drop a document here", formats, accept=accept) }}
+          {{ dropzone("file", _("Drop a document here"), formats, accept=accept) }}
         </div>
       </li>
       <li class="step">
         <div>
           <span class="label step__num">02</span>
-          <h2 class="step__title">Options</h2>
-          {% call help("Options", "ocr/#options") %}
-          <p><strong>Searchable PDF</strong> adds an invisible layer of the text to the original pages. Its language only helps place the words; the text is read without it.</p>
-          <p><strong>Highest quality</strong> sends every page through the recognition model, also pages with their own text.</p>
-          <p><strong>Describe figures</strong> adds generated descriptions, which are not part of the document.</p>
+          <h2 class="step__title">{% trans %}Options{% endtrans %}</h2>
+          {% call help(_("Options"), "ocr/#options") %}
+          <p>{% trans %}<strong>Searchable PDF</strong> adds an invisible layer of the text to the original pages. Its language only helps place the words; the text is read without it.{% endtrans %}</p>
+          <p>{% trans %}<strong>Highest quality</strong> sends every page through the recognition model, also pages with their own text.{% endtrans %}</p>
+          <p>{% trans %}<strong>Describe figures</strong> adds generated descriptions, which are not part of the document.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body options">
           <div class="option">
             <input class="checkbox" type="checkbox" id="searchable-pdf" name="searchable_pdf" value="1" checked data-reveal="searchable-more" aria-describedby="searchable-text">
-            <label class="option__title" for="searchable-pdf">Searchable PDF</label>
-            <p class="option__text" id="searchable-text">The original pages, with text you can search and copy.</p>
+            <label class="option__title" for="searchable-pdf">{% trans %}Searchable PDF{% endtrans %}</label>
+            <p class="option__text" id="searchable-text">{% trans %}The original pages, with text you can search and copy.{% endtrans %}</p>
             <div class="option__more" id="searchable-more">
               <div class="field">
-                <label class="field__label" for="ocr-lang">Language, for placing the words</label>
+                <label class="field__label" for="ocr-lang">{% trans %}Language, for placing the words{% endtrans %}</label>
                 <div class="select-wrap">
                   <select class="select" id="ocr-lang" name="ocr_lang">
-                    <option value="auto" selected>Detect page by page</option>
-                    {% for name, code in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                    <option value="auto" selected>{% trans %}Detect page by page{% endtrans %}</option>
+                    {% for code, name in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
                   </select>
                   {{ icon("chevron-down", size="sm") }}
                 </div>
@@ -63,13 +63,13 @@
           </div>
           <div class="option">
             <input class="checkbox" type="checkbox" id="highest-quality" name="highest_quality" value="1" aria-describedby="quality-text">
-            <label class="option__title" for="highest-quality">Highest quality</label>
-            <p class="option__text" id="quality-text">For forms and complex layouts. Slower.</p>
+            <label class="option__title" for="highest-quality">{% trans %}Highest quality{% endtrans %}</label>
+            <p class="option__text" id="quality-text">{% trans %}For forms and complex layouts. Slower.{% endtrans %}</p>
           </div>
           <div class="option">
             <input class="checkbox" type="checkbox" id="describe-images" name="describe_images" value="1" aria-describedby="describe-text">
-            <label class="option__title" for="describe-images">Describe figures</label>
-            <p class="option__text" id="describe-text">A vision model describes each figure.</p>
+            <label class="option__title" for="describe-images">{% trans %}Describe figures{% endtrans %}</label>
+            <p class="option__text" id="describe-text">{% trans %}A vision model describes each figure.{% endtrans %}</p>
           </div>
         </div>
       </li>
@@ -77,12 +77,12 @@
 
     <div class="upload-progress" data-upload-progress hidden>
       <progress class="meter__bar" max="1" value="0"></progress>
-      <p class="label" data-upload-progress-text>Uploading</p>
+      <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">You can leave this page while it runs.</p>
-      <button class="btn btn--primary btn--lg" type="submit">Read the document {{ icon("arrow-right", size="sm") }}</button>
+      <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+      <button class="btn btn--primary btn--lg" type="submit">{% trans %}Read the document{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 
@@ -91,39 +91,39 @@
     own (language_<slug>, mode_<slug>). -#}
   {% set ready = engines | rejectattr("problem") | list %}
   {% set first = ready[0].name if ready else "" %}
-  <form data-when="engine" data-switch="engine" data-upload-form aria-label="OCR with an engine of your choice" hidden
+  <form data-when="engine" data-switch="engine" data-upload-form aria-label="{{ _("OCR with an engine of your choice") }}" hidden
         hx-post="{{ root }}/ocr/engine" hx-encoding="multipart/form-data"
         hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Document</h2>
-          {% call help("Document", "ocr/#choose-an-engine") %}
-          <p>Every page is read by the engine, also pages with their own text. A ZIP is read as a batch.</p>
+          <h2 class="step__title">{% trans %}Document{% endtrans %}</h2>
+          {% call help(_("Document"), "ocr/#choose-an-engine") %}
+          <p>{% trans %}Every page is read by the engine, also pages with their own text. A ZIP is read as a batch.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
-          {{ dropzone("file", "Drop a document here", formats, accept=accept, id="engine-file") }}
+          {{ dropzone("file", _("Drop a document here"), formats, accept=accept, id="engine-file") }}
         </div>
       </li>
       <li class="step">
         <div>
           <span class="label step__num">02</span>
-          <h2 class="step__title">Engine</h2>
-          {% call help("Engine", "ocr/#choose-an-engine") %}
-          <p>Choose an engine to compare, or for a document Standard reads poorly. It gives the text page by page, without the layout, tables and figures of Standard.</p>
+          <h2 class="step__title">{% trans %}Engine{% endtrans %}</h2>
+          {% call help(_("Engine"), "ocr/#choose-an-engine") %}
+          <p>{% trans %}Choose an engine to compare, or for a document Standard reads poorly. It gives the text page by page, without the layout, tables and figures of Standard.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
           <fieldset class="field">
-            <legend class="visually-hidden">Engine</legend>
+            <legend class="visually-hidden">{% trans %}Engine{% endtrans %}</legend>
             <div class="choices">
               {% for engine in engines %}
               <label class="choice{% if engine.problem %} choice--off{% endif %}">
                 <input class="radio" type="radio" name="engine" value="{{ engine.name }}" data-readout="engine-name" data-readout-text="{{ engine.name }}"{% if engine.name == first %} checked{% endif %}{% if engine.problem %} disabled{% endif %}>
                 <span class="choice__title">{{ engine.name }}</span>
-                <span class="choice__text">{{ engine.description }}{% if engine.problem %} <strong>{{ engine.problem }}</strong>{% endif %}</span>
+                <span class="choice__text">{{ engine.description | translated }}{% if engine.problem %} <strong>{{ engine.problem }}</strong>{% endif %}</span>
               </label>
               {% endfor %}
             </div>
@@ -133,14 +133,14 @@
       <li class="step">
         <div>
           <span class="label step__num">03</span>
-          <h2 class="step__title">Settings</h2>
+          <h2 class="step__title">{% trans %}Settings{% endtrans %}</h2>
         </div>
         <div class="step__body">
           {% for engine in engines %}
           <div data-when="{{ engine.name }}"{% if engine.name != first %} hidden{% endif %}>
             {% if engine.languages %}
             <div class="field">
-              <label class="field__label" for="engine-language-{{ engine.slug }}">Language of the document</label>
+              <label class="field__label" for="engine-language-{{ engine.slug }}">{% trans %}Language of the document{% endtrans %}</label>
               <div class="select-wrap">
                 <select class="select" id="engine-language-{{ engine.slug }}" name="{{ engine.language_field }}">
                   {% for name, code in engine.languages %}<option value="{{ code }}"{% if code == engine.language %} selected{% endif %}>{{ name }}</option>{% endfor %}
@@ -150,15 +150,15 @@
             </div>
             {% elif engine.modes %}
             <fieldset class="field">
-              <legend class="field__label">What to read</legend>
+              <legend class="field__label">{% trans %}What to read{% endtrans %}</legend>
               <div class="switcher switcher--inline">
                 {% for mode in engine.modes %}
-                <label class="switcher__option"><input type="radio" name="{{ engine.mode_field }}" value="{{ mode }}"{% if loop.first %} checked{% endif %}><span>{{ mode }}</span></label>
+                <label class="switcher__option"><input type="radio" name="{{ engine.mode_field }}" value="{{ mode }}"{% if loop.first %} checked{% endif %}><span>{{ mode | translated }}</span></label>
                 {% endfor %}
               </div>
             </fieldset>
             {% else %}
-            <p class="muted">{{ engine.name }} has no settings.</p>
+            <p class="muted">{% trans engine=engine.name %}{{ engine }} has no settings.{% endtrans %}</p>
             {% endif %}
           </div>
           {% endfor %}
@@ -168,40 +168,40 @@
 
     <div class="upload-progress" data-upload-progress hidden>
       <progress class="meter__bar" max="1" value="0"></progress>
-      <p class="label" data-upload-progress-text>Uploading</p>
+      <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">You can leave this page while it runs.</p>
-      <button class="btn btn--primary btn--lg" type="submit"{% if not ready %} disabled{% endif %}>Read with <span id="engine-name">{{ first or "the engine" }}</span> {{ icon("arrow-right", size="sm") }}</button>
+      <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+      <button class="btn btn--primary btn--lg" type="submit"{% if not ready %} disabled{% endif %}>{% trans engine=first or _("the engine") %}Read with <span id="engine-name">{{ engine }}</span>{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 
   {#- Historic handwriting: the lines of each page are found, then read one
     by one by the model the user chooses. -#}
-  <form data-when="handwriting" data-upload-form aria-label="Historic handwriting" hidden
+  <form data-when="handwriting" data-upload-form aria-label="{{ _("Historic handwriting") }}" hidden
         hx-post="{{ root }}/ocr/handwriting" hx-encoding="multipart/form-data"
         hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Document</h2>
-          {% call help("Document", "ocr/#historic-handwriting") %}
-          <p>For handwritten historical German, such as Kurrent from the 19th century or medieval manuscripts. A ZIP is read as a batch.</p>
+          <h2 class="step__title">{% trans %}Document{% endtrans %}</h2>
+          {% call help(_("Document"), "ocr/#historic-handwriting") %}
+          <p>{% trans %}For handwritten historical German, such as Kurrent from the 19th century or medieval manuscripts. A ZIP is read as a batch.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
-          {{ dropzone("file", "Drop a document here", handwriting_formats, accept=handwriting_accept, id="handwriting-file") }}
+          {{ dropzone("file", _("Drop a document here"), handwriting_formats, accept=handwriting_accept, id="handwriting-file") }}
         </div>
       </li>
       <li class="step">
         <div>
           <span class="label step__num">02</span>
-          <h2 class="step__title">Model</h2>
-          {% call help("Model", "ocr/#historic-handwriting") %}
-          <p>Choose the model trained on material closest to your documents. Its first use also downloads it.</p>
-          <p>The lines of each page are found first ({{ line_detector }}), then read one by one.</p>
+          <h2 class="step__title">{% trans %}Model{% endtrans %}</h2>
+          {% call help(_("Model"), "ocr/#historic-handwriting") %}
+          <p>{% trans %}Choose the model trained on material closest to your documents. Its first use also downloads it.{% endtrans %}</p>
+          <p>{% trans model=line_detector %}The lines of each page are found first ({{ model }}), then read one by one.{% endtrans %}</p>
           {% for model in handwriting_models %}<p><strong>{{ model.label }}</strong>: {{ model.recognition }}</p>{% endfor %}
           {% endcall %}
         </div>
@@ -210,7 +210,7 @@
           {% call notice("warning") %}<p>{{ handwriting_problem }}</p>{% endcall %}
           {% else %}
           <fieldset class="field">
-            <legend class="visually-hidden">Handwriting model</legend>
+            <legend class="visually-hidden">{% trans %}Handwriting model{% endtrans %}</legend>
             <div class="choices">
               {% for model in handwriting_models %}
               <label class="choice">
@@ -228,49 +228,49 @@
 
     <div class="upload-progress" data-upload-progress hidden>
       <progress class="meter__bar" max="1" value="0"></progress>
-      <p class="label" data-upload-progress-text>Uploading</p>
+      <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">You can leave this page while it runs.</p>
-      <button class="btn btn--primary btn--lg" type="submit"{% if handwriting_problem %} disabled{% endif %}>Transcribe {{ icon("arrow-right", size="sm") }}</button>
+      <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+      <button class="btn btn--primary btn--lg" type="submit"{% if handwriting_problem %} disabled{% endif %}>{% trans %}Transcribe{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 
   {#- A vision-language model the user names on Hugging Face, with a prompt
     and a token limit; the user's downloaded models are listed with a
     delete button each (ocr/hf_models.html). -#}
-  <form data-when="huggingface" data-upload-form aria-label="OCR with a Hugging Face model" hidden
+  <form data-when="huggingface" data-upload-form aria-label="{{ _("OCR with a Hugging Face model") }}" hidden
         hx-post="{{ root }}/ocr/huggingface" hx-encoding="multipart/form-data"
         hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Document</h2>
-          {% call help("Document", "ocr/#hugging-face-model") %}
-          <p>The model reads each page as a whole. A ZIP is read as a batch.</p>
+          <h2 class="step__title">{% trans %}Document{% endtrans %}</h2>
+          {% call help(_("Document"), "ocr/#hugging-face-model") %}
+          <p>{% trans %}The model reads each page as a whole. A ZIP is read as a batch.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
-          {{ dropzone("file", "Drop a document here", hf_formats, accept=hf_accept, id="hf-file") }}
+          {{ dropzone("file", _("Drop a document here"), hf_formats, accept=hf_accept, id="hf-file") }}
         </div>
       </li>
       <li class="step">
         <div>
           <span class="label step__num">02</span>
-          <h2 class="step__title">Model</h2>
-          {% call help("Model", "ocr/#hugging-face-model") %}
-          <p>Any public <a href="https://huggingface.co/models?pipeline_tag=image-text-to-text" target="_blank" rel="noopener noreferrer">image-text-to-text model</a> that Transformers reads directly and the GPU can hold. Check its license before you use its output.</p>
-          <p>It is downloaded on first use, which can take several minutes. Your documents stay on the cluster.</p>
-          <p>Downloaded models are kept in <code>{{ hf_stored.folder }}</code> and count towards your storage quota.</p>
+          <h2 class="step__title">{% trans %}Model{% endtrans %}</h2>
+          {% call help(_("Model"), "ocr/#hugging-face-model") %}
+          <p>{% trans %}Any public <a href="https://huggingface.co/models?pipeline_tag=image-text-to-text" target="_blank" rel="noopener noreferrer">image-text-to-text model</a> that Transformers reads directly and the GPU can hold. Check its license before you use its output.{% endtrans %}</p>
+          <p>{% trans %}It is downloaded on first use, which can take several minutes. Your documents stay on the cluster.{% endtrans %}</p>
+          <p>{% trans folder=hf_stored.folder %}Downloaded models are kept in <code>{{ folder }}</code> and count towards your storage quota.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
-            <label class="field__label" for="hf-repo">Hugging Face model</label>
+            <label class="field__label" for="hf-repo">{% trans %}Hugging Face model{% endtrans %}</label>
             <input class="input" id="hf-repo" name="repo" type="text" required autocomplete="off" spellcheck="false" placeholder="{{ hf_example }}" aria-describedby="hf-repo-help">
-            <p class="field__help" id="hf-repo-help">Its owner/name, or the link to its page.</p>
+            <p class="field__help" id="hf-repo-help">{% trans %}Its owner/name, or the link to its page.{% endtrans %}</p>
           </div>
           {% include "ocr/hf_models.html" %}
         </div>
@@ -278,19 +278,19 @@
       <li class="step">
         <div>
           <span class="label step__num">03</span>
-          <h2 class="step__title">Instructions</h2>
-          {% call help("Instructions", "ocr/#hugging-face-model") %}
-          <p>The prompt is sent with every page. If the model's card names one, use that. Leave it empty for models that take no instruction.</p>
-          <p>A dense page needs about 1,000 to 2,000 tokens. Lower the limit if a model keeps repeating itself.</p>
+          <h2 class="step__title">{% trans %}Instructions{% endtrans %}</h2>
+          {% call help(_("Instructions"), "ocr/#hugging-face-model") %}
+          <p>{% trans %}The prompt is sent with every page. If the model's card names one, use that. Leave it empty for models that take no instruction.{% endtrans %}</p>
+          <p>{% trans %}A dense page needs about 1,000 to 2,000 tokens. Lower the limit if a model keeps repeating itself.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
-            <label class="field__label" for="hf-prompt">Prompt</label>
+            <label class="field__label" for="hf-prompt">{% trans %}Prompt{% endtrans %}</label>
             <textarea class="textarea" id="hf-prompt" name="prompt" rows="3">{{ hf_prompt }}</textarea>
           </div>
           <div class="field">
-            <label class="field__label" for="hf-tokens">Most tokens per page</label>
+            <label class="field__label" for="hf-tokens">{% trans %}Most tokens per page{% endtrans %}</label>
             <input class="input input--short" id="hf-tokens" name="max_new_tokens" type="number" min="1" max="{{ hf_tokens_limit }}" value="{{ hf_tokens }}" required>
           </div>
         </div>
@@ -299,18 +299,18 @@
 
     <div class="upload-progress" data-upload-progress hidden>
       <progress class="meter__bar" max="1" value="0"></progress>
-      <p class="label" data-upload-progress-text>Uploading</p>
+      <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
     </div>
 
     <div class="sheet__submit">
-      <p class="sheet__note">You can leave this page while it runs.</p>
-      <button class="btn btn--primary btn--lg" type="submit">Read with the model {{ icon("arrow-right", size="sm") }}</button>
+      <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+      <button class="btn btn--primary btn--lg" type="submit">{% trans %}Read with the model{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 </div>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your documents", "Kept until the session ends", id="jobs-title") }}
+  {{ section_head(_("Your documents"), _("Kept until the session ends"), id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

@@ -6,6 +6,7 @@
   "use strict";
 
   var TextLab = window.TextLab;
+  var t = TextLab.t;
 
   /*
    * The form [data-translator] holds the source text ([data-text-source]),
@@ -65,7 +66,7 @@
     }
     var limit = Number(count.getAttribute("data-limit")) || 0;
     var length = area.value.length;
-    count.textContent = length.toLocaleString("en") + " / " + limit.toLocaleString("en");
+    count.textContent = TextLab.number(length) + " / " + TextLab.number(limit);
     count.classList.toggle("is-near", limit > 0 && length >= limit * 0.9 && length < limit);
     count.classList.toggle("is-full", limit > 0 && length >= limit);
   }
@@ -79,7 +80,7 @@
     }
     var card = outputCard();
     var name = card ? card.getAttribute("data-detected-name") : "";
-    option.textContent = name ? "Detect language (" + name + ")" : "Detect language";
+    option.textContent = name ? t("Detect language ({language})", { language: name }) : t("Detect language");
   }
 
   function glossaryRows(box) {
@@ -96,7 +97,11 @@
       var inputs = row.querySelectorAll("input");
       return inputs[0].value.trim() && inputs[1].value.trim();
     }).length;
-    out.textContent = terms ? terms + (terms === 1 ? " term" : " terms") : "No terms";
+    if (terms === 0) {
+      out.textContent = t("No terms");
+    } else {
+      out.textContent = terms === 1 ? t("1 term") : t("{count} terms", { count: terms });
+    }
     var add = details.querySelector("[data-glossary-add]");
     if (add) {
       add.disabled = glossaryRows(box).length >= Number(box.getAttribute("data-glossary-limit") || 50);
@@ -127,8 +132,8 @@
     if (!from) {
       TextLab.showNotice(
         "info",
-        "The language to swap is not known yet",
-        "Choose it under From, or translate the text first so that it is detected."
+        t("The language to swap is not known yet"),
+        t("Choose it under From, or translate the text first so that it is detected.")
       );
       source.focus();
       return;

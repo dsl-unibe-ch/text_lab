@@ -517,7 +517,7 @@ def test_project_tools_run_as_jobs_of_the_project(
     assert topics.title == "review: topics"
     assert kg.topics[0].model == service.TopicModel("big:30b")
     html = card(client, topics)
-    assert "Topics for 2 papers; 1 without an abstract have none." in html
+    assert "Topics for 2 papers. 1 has none: it has no abstract." in html
 
     page = client.get(url).text
     assert f'id="job-{update.id}"' in page and f'id="job-{topics.id}"' in page

@@ -11,34 +11,35 @@
 <div class="player">
   <audio preload="none" src="{{ root }}/jobs/{{ job.id }}/files/{{ view.audio | urlencode }}" data-player-audio></audio>
   <div class="player__bar">
-    <button class="player__play" type="button" aria-label="Play" data-player-toggle>
+    <button class="player__play" type="button" aria-label="{{ _("Play") }}" data-player-toggle>
       <span class="player__icon-play">{{ icon("play", size="sm") }}</span>
       <span class="player__icon-pause">{{ icon("pause", size="sm") }}</span>
     </button>
     <span class="player__time"><span data-player-now>{{ 0 | media_time }}</span> / {{ view.duration | media_time }}</span>
     {% if view.timed_words %}
-    <div class="switcher switcher--inline" role="radiogroup" aria-label="Show the transcript as">
-      <label class="switcher__option"><input type="radio" name="{{ job.id }}-view" value="passages" data-player-view checked><span>Passages</span></label>
-      <label class="switcher__option"><input type="radio" name="{{ job.id }}-view" value="words" data-player-view><span>Words</span></label>
+    <div class="switcher switcher--inline" role="radiogroup" aria-label="{{ _("Show the transcript as") }}">
+      <label class="switcher__option"><input type="radio" name="{{ job.id }}-view" value="passages" data-player-view checked><span>{% trans %}Passages{% endtrans %}</span></label>
+      <label class="switcher__option"><input type="radio" name="{{ job.id }}-view" value="words" data-player-view><span>{% trans %}Words{% endtrans %}</span></label>
     </div>
     {% endif %}
   </div>
-  <div class="waveform" role="slider" tabindex="0" aria-label="Position in the recording" aria-valuemin="0" aria-valuemax="{{ view.duration | int }}" aria-valuenow="0" aria-valuetext="{{ 0 | media_time }}" data-player-wave>
+  <div class="waveform" role="slider" tabindex="0" aria-label="{{ _("Position in the recording") }}" aria-valuemin="0" aria-valuemax="{{ view.duration | int }}" aria-valuenow="0" aria-valuetext="{{ 0 | media_time }}" data-player-wave>
     {%- for level in view.levels %}<span class="waveform__bar waveform__bar--{{ level }}"></span>{% endfor -%}
   </div>
 </div>
 {% endmacro %}
 
 {#- A speaker's name: the one given in names (by diarization label), or
-  "Speaker 1" by order of appearance, or "Unknown". -#}
+  "Speaker 1" by order of appearance, or "Unknown", in the page's
+  language (the exports keep theirs). -#}
 {% macro speaker_name(turn, names) -%}
-{{ names.get(turn.speaker) or ("Speaker %d" % turn.speaker_number if turn.speaker_number else "Unknown") }}
+{{ names.get(turn.speaker) or (_("Speaker %(number)s", number=turn.speaker_number) if turn.speaker_number else _("Unknown")) }}
 {%- endmacro %}
 
 {#- A passage's speaker and the time it starts, which plays it. -#}
 {% macro who(turn, names) %}
 {% if turn.speaker is not none %}<span class="speaker speaker--{{ (turn.speaker_number - 1) % 4 + 1 if turn.speaker_number else 0 }}">{{ speaker_name(turn, names) }}</span>{% endif %}
-<button class="turn__time" type="button" data-seek="{{ '%.2f' | format(turn.start) }}" aria-label="Play from {{ turn.start | media_time }}">{{ turn.start | media_time }}</button>
+<button class="turn__time" type="button" data-seek="{{ '%.2f' | format(turn.start) }}" aria-label="{{ _("Play from %(time)s", time=turn.start | media_time) }}">{{ turn.start | media_time }}</button>
 {% endmacro %}
 
 {#- One passage. With edit, an Edit button opens it as a form
@@ -49,12 +50,12 @@
   <div class="turn__who">
     {{ who(turn, names) }}
     {% if edit %}
-    {% if index in view.edited %}<span class="turn__mark">Corrected</span>{% endif %}
-    <button class="turn__edit" type="button" hx-get="{{ edit }}{{ index }}/edit" hx-target="closest .turn" hx-swap="outerHTML" aria-label="Correct the passage at {{ turn.start | media_time }}">Edit</button>
+    {% if index in view.edited %}<span class="turn__mark">{% trans %}Corrected{% endtrans %}</span>{% endif %}
+    <button class="turn__edit" type="button" hx-get="{{ edit }}{{ index }}/edit" hx-target="closest .turn" hx-swap="outerHTML" aria-label="{{ _("Correct the passage at %(time)s", time=turn.start | media_time) }}">{% trans %}Edit{% endtrans %}</button>
     {% endif %}
   </div>
   {% if not turn.text %}
-  <p class="turn__text turn__text--removed">Removed</p>
+  <p class="turn__text turn__text--removed">{% trans %}Removed{% endtrans %}</p>
   {% else %}
   <p class="turn__text">
     {%- if turn.words -%}
@@ -81,11 +82,11 @@
   </div>
   <form class="turn__form" hx-post="{{ edit }}{{ index }}" hx-target="closest .turn" hx-swap="outerHTML" hx-sync="this:drop" hx-disabled-elt="find button[type='submit']" data-passage-editor>
     <input type="hidden" name="before" value="{{ tag }}">
-    <textarea class="textarea turn__input" name="text" rows="{{ rows }}" maxlength="{{ limit }}" spellcheck="true" aria-label="Text of the passage at {{ turn.start | media_time }}">{{ turn.text }}</textarea>
+    <textarea class="textarea turn__input" name="text" rows="{{ rows }}" maxlength="{{ limit }}" spellcheck="true" aria-label="{{ _("Text of the passage at %(time)s", time=turn.start | media_time) }}">{{ turn.text }}</textarea>
     <div class="turn__actions">
-      <button class="btn btn--primary" type="submit">Save</button>
-      <button class="text-button" type="button" hx-get="{{ edit }}{{ index }}" hx-target="closest .turn" hx-swap="outerHTML" data-passage-cancel>Cancel</button>
-      <p class="turn__hint">Enter saves, Esc cancels. Leave it empty to remove the passage.</p>
+      <button class="btn btn--primary" type="submit">{% trans %}Save{% endtrans %}</button>
+      <button class="text-button" type="button" hx-get="{{ edit }}{{ index }}" hx-target="closest .turn" hx-swap="outerHTML" data-passage-cancel>{% trans %}Cancel{% endtrans %}</button>
+      <p class="turn__hint">{% trans %}Enter saves, Esc cancels. Leave it empty to remove the passage.{% endtrans %}</p>
     </div>
   </form>
 </li>

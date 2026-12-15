@@ -249,7 +249,7 @@ def test_the_page_offers_the_collection_and_the_algorithms(client):
     assert re.search(r'name="algorithm" value="bertopic"[^>]*checked', html)
     for algorithm in service.Algorithm:
         assert algorithm.description in html
-    assert "<option selected>English</option>" in html
+    assert '<option value="English" selected>English</option>' in html
     assert 'name="bt_reduction" value="umap" checked' in html
     assert "Find topics" in html
 

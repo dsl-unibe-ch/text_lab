@@ -16,6 +16,7 @@
   "use strict";
 
   var TextLab = window.TextLab;
+  var t = TextLab.t;
   var fileSize = TextLab.fileSize;
 
   function listFiles(input) {
@@ -40,9 +41,12 @@
       });
       var sizeOk = !limit || file.size <= limit;
       if (!typeOk) {
-        problem = file.name + " is not a type this page reads (" + accepted.join(", ") + ").";
+        problem = t("{name} is not a type this page reads ({types}).", {
+          name: file.name,
+          types: accepted.join(", ")
+        });
       } else if (!sizeOk) {
-        problem = file.name + " is larger than " + fileSize(limit) + ".";
+        problem = t("{name} is larger than {size}.", { name: file.name, size: fileSize(limit) });
       }
       if (list) {
         var item = document.createElement("li");
@@ -166,7 +170,7 @@
     var ticked = boxes.filter(function (box) {
       return box.checked;
     }).length;
-    readout.textContent = ticked + " of " + boxes.length;
+    readout.textContent = t("{count} of {total}", { count: ticked, total: boxes.length });
   }
 
   document.addEventListener("input", function (event) {
@@ -202,8 +206,10 @@
     var share = event.detail.loaded / event.detail.total;
     box.hidden = share >= 1;
     box.querySelector("progress").value = share;
-    box.querySelector("[data-upload-progress-text]").textContent =
-      "Uploading: " + fileSize(event.detail.loaded) + " of " + fileSize(event.detail.total);
+    box.querySelector("[data-upload-progress-text]").textContent = t(
+      "Uploading: {done} of {total}",
+      { done: fileSize(event.detail.loaded), total: fileSize(event.detail.total) }
+    );
   });
 
   document.addEventListener("htmx:afterRequest", function (event) {

@@ -23,6 +23,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 
 import textlab
+from textlab.ui.web import i18n
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.settings import WebSettings
 
 HERE = Path(__file__).resolve().parent
@@ -79,7 +81,7 @@ def file_size(size: int | float | None) -> str:
     if size is None:
         return ""
     if size < 1000:
-        return f"{int(size)} bytes"
+        return _("%(count)s bytes", count=int(size))
     for unit in ("kB", "MB", "GB", "TB"):
         size /= 1000
         if size < 1000 or unit == "TB":
@@ -195,7 +197,7 @@ def time_left(seconds: int | float | None) -> str:
         return ""
     minutes = int(max(0, seconds) // 60)
     if minutes < 1:
-        return "under 1 min"
+        return _("under 1 min")
     hours, minutes = divmod(minutes, 60)
     return f"{hours} h {minutes:02d} min" if hours else f"{minutes} min"
 
@@ -281,10 +283,15 @@ class Renderer:
     - ``current_path``: the request's path below the base path;
     - ``session_jobs``: the session's listed jobs, for the job indicator;
     - ``session_left``: the seconds until the session ends, or ``None``;
+    - ``ui_language``, the language of the page, ``ui_languages``, those to
+      choose from, and ``page_address``, the page to come back to after
+      choosing one (:mod:`~textlab.ui.web.i18n`);
     - ``settings``, ``version``, the navigation (``tools``,
       ``tool_groups``, ``page_path``, ``page_label``, set by the app) and
       the filters ``file_size``, ``duration``, ``media_time``,
-      ``time_left``, ``clock_time`` and ``markdown``.
+      ``time_left``, ``clock_time``, ``markdown``, ``number``,
+      ``translated`` (a text marked with ``i18n.N_``) and
+      ``language_label``.
     """
 
     def __init__(self, settings: WebSettings):
@@ -299,9 +306,21 @@ class Renderer:
             undefined=StrictUndefined,
             trim_blocks=True,
             lstrip_blocks=True,
+            extensions=["jinja2.ext.i18n"],
+        )
+        # The functions read the language of the request when they are
+        # called, so one environment serves every language. Keep _("...")
+        # out of the top level of a file of macros: what is set there is
+        # worked out once.
+        self.environment.install_gettext_callables(
+            i18n.gettext, i18n.ngettext, newstyle=True
         )
         self.environment.globals.update(
-            icon=icon, settings=settings, version=textlab_version()
+            icon=icon,
+            settings=settings,
+            version=textlab_version(),
+            ui_languages=i18n.LANGUAGES,
+            script_messages=i18n.script_messages,
         )
         self.environment.filters.update(
             file_size=file_size,
@@ -310,6 +329,9 @@ class Renderer:
             clock_time=clock_time,
             time_left=time_left,
             markdown=markdown,
+            number=i18n.number,
+            translated=i18n.gettext,
+            language_label=i18n.language_label,
         )
 
     @functools.cache  # noqa: B019 - one renderer per app; files are fixed.
@@ -357,6 +379,12 @@ class Renderer:
         def static(file: str) -> str:
             return self.static_link(base, file)
 
+        # The answer to a form, such as Sign out, has no address to return
+        # to.
+        address = f"{base}/"
+        if request.method == "GET" and path.startswith(address):
+            query = request.url.query
+            address = f"{path}?{query}" if query else path
         runner = getattr(request.app.state, "runner", None)
         end = request.app.state.settings.session_end
         return {
@@ -365,6 +393,8 @@ class Renderer:
             "static": static,
             "csrf_token": session.csrf_token if session else "",
             "current_path": current or "/",
+            "ui_language": i18n.current_language(),
+            "page_address": address,
             "session_jobs": (
                 runner.jobs(listed=True) if runner is not None else []
             ),

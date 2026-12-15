@@ -1,18 +1,20 @@
 {% extends "auth/layout.html" %}
-{% block title %}Sign in{% endblock %}
+{% block title %}{% trans %}Sign in{% endtrans %}{% endblock %}
 {% block content %}
-<h1 class="auth__title">Sign in to this session</h1>
+<h1 class="auth__title">{% trans %}Sign in to this session{% endtrans %}</h1>
 {% if failed %}
 <div class="notice notice--error" role="alert">
-  <p class="label notice__label">Error</p>
+  <p class="label notice__label">{% trans %}Error{% endtrans %}</p>
   <div class="notice__body">
-    <p class="notice__title">That is not this session's password.</p>
+    <p class="notice__title">{% trans %}That is not this session's password.{% endtrans %}</p>
   </div>
 </div>
 {% endif %}
 <p class="auth__text">
+  {% trans trimmed %}
   Open Text Lab with <strong>Connect to Text Lab</strong> on your session's
   card in Open OnDemand. It signs you in to this session.
+  {% endtrans %}
 </p>
 {% if settings.public_host %}
 <a class="btn btn--primary btn--block" href="https://{{ settings.public_host }}/pun/sys/dashboard/batch_connect/sessions">
@@ -20,15 +22,15 @@
 </a>
 {% endif %}
 <details class="auth__more">
-  <summary>Sign in with the session password</summary>
+  <summary>{% trans %}Sign in with the session password{% endtrans %}</summary>
   <form class="stack" method="post" action="{{ root }}/login">
     <input type="hidden" name="next" value="{{ next_path }}">
     <div class="field">
-      <label class="field__label" for="password">Session password</label>
+      <label class="field__label" for="password">{% trans %}Session password{% endtrans %}</label>
       <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
-      <p class="field__help">It is in the connection.yml file of the session's folder.</p>
+      <p class="field__help">{% trans %}It is in the connection.yml file of the session's folder.{% endtrans %}</p>
     </div>
-    <button class="btn btn--secondary btn--block" type="submit">Sign in</button>
+    <button class="btn btn--secondary btn--block" type="submit">{% trans %}Sign in{% endtrans %}</button>
   </form>
 </details>
 {% endblock %}

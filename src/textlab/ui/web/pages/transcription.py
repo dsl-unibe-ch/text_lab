@@ -46,6 +46,8 @@ from textlab.common.progress import Progress
 from textlab.features.transcription import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_, language_label, ngettext, number
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -79,13 +81,13 @@ PASSAGE_LIMIT = 10_000
 _FILES = threading.Lock()
 
 #: The exports of a transcript: the end of their names, the label of their
-#: download, their media type.
+#: download (in English; the job's card translates it), their media type.
 EXPORTS = (
-    ("_text.txt", "Text", "text/plain; charset=utf-8"),
-    (".srt", "Subtitles", "application/x-subrip; charset=utf-8"),
-    (".vtt", "Subtitles", "text/vtt; charset=utf-8"),
-    ("_transcription.csv", "Passages", "text/csv; charset=utf-8"),
-    ("_words.csv", "Words", "text/csv; charset=utf-8"),
+    ("_text.txt", N_("Text"), "text/plain; charset=utf-8"),
+    (".srt", N_("Subtitles"), "application/x-subrip; charset=utf-8"),
+    (".vtt", N_("Subtitles"), "text/vtt; charset=utf-8"),
+    ("_transcription.csv", N_("Passages"), "text/csv; charset=utf-8"),
+    ("_words.csv", N_("Words"), "text/csv; charset=utf-8"),
     (
         "_ELAN_compatible.tsv",
         "ELAN",
@@ -261,7 +263,7 @@ async def submit(request: Request, session: Checked) -> HTMLResponse:
     elif mode == "review":
         job = await _start_review(request, form)
     else:
-        raise uploads.UploadError("Choose what to transcribe.")
+        raise uploads.UploadError(_("Choose what to transcribe."))
     return HTMLResponse(render_card(request, job))
 
 
@@ -324,8 +326,10 @@ async def correct_passage(
     text = str(form.get("text") or "")
     if len(text) > PASSAGE_LIMIT:
         raise uploads.UploadError(
-            f"A passage can hold at most {PASSAGE_LIMIT:,} characters. "
-            "Shorten it."
+            _(
+                "A passage can hold at most %(limit)s characters. Shorten it.",
+                limit=number(PASSAGE_LIMIT),
+            )
         )
     view = await run_in_threadpool(
         correct,
@@ -366,12 +370,13 @@ def editable(
     ):
         raise HTTPException(
             status_code=404,
-            detail="This transcript no longer exists. It may have been "
-            "removed.",
+            detail=_(
+                "This transcript no longer exists. It may have been removed."
+            ),
         )
     if not 0 <= index < len(view.turns):
         raise HTTPException(
-            status_code=404, detail="The transcript has no such passage."
+            status_code=404, detail=_("The transcript has no such passage.")
         )
     return job, view
 
@@ -452,8 +457,11 @@ def correct(
         if before != passage_tag(turn):
             raise HTTPException(
                 status_code=409,
-                detail="This passage was changed in another tab or window. "
-                "Reload the page to see the change, then correct it again.",
+                detail=_(
+                    "This passage was changed in another tab or window. "
+                    "Reload the page to see the change, then correct it "
+                    "again."
+                ),
             )
         corrected = service.edit_turn(
             turn, text, spaced=view.spaced, timed=view.word_table
@@ -468,7 +476,7 @@ def correct(
         if runner.get(job.id) is not job:
             raise HTTPException(
                 status_code=404,
-                detail="This transcript was removed.",
+                detail=_("This transcript was removed."),
             )
         write_exports(view, job.outputs)
         runner.amend(job, view)
@@ -511,7 +519,7 @@ def offer_exports(
     context.offer(
         Download(
             archive.name,
-            "All files",
+            N_("All files"),
             "application/zip",
             path=archive,
             prepare=partial(pack_again, archive, dict(files)),
@@ -568,20 +576,25 @@ def read_options(
     """
     language = str(form.get("language") or "").strip() or None
     if language is not None and language not in service.LANGUAGES.values():
-        raise uploads.UploadError("Choose a language from the list.")
+        raise uploads.UploadError(_("Choose a language from the list."))
     model = str(form.get("model") or "").strip() if other_model else ""
     if not model:
         try:
             model = service.default_model(language)
         except service.MissingSettingError as error:
             raise uploads.UploadError(
-                f"{service.language_name(language)} needs a model that this "
-                "installation does not have. Choose another language."
+                _(
+                    "%(language)s needs a model that this installation does "
+                    "not have. Choose another language.",
+                    language=language_label(service.language_name(language)),
+                )
             ) from error
     if service.converted_model_missing(language, model):
         raise uploads.UploadError(
-            "The Flurin Swiss German model is not ready yet: it has to be "
-            "converted once (see the guide). Choose Swiss German instead."
+            _(
+                "The Flurin Swiss German model is not ready yet: it has to be "
+                "converted once (see the guide). Choose Swiss German instead."
+            )
         )
 
     vad_max_pause = None
@@ -590,13 +603,17 @@ def read_options(
         vad_max_pause = _number(form, "vad_pause", default)
         if not least <= vad_max_pause <= most:
             raise uploads.UploadError(
-                f"Join speech across pauses of {least:g} to {most:g} s."
+                _(
+                    "Join speech across pauses of %(least)g to %(most)g s.",
+                    least=least,
+                    most=most,
+                )
             )
     low = _speakers(form, "min_speakers")
     high = _speakers(form, "max_speakers")
     if low is not None and high is not None and low > high:
         raise uploads.UploadError(
-            "The least number of speakers is larger than the most."
+            _("The least number of speakers is larger than the most.")
         )
     return service.TranscriptionOptions(
         model=model,
@@ -615,7 +632,9 @@ def _number(form: FormData, field: str, default: float) -> float:
     try:
         return float(value)
     except ValueError as error:
-        raise uploads.UploadError(f"{value} is not a number.") from error
+        raise uploads.UploadError(
+            _("%(value)s is not a number.", value=value)
+        ) from error
 
 
 def _speakers(form: FormData, field: str) -> int | None:
@@ -625,8 +644,11 @@ def _speakers(form: FormData, field: str) -> int | None:
         return None
     if not value.isdigit() or not 1 <= int(value) <= MAX_SPEAKERS:
         raise uploads.UploadError(
-            f"Give the number of speakers as a whole number from 1 to "
-            f"{MAX_SPEAKERS}, or leave it empty."
+            _(
+                "Give the number of speakers as a whole number from 1 to "
+                "%(most)s, or leave it empty.",
+                most=MAX_SPEAKERS,
+            )
         )
     return int(value)
 
@@ -681,13 +703,23 @@ async def _start_batch(request: Request, form: FormData) -> Job:
                 ext.lstrip(".") for ext in service.AUDIO_EXTENSIONS
             )
             raise uploads.UploadError(
-                f"{name} holds no recordings. Accepted: {accepted}."
+                _(
+                    "%(name)s holds no recordings. Accepted: %(types)s.",
+                    name=name,
+                    types=accepted,
+                )
             )
     except BaseException:
         runner.discard(job)
         raise
-    count = len(found)
-    job.title = f"{name} ({count} recording{'' if count == 1 else 's'})"
+    # A title is kept as it is written: in the language of this request.
+    job.title = ngettext(
+        "%(name)s (%(count)s recording)",
+        "%(name)s (%(count)s recordings)",
+        len(found),
+        name=name,
+        count=len(found),
+    )
     return runner.submit(job, partial(transcribe_batch, path, name, options))
 
 
@@ -698,14 +730,14 @@ async def _start_review(request: Request, form: FormData) -> Job:
         "review_audio",
         "audio_path",
         service.AUDIO_EXTENSIONS,
-        "recording",
+        N_("recording"),
     )
     table_upload, table_file = review_input(
         form,
         "review_transcript",
         "transcript_path",
         service.TABLE_EXTENSIONS,
-        "transcript",
+        N_("transcript"),
     )
     audio_name = (
         uploads.display_name(audio_upload) if audio_upload else audio_file.name
@@ -715,7 +747,11 @@ async def _start_review(request: Request, form: FormData) -> Job:
     )
     runner = runner_of(request)
     job = runner.create(
-        title=f"{audio_name}, with {table_name}",
+        title=_(
+            "%(recording)s, with %(transcript)s",
+            recording=audio_name,
+            transcript=table_name,
+        ),
         page=PAGE,
         result_template="transcription/result.html",
     )
@@ -753,7 +789,8 @@ def review_input(
         upload_field: The field of the upload.
         path_field: The field of the path, used without an upload.
         suffixes: Accepted file name endings.
-        what: What the file is, for messages: ``"recording"``.
+        what: What the file is, for messages, in English:
+            ``"recording"``.
 
     Returns:
         ``(upload, path)``: the upload and a placeholder path until it is
@@ -769,7 +806,10 @@ def review_input(
     path = str(form.get(path_field) or "").strip()
     if not path:
         raise uploads.UploadError(
-            f"Choose the {what}, or give its path on the cluster."
+            _(
+                "Choose the %(what)s, or give its path on the cluster.",
+                what=_(what),
+            )
         )
     return None, cluster_file(path, suffixes, what)
 
@@ -782,7 +822,8 @@ def cluster_file(value: str, suffixes: tuple[str, ...], what: str) -> Path:
     Args:
         value: The path as typed.
         suffixes: Accepted file name endings.
-        what: What the file is, for messages: ``"recording"``.
+        what: What the file is, for messages, in English:
+            ``"recording"``.
 
     Returns:
         The file.
@@ -794,17 +835,29 @@ def cluster_file(value: str, suffixes: tuple[str, ...], what: str) -> Path:
     path = Path(value).expanduser()
     if not path.is_absolute():
         raise uploads.UploadError(
-            f"Give the {what}'s full path, starting with /."
+            _(
+                "Give the %(what)s's full path, starting with /.",
+                what=_(what),
+            )
         )
     if not path.is_file() or not os.access(path, os.R_OK):
         raise uploads.UploadError(
-            f"There is no {what} at {value}, or it cannot be read."
+            _(
+                "There is no %(what)s at %(path)s, or it cannot be read.",
+                what=_(what),
+                path=value,
+            )
         )
     if path.suffix.lower() not in suffixes:
         accepted = ", ".join(ext.lstrip(".") for ext in suffixes)
         raise uploads.UploadError(
-            f"{path.name} is not a {what} this page reads. "
-            f"Accepted: {accepted}."
+            _(
+                "%(name)s is not a %(what)s this page reads. "
+                "Accepted: %(types)s.",
+                name=path.name,
+                what=_(what),
+                types=accepted,
+            )
         )
     return path
 
@@ -824,7 +877,10 @@ def read_table(path: Path) -> list[service.Turn]:
     """
     if path.stat().st_size > TABLE_LIMIT:
         raise uploads.UploadError(
-            f"{path.name} is too large for a transcript table."
+            _(
+                "%(name)s is too large for a transcript table.",
+                name=path.name,
+            )
         )
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     try:
@@ -832,7 +888,9 @@ def read_table(path: Path) -> list[service.Turn]:
     except ValueError as error:
         raise uploads.UploadError(f"{path.name}: {error}") from error
     if not turns:
-        raise uploads.UploadError(f"{path.name} holds no passages.")
+        raise uploads.UploadError(
+            _("%(name)s holds no passages.", name=path.name)
+        )
     return turns
 
 
@@ -990,7 +1048,9 @@ def transcribe_batch(
     service.save_zip(contents, zip_path)
     shutil.rmtree(folder)
     context.offer(
-        Download(zip_path.name, "All files", "application/zip", path=zip_path)
+        Download(
+            zip_path.name, N_("All files"), "application/zip", path=zip_path
+        )
     )
     return BatchSummary(
         recordings=recordings,
@@ -1058,7 +1118,7 @@ def export(file_name: str, path: Path) -> Download:
     for ending, label, media_type in EXPORTS:
         if file_name.endswith(ending):
             return Download(file_name, label, media_type, path=path)
-    return Download(file_name, "File", path=path)
+    return Download(file_name, N_("File"), path=path)
 
 
 def recording(playback: service.Playback) -> Download:

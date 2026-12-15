@@ -9,32 +9,32 @@
 {% set pages = run.pages %}
 {% set files = root ~ "/jobs/" ~ job.id ~ "/files/" %}
 <div class="result ocr-result">
-  <ul class="facts" aria-label="About the result">
+  <ul class="facts" aria-label="{{ _("About the result") }}">
     <li>{{ run.model.repo_id }}</li>
-    <li>{{ pages | length }} page{{ "s" if pages | length != 1 }}</li>
+    <li>{% trans count=pages | length %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>
   </ul>
 
   <div class="pager" data-pager>
     {{ pager_bar(job.id, pages) }}
 
     {% for item in pages %}
-    <section class="ocr-page{% if not item.image %} ocr-page--text{% endif %}" data-pager-page="{{ loop.index0 }}" aria-label="Page {{ item.number }}"{% if not loop.first %} hidden{% endif %}>
+    <section class="ocr-page{% if not item.image %} ocr-page--text{% endif %}" data-pager-page="{{ loop.index0 }}" aria-label="{{ _("Page %(number)s", number=item.number) }}"{% if not loop.first %} hidden{% endif %}>
       {% if item.image %}
       <div class="ocr-page__scan">
         <div class="scan">
-          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="Page {{ item.number }} as an image" loading="lazy">
+          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ _("Page %(number)s as an image", number=item.number) }}" loading="lazy">
         </div>
       </div>
       {% endif %}
       <div class="ocr-page__text">
         <div class="ocr-page__head">
-          <span class="label">Page {{ item.number }}</span>
-          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} Copy</button>{% endif %}
+          <span class="label">{% trans number=item.number %}Page {{ number }}{% endtrans %}</span>
+          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} {% trans %}Copy{% endtrans %}</button>{% endif %}
         </div>
         {% if item.text %}
         <p class="ocr-part ocr-plain" id="{{ job.id }}-text-{{ item.number }}">{{ item.text }}</p>
         {% else %}
-        <p class="muted ocr-part">The model returned no text for this page.</p>
+        <p class="muted ocr-part">{% trans %}The model returned no text for this page.{% endtrans %}</p>
         {% endif %}
       </div>
     </section>
@@ -42,8 +42,9 @@
   </div>
 
   <div class="stack">
-    <h4 class="label">Model used, for citation</h4>
-    {{ spec([("Model", run.model.citation()), ("Prompt", run.prompt or "(none)")], mono=true) }}
-    <p class="muted"><a href="{{ run.model.url }}" target="_blank" rel="noopener noreferrer">The model's page on Hugging Face {{ icon("arrow-up-right", size="sm") }}</a>. Check the text against the page: a model can leave out or invent text.</p>
+    <h4 class="label">{% trans %}Model used, for citation{% endtrans %}</h4>
+    {{ spec([(_("Model"), run.model.citation()), (_("Prompt"), run.prompt or _("(none)"))], mono=true) }}
+    <p class="muted"><a href="{{ run.model.url }}" target="_blank" rel="noopener noreferrer">{% trans %}The model's page on Hugging Face{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a></p>
+    <p class="muted">{% trans %}Check the text against the page: a model can leave out or invent text.{% endtrans %}</p>
   </div>
 </div>

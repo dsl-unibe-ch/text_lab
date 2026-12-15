@@ -12,6 +12,7 @@
   "use strict";
 
   var TextLab = window.TextLab;
+  var t = TextLab.t;
 
   document.addEventListener("click", function (event) {
     var target = event.target;
@@ -25,7 +26,7 @@
       var text = details ? details.querySelector("pre") : null;
       if (text && navigator.clipboard) {
         navigator.clipboard.writeText(text.textContent).then(function () {
-          copy.textContent = "Copied";
+          copy.textContent = t("Copied");
         });
       }
       return;
@@ -38,13 +39,13 @@
         var label = copyFrom.innerHTML;
         navigator.clipboard.writeText(from.textContent).then(
           function () {
-            copyFrom.textContent = "Copied";
+            copyFrom.textContent = t("Copied");
             window.setTimeout(function () {
               copyFrom.innerHTML = label;
             }, 1500);
           },
           function () {
-            TextLab.showError("The text could not be copied", "Select it and copy it yourself.");
+            TextLab.showError(t("The text could not be copied"), t("Select it and copy it yourself."));
           }
         );
       }
@@ -55,9 +56,9 @@
     if (copyCode && navigator.clipboard) {
       var code = copyCode.parentNode.querySelector("pre");
       navigator.clipboard.writeText(code ? code.textContent : "").then(function () {
-        copyCode.textContent = "Copied";
+        copyCode.textContent = t("Copied");
         window.setTimeout(function () {
-          copyCode.textContent = "Copy";
+          copyCode.textContent = t("Copy");
         }, 1500);
       });
     }

@@ -30,6 +30,7 @@ port, base path (`/node/<host>/<port>/`) and the portal's host name;
 | `outputs.py` | The session's outputs: the files of every finished job as one ZIP (`/outputs`), offered in the status bar |
 | `uploads.py` | Reading forms with files, checking them, saving them into a job |
 | `render.py` | Templates, icons, links from the base path, number formats, Markdown from models (`markdown()`, also a template filter: raw HTML escaped, no images) |
+| `i18n.py`, `language.py`, `service_texts.py`, `locales/` | The languages of the UI, the route behind the language menu, the services' texts that pages show, the translations (see [Languages](#languages)) |
 | `settings.py` | The server's settings (`TOKEN`, `USER`, `SLURM_JOB_END_TIME`) |
 | `pages/` | One module per page (`home`, `transcription`, `meeting_notes`, `translation`, `ocr` with its tools `ocr_handwriting` and `ocr_huggingface` in modules of their own, `topic_modeling` with its charts in `topic_charts`, `chat`, `visualize_data`, `knowledge_graph`), and `TOOLS`, the navigation |
 | `templates/` | `base.html` (layout), `components/macros.html`, `components/player.html` (the audio player) and `components/analysis.html` (the data agents' charts and statistics), `jobs/`, one folder per page (`pages/` for Home, `transcription/`, `meeting_notes/`, `translation/`, `ocr/`, `topic_modeling/`, `chat/`, `visualize_data/`, `knowledge_graph/`) |
@@ -61,13 +62,68 @@ routing. Two things make that quick:
   the status bar stay in place. Browsers without them, and users who ask
   for reduced motion, get a plain page load.
 
+### Languages
+
+The UI is written in English and shown in English, German or French.
+`i18n.LanguageChoice`, around the whole app, sets the language of each
+request: the one chosen in the language menu (the cookie
+`textlab_language`, kept for a year and for every session), else the first
+one the browser asks for, else English. Pages are rendered in that
+language on the server, so no page waits for its texts.
+
+The English text is the key of its translation in
+`locales/<language>.json`; a text without one is shown in English. Mark
+every text a user reads:
+
+| Where | How |
+|---|---|
+| Template, text | `{% trans %}Your jobs{% endtrans %}`; with values `{% trans count=n %}{{ count }} job{% pluralize %}{{ count }} jobs{% endtrans %}` |
+| Template, attribute or argument | `{{ _("Dismiss") }}`, `{{ _("Play from %(time)s", time=t) }}` |
+| Python, in a request | `_("%(name)s holds no passages.", name=name)`, `ngettext(...)`; never an f-string |
+| Python, constants and what a job keeps (a download's label) | `N_("Subtitles")`, shown with the filter `translated`; plurals `ngettext_noop(one, many)` |
+| A service's text that a page shows (an engine's description) | the same text as `N_("...")` in `service_texts.py`, shown with the filter `translated` |
+| Names of languages | the filter `language_label`; `i18n.named_languages` for a list to choose from, sorted by the translated names |
+| Script | `TextLab.t("Uploading: {done} of {total}", {done: ..., total: ...})` |
+
+Then bring the files up to date and fill in the empty entries:
+
+```bash
+python scripts/ui_messages.py --update
+```
+
+`tests/test_languages.py` fails while a text is missing or no longer used,
+or a translation lost a place (`%(name)s`) or a tag. German is written
+with "ss", as in Switzerland, and both languages address users formally.
+
+- Jobs work in threads without a request, where the language is always
+  English. What the tools report (progress, notes, reasons of a failure)
+  stays English, and so do exports, logs and prompts.
+- Do not call `_()` at the top level of a file of macros: it is worked out
+  once, for the first request's language. Inside a macro it is fine.
+- Services do not know the UI's languages. Their labels that a page shows
+  are repeated in `service_texts.py`; a test compares the two, so a changed
+  or new label is not left in English unnoticed. A service that puts values
+  into a text for a page takes a function for it
+  (`preview_table(..., say=_)`).
+- Translated texts go into attributes as they are: no straight quotes or
+  apostrophes in a translation (use „…“, « … » and ’), and no `%` but that
+  of a place. Give a percentage as a value.
+- An `<option>` whose text is translated needs a `value`, or the form sends
+  the translation.
+- The translations were made by a machine. A note says so on the first
+  page shown in a language, until it is dismissed
+  (`js/components/language.js`, kept in `localStorage`); the language menu
+  and the login page always say it. Once a native speaker has checked a
+  language, these can go.
+
 ### Login and CSRF
 
 Every route needs a session: use `protected_router()` for a page's router.
 Routes that change something take a `Checked` parameter, which also checks
 the CSRF token. htmx sends the token with every request (`hx-headers` on
 `<body>`); a plain form carries it in a hidden `csrf_token` field. A test
-fails if any route but the login is reachable without a session.
+fails if any page route but the login is reachable without a session; the
+language menu's route works without one, as the login page has it too.
 
 ### Jobs
 
@@ -420,9 +476,9 @@ and no modules, each a function that runs once and wires itself through
 | File | What it holds | Loaded by |
 |---|---|---|
 | `theme.js` | Applies the kept colour theme before the page is drawn | `partials/head.html`, without `defer` |
-| `core/textlab.js` | The namespace `window.TextLab` the others share: `root`, `calm`, `fileSize`, `duration`, `onInit`, `onStart` | `base.html`, first |
+| `core/textlab.js` | The namespace `window.TextLab` the others share: `root`, `calm`, `t` (translated texts), `fileSize`, `duration`, `onInit`, `onStart` | `base.html`, first |
 | `core/notices.js` | Notices: errors of htmx requests, `TextLab.showNotice` and `showError` | `base.html` |
-| `components/*.js` | One file per shared behaviour: `jobs.js` (the event stream, running times), `session.js` (time left), `forms.js`, `tabs.js`, `copy.js`, `player.js` (the audio player), `regions.js`, `results.js` (the data agents' charts) and so on | `base.html` |
+| `components/*.js` | One file per shared behaviour: `jobs.js` (the event stream, running times), `session.js` (time left), `language.js` (the note about machine translation), `forms.js`, `tabs.js`, `copy.js`, `player.js` (the audio player), `regions.js`, `results.js` (the data agents' charts) and so on | `base.html` |
 | `pages/*.js` | One file per page (`chat.js`, `translation.js`, ...): what only that page's templates use | that page's template, in the block `scripts` |
 | `core/start.js` | Runs the `onInit` functions on the page, then the `onStart` ones, and the `onInit` ones again on what htmx puts into the page | `base.html`, last |
 
@@ -551,7 +607,8 @@ table.
 login and CSRF (`test_auth.py`), pages, headers and errors (`test_app.py`),
 the job runner (`test_jobs.py`), jobs through the web with a demo job
 that only the tests serve (`demo_job.py`, `test_job_pages.py`), uploads (`test_uploads.py`), the Transcription page
-and Home with a faked backend (`test_transcription_page.py`), Meeting Notes
+and Home with a faked backend (`test_transcription_page.py`), the
+languages and the files of translations (`test_languages.py`), Meeting Notes
 with a faked model (`test_meeting_notes_page.py`), Translation with
 faked models and the real service (`test_translation_page.py`), OCR with
 the pipeline and the engines faked (`test_ocr_page.py`), historic

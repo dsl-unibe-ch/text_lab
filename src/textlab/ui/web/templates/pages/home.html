@@ -1,42 +1,42 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import section_head, spec with context %}
-{% block title %}Home{% endblock %}
+{% block title %}{% trans %}Home{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/home.css') }}">{% endblock %}
 {% block content %}
 <section class="intro" aria-labelledby="intro-title">
   <div>
-    <p class="label intro__kicker">Data Science Lab · University of Bern</p>
+    <p class="label intro__kicker">{% trans %}Data Science Lab · University of Bern{% endtrans %}</p>
     <h1 class="intro__title" id="intro-title">Text Lab</h1>
-    <p class="intro__lead">AI tools for recordings, documents and text, on the University's own computers.</p>
+    <p class="intro__lead">{% trans %}AI tools for recordings, documents and text, on the University's own computers.{% endtrans %}</p>
   </div>
   {{ spec([
-    ("Your data", "Stays on UBELIX, the University's computing cluster"),
-    ("Your results", "Deleted when the session ends: download what you need"),
+    (_("Your data"), _("Stays on UBELIX, the University's computing cluster")),
+    (_("Your results"), _("Deleted when the session ends: download what you need")),
   ]) }}
 </section>
 
 <section class="section" aria-labelledby="tools-title">
-  {{ section_head("Tools", id="tools-title") }}
+  {{ section_head(_("Tools"), id="tools-title") }}
   {% include "partials/catalog.html" %}
 </section>
 
 <section class="section" aria-labelledby="recent-title">
-  {{ section_head("Your jobs", "Kept until the session ends", id="recent-title") }}
+  {{ section_head(_("Your jobs"), _("Kept until the session ends"), id="recent-title") }}
   {% with oob = false %}{% include "pages/home_jobs.html" %}{% endwith %}
 </section>
 
-<section class="section colophon" aria-label="Help">
+<section class="section colophon" aria-label="{{ _("Help") }}">
   <div class="colophon__item">
-    <p class="label">User guide</p>
+    <p class="label">{% trans %}User guide{% endtrans %}</p>
     <a href="https://text-lab.dsl.unibe.ch/" target="_blank" rel="noopener">text-lab.dsl.unibe.ch {{ icon("arrow-up-right", size="sm") }}</a>
   </div>
   <div class="colophon__item">
-    <p class="label">Questions and problems</p>
+    <p class="label">{% trans %}Questions and problems{% endtrans %}</p>
     <a href="mailto:support.dsl@unibe.ch">support.dsl@unibe.ch {{ icon("arrow-up-right", size="sm") }}</a>
   </div>
   <div class="colophon__item">
-    <p class="label">News by e-mail</p>
-    <a href="https://listserv.unibe.ch/mailman/listinfo/text-lab-announcement.dsl" target="_blank" rel="noopener">Subscribe {{ icon("arrow-up-right", size="sm") }}</a>
+    <p class="label">{% trans %}News by e-mail{% endtrans %}</p>
+    <a href="https://listserv.unibe.ch/mailman/listinfo/text-lab-announcement.dsl" target="_blank" rel="noopener">{% trans %}Subscribe{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a>
   </div>
 </section>
 {% endblock %}

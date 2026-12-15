@@ -1,6 +1,6 @@
 {#- The layout of pages shown without login: one sheet. -#}
 <!doctype html>
-<html lang="en">
+<html lang="{{ ui_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,8 +21,14 @@
       </div>
       {% block content %}{% endblock %}
     </div>
+    <div class="auth__language">
+      {% include "partials/language_form.html" %}
+      {% if ui_language != "en" %}
+      <p class="auth__note">{% trans %}Translated by a machine: it may contain mistakes.{% endtrans %}</p>
+      {% endif %}
+    </div>
     <p class="auth__foot label">
-      Data Science Lab, University of Bern ·
+      {% trans %}Data Science Lab, University of Bern{% endtrans %} ·
       <a href="mailto:support.dsl@unibe.ch">support.dsl@unibe.ch</a>
     </p>
   </main>

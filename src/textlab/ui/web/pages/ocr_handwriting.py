@@ -27,6 +27,8 @@ from textlab.common.progress import Progress
 from textlab.features.handwriting import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import Download, JobContext, render_card, runner_of
 
 router = protected_router()
@@ -65,9 +67,12 @@ def model_choices() -> tuple[list[ModelChoice], str | None]:
     try:
         models = service.available_models()
     except ValueError as error:
-        return [], f"The handwriting models are not configured: {error}"
+        return [], _(
+            "The handwriting models are not configured: %(reason)s",
+            reason=error,
+        )
     if not models:
-        return [], "No handwriting models are configured."
+        return [], _("No handwriting models are configured.")
     return [
         ModelChoice(
             key=model.key,
@@ -92,8 +97,10 @@ def form_context() -> dict[str, Any]:
         "handwriting_problem": problem,
         "line_detector": service.LINE_DETECTOR,
         "handwriting_accept": ",".join(EXTENSIONS),
-        "handwriting_formats": uploads.format_names(service.INPUT_EXTENSIONS)
-        + ", or a ZIP of them",
+        "handwriting_formats": _(
+            "%(formats)s, or a ZIP of them",
+            formats=uploads.format_names(service.INPUT_EXTENSIONS),
+        ),
     }
 
 
@@ -117,7 +124,9 @@ async def transcribe(request: Request, session: Checked) -> HTMLResponse:
     models, _problem = model_choices()
     key = str(form.get("model") or "")
     if key not in {model.key for model in models}:
-        raise uploads.UploadError("Choose a handwriting model from the list.")
+        raise uploads.UploadError(
+            _("Choose a handwriting model from the list.")
+        )
     title = uploads.display_name(upload)
     batch = PurePosixPath(title).suffix.lower() == ".zip"
     runner = runner_of(request)
@@ -232,7 +241,9 @@ def transcribe_archive(
     target = context.outputs / f"{PurePosixPath(title).stem}_handwriting.zip"
     target.write_bytes(batch.zip_bytes)
     context.offer(
-        Download(target.name, "All results", "application/zip", path=target)
+        Download(
+            target.name, N_("All results"), "application/zip", path=target
+        )
     )
     return HandwritingArchive(
         files=batch.items, models=service.cited_models(batch.models_used)

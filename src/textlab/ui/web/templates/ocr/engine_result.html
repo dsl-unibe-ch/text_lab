@@ -11,22 +11,22 @@
 {% set imaged = pages | selectattr("image") | list %}
 {% set files = root ~ "/jobs/" ~ job.id ~ "/files/" %}
 <div class="result ocr-result">
-  <ul class="facts" aria-label="About the result">
-    <li>{{ run.engine }}{% if read.setting %} · {{ read.setting }}{% endif %}</li>
-    {% if imaged %}<li>{{ pages | length }} page{{ "s" if pages | length != 1 }}</li>{% endif %}
-    {% if run.lines %}<li>{{ run.lines }} text block{{ "s" if run.lines != 1 }} outlined</li>{% endif %}
-    {% if run.tables %}<li>{{ run.tables }} table{{ "s" if run.tables != 1 }}</li>{% endif %}
+  <ul class="facts" aria-label="{{ _("About the result") }}">
+    <li>{{ run.engine }}{% if read.setting %} · {{ read.setting | language_label | translated }}{% endif %}</li>
+    {% if imaged %}<li>{% trans count=pages | length %}{{ count }} page{% pluralize %}{{ count }} pages{% endtrans %}</li>{% endif %}
+    {% if run.lines %}<li>{% trans count=run.lines %}{{ count }} text block outlined{% pluralize %}{{ count }} text blocks outlined{% endtrans %}</li>{% endif %}
+    {% if run.tables %}<li>{% trans count=run.tables %}{{ count }} table{% pluralize %}{{ count }} tables{% endtrans %}</li>{% endif %}
   </ul>
 
   <div class="pager" data-pager>
     {{ pager_bar(job.id, pages) }}
 
     {% for item in pages %}
-    <section class="ocr-page{% if not item.image %} ocr-page--text{% endif %}" data-pager-page="{{ loop.index0 }}" aria-label="Page {{ item.number }}"{% if not loop.first %} hidden{% endif %}>
+    <section class="ocr-page{% if not item.image %} ocr-page--text{% endif %}" data-pager-page="{{ loop.index0 }}" aria-label="{{ _("Page %(number)s", number=item.number) }}"{% if not loop.first %} hidden{% endif %}>
       {% if item.image %}
       <div class="ocr-page__scan">
         <div class="scan">
-          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="Page {{ item.number }} as the engine read it" loading="lazy">
+          <img class="scan__image" src="{{ files }}{{ item.image | urlencode }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ _("Page %(number)s as the engine read it", number=item.number) }}" loading="lazy">
           {% if item.lines %}
           <svg class="scan__boxes" viewBox="0 0 {{ item.width }} {{ item.height }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             {% for line in item.lines %}
@@ -35,14 +35,14 @@
           </svg>
           {% endif %}
         </div>
-        {% if item.lines %}<p class="label ocr-page__route">Each block of text the engine found is outlined</p>{% endif %}
+        {% if item.lines %}<p class="label ocr-page__route">{% trans %}Each block of text the engine found is outlined{% endtrans %}</p>{% endif %}
       </div>
       {% endif %}
 
       <div class="ocr-page__text">
         <div class="ocr-page__head">
-          <span class="label">{{ "Page " ~ item.number if imaged else "The document" }}</span>
-          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} Copy</button>{% endif %}
+          <span class="label">{{ _("Page %(number)s", number=item.number) if imaged else _("The document") }}</span>
+          {% if item.text %}<button class="text-button" type="button" data-copy-from="{{ job.id }}-text-{{ item.number }}">{{ icon("copy", size="sm") }} {% trans %}Copy{% endtrans %}</button>{% endif %}
         </div>
         <pre id="{{ job.id }}-text-{{ item.number }}" hidden>{{ item.text }}</pre>
         {% if item.lines %}
@@ -55,7 +55,7 @@
         <div class="ocr-part ocr-table-item">
           {#- Sanitized by the service: table tags only, no attributes but spans. -#}
           <div class="table-wrap ocr-table">{{ part.html | safe }}</div>
-          {% if part.csv %}<a class="text-button" href="{{ files }}{{ part.csv | urlencode }}" download>{{ icon("download", size="sm") }} CSV</a>{% endif %}
+          {% if part.csv %}<a class="text-button" href="{{ files }}{{ part.csv | urlencode }}" download>{{ icon("download", size="sm") }} {% trans %}CSV{% endtrans %}</a>{% endif %}
         </div>
         {% elif run.markdown %}
         <div class="ocr-part prose">{{ part.text | markdown }}</div>
@@ -64,7 +64,7 @@
         {% endif %}
         {% endfor %}
         {% else %}
-        <p class="muted ocr-part">No text was found on this page.</p>
+        <p class="muted ocr-part">{% trans %}No text was found on this page.{% endtrans %}</p>
         {% endif %}
       </div>
     </section>

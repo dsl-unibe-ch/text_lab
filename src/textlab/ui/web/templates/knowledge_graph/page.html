@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import masthead, help, section_head, notice with context %}
 {% from "knowledge_graph/macros.html" import papers_source, topic_model with context %}
-{% block title %}Knowledge Graph{% endblock %}
+{% block title %}{% trans %}Knowledge Graph{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/knowledge-graph.css') }}">{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/knowledge_graph/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/knowledge_graph/") }}
 
 {% if projects %}
 <section class="section" aria-labelledby="projects-title">
-  {{ section_head("Your projects", id="projects-title") }}
+  {{ section_head(_("Your projects"), id="projects-title") }}
   <ul class="project-list">
     {% for project in projects %}
     <li>
@@ -27,25 +27,25 @@
 {#- Two forms in one sheet: a new project, built by a job, or a saved one,
   found in a folder and opened. -#}
 <div class="sheet" data-switch="start">
-  <div class="switcher" role="radiogroup" aria-label="Start">
-    <label class="switcher__option"><input type="radio" name="start" value="new" checked><span>New project</span></label>
-    <label class="switcher__option"><input type="radio" name="start" value="open"><span>Open a project</span></label>
+  <div class="switcher" role="radiogroup" aria-label="{{ _("Start") }}">
+    <label class="switcher__option"><input type="radio" name="start" value="new" checked><span>{% trans %}New project{% endtrans %}</span></label>
+    <label class="switcher__option"><input type="radio" name="start" value="open"><span>{% trans %}Open a project{% endtrans %}</span></label>
   </div>
 
-  <form data-when="new" data-upload-form aria-label="New project"
+  <form data-when="new" data-upload-form aria-label="{{ _("New project") }}"
         hx-post="{{ root }}/knowledge-graph/build" hx-encoding="multipart/form-data"
         hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
     {% if grobid %}
-    {% call notice("warning", "New papers cannot be read in this session", details=grobid) %}<p>Grobid, which reads the PDFs, cannot be started here. You can still open saved projects.</p>{% endcall %}
+    {% call notice("warning", _("New papers cannot be read in this session"), details=grobid) %}<p>{% trans %}Grobid, which reads the PDFs, cannot be started here. You can still open saved projects.{% endtrans %}</p>{% endcall %}
     {% endif %}
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Papers</h2>
-          {% call help("Papers", "knowledge_graph/#papers") %}
-          <p>Research papers as PDFs with their text, not scans. Each needs a file name of its own: a paper read once is known by it, and reused.</p>
-          <p>In a folder on the cluster, the PDFs directly in it are read where they are. Nothing is copied.</p>
+          <h2 class="step__title">{% trans %}Papers{% endtrans %}</h2>
+          {% call help(_("Papers"), "knowledge_graph/#papers") %}
+          <p>{% trans %}Research papers as PDFs with their text, not scans. Each needs a file name of its own: a paper read once is known by it, and reused.{% endtrans %}</p>
+          <p>{% trans %}In a folder on the cluster, the PDFs directly in it are read where they are. Nothing is copied.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
@@ -56,21 +56,21 @@
       <li class="step">
         <div>
           <span class="label step__num">02</span>
-          <h2 class="step__title">Project</h2>
-          {% call help("Project", "knowledge_graph/#project") %}
-          <p>The project is a folder on the cluster, called <code>&lt;name&gt;_project_corpus</code>, so you can come back to it in another session. A project that is there already is updated.</p>
-          <p>Without a name, a folder of papers names the project.</p>
+          <h2 class="step__title">{% trans %}Project{% endtrans %}</h2>
+          {% call help(_("Project"), "knowledge_graph/#project") %}
+          <p>{% trans %}The project is a folder on the cluster, called <code>&lt;name&gt;_project_corpus</code>, so you can come back to it in another session. A project that is there already is updated.{% endtrans %}</p>
+          <p>{% trans %}Without a name, a folder of papers names the project.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body stack">
           <div class="field">
-            <label class="field__label" for="new-name">Name</label>
-            <input class="input" id="new-name" name="name" type="text" autocomplete="off" placeholder="Literature review">
+            <label class="field__label" for="new-name">{% trans %}Name{% endtrans %}</label>
+            <input class="input" id="new-name" name="name" type="text" autocomplete="off" placeholder="{{ _("Literature review") }}">
           </div>
           <div class="field">
-            <label class="field__label" for="new-save-in">Save in</label>
+            <label class="field__label" for="new-save-in">{% trans %}Save in{% endtrans %}</label>
             <input class="input" id="new-save-in" name="save_in" type="text" autocomplete="off" spellcheck="false" placeholder="{{ home }}" aria-describedby="new-save-in-help">
-            <p class="field__help" id="new-save-in-help">Left empty: beside the folder of papers, or in your home folder.</p>
+            <p class="field__help" id="new-save-in-help">{% trans %}Left empty: beside the folder of papers, or in your home folder.{% endtrans %}</p>
           </div>
         </div>
       </li>
@@ -78,10 +78,10 @@
       <li class="step">
         <div>
           <span class="label step__num">03</span>
-          <h2 class="step__title">Topics</h2>
-          {% call help("Topics", "knowledge_graph/#topics") %}
-          <p>A language model reads each paper's title and abstract and names its research topics, each in a broader category.</p>
-          <p>With a model in this session, the titles and abstracts stay in your session.</p>
+          <h2 class="step__title">{% trans %}Topics{% endtrans %}</h2>
+          {% call help(_("Topics"), "knowledge_graph/#topics") %}
+          <p>{% trans %}A language model reads each paper's title and abstract and names its research topics, each in a broader category.{% endtrans %}</p>
+          <p>{% trans %}With a model in this session, the titles and abstracts stay in your session.{% endtrans %}</p>
           {% endcall %}
         </div>
         <div class="step__body">
@@ -90,25 +90,25 @@
       </li>
     </ol>
     <div class="sheet__submit">
-      <p class="sheet__note">You can leave this page while it runs.</p>
-      <button class="btn btn--primary btn--lg" type="submit">Build the knowledge graph {{ icon("arrow-right", size="sm") }}</button>
+      <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+      <button class="btn btn--primary btn--lg" type="submit">{% trans %}Build the knowledge graph{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
     </div>
   </form>
 
-  <form data-when="open" aria-label="Open a project" hidden
+  <form data-when="open" aria-label="{{ _("Open a project") }}" hidden
         hx-get="{{ root }}/knowledge-graph/projects-in" hx-target="#found" hx-swap="innerHTML">
     <ol class="steps">
       <li class="step">
         <div>
           <span class="label step__num">01</span>
-          <h2 class="step__title">Where</h2>
+          <h2 class="step__title">{% trans %}Where{% endtrans %}</h2>
         </div>
         <div class="step__body stack">
           <div class="field">
-            <label class="field__label" for="open-location">A project folder, or a folder that holds projects</label>
+            <label class="field__label" for="open-location">{% trans %}A project folder, or a folder that holds projects{% endtrans %}</label>
             <div class="find">
               <input class="input" id="open-location" name="location" type="text" autocomplete="off" spellcheck="false" value="{{ home }}">
-              <button class="btn" type="submit">Find projects</button>
+              <button class="btn" type="submit">{% trans %}Find projects{% endtrans %}</button>
             </div>
           </div>
           <div id="found" aria-live="polite"></div>
@@ -119,7 +119,7 @@
 </div>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your builds", "Kept until the session ends", id="jobs-title") }}
+  {{ section_head(_("Your builds"), _("Kept until the session ends"), id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

@@ -9,19 +9,19 @@
 {% set plot = view.document_plot(job.id) %}
 {% set chart = view.trends(job.id) %}
 <div class="tabs">
-  <div class="tabs__list" role="tablist" aria-label="Result of {{ job.title }}">
-    {{ tab(job.id, "topics", "Topics", first=true) }}
-    {% if overview.positions %}{{ tab(job.id, "map", "Topic map") }}{% endif %}
-    {% if plot %}{{ tab(job.id, "documents", "Documents") }}{% endif %}
-    {% if tree %}{{ tab(job.id, "hierarchy", "Hierarchy") }}{% endif %}
-    {% if heatmap %}{{ tab(job.id, "similarity", "Similarity") }}{% endif %}
-    {% if chart %}{{ tab(job.id, "time", "Over time") }}{% endif %}
-    {{ tab(job.id, "quality", "Quality") }}
+  <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Result of {{ title }}{% endtrans %}">
+    {{ tab(job.id, "topics", _("Topics"), first=true) }}
+    {% if overview.positions %}{{ tab(job.id, "map", _("Topic map")) }}{% endif %}
+    {% if plot %}{{ tab(job.id, "documents", _("Documents")) }}{% endif %}
+    {% if tree %}{{ tab(job.id, "hierarchy", _("Hierarchy")) }}{% endif %}
+    {% if heatmap %}{{ tab(job.id, "similarity", _("Similarity")) }}{% endif %}
+    {% if chart %}{{ tab(job.id, "time", _("Over time")) }}{% endif %}
+    {{ tab(job.id, "quality", _("Quality")) }}
   </div>
   {% call panel(job.id, "topics", first=true) %}
   {% include "topic_modeling/parts/topic_bars.html" %}
-  {% call help("Topics", "topic_modeling/#bertopic-with-bertopics-charts", label="How to read this") %}
-  <p>Each bar is a word's c-TF-IDF score, as BERTopic weighs it, relative to the topic's first word. The size counts the documents in the topic.</p>
+  {% call help(_("Topics"), "topic_modeling/#bertopic-with-bertopics-charts", label=_("How to read this")) %}
+  <p>{% trans %}Each bar is a word's c-TF-IDF score, as BERTopic weighs it, relative to the topic's first word. The size counts the documents in the topic.{% endtrans %}</p>
   {% endcall %}
   {% endcall %}
   {% if overview.positions %}{% call panel(job.id, "map") %}{% include "topic_modeling/parts/topic_map.html" %}{% endcall %}{% endif %}

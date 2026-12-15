@@ -302,5 +302,6 @@ The Streamlit code that was replaced, about 8,400 lines in all:
   placeholders.
 - More than one user per server: each Open OnDemand session keeps its own
   app.
-- Translating the interface: English only, as now.
+- Translating the interface: English only during the migration. German and
+  French came later (see "Languages" in `src/textlab/ui/web/README.md`).
 

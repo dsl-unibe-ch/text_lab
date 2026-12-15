@@ -27,7 +27,7 @@
 {% endmacro %}
 
 {% macro again_button(label) %}
-<button class="text-button answer__again" type="button" hx-post="{{ again }}" hx-include="#chat-model" hx-target="closest .exchange" hx-swap="outerHTML" hx-disabled-elt="this" title="Answer the message again, with the model chosen below">{{ icon("rotate-ccw", size="sm") }} {{ label }}</button>
+<button class="text-button answer__again" type="button" hx-post="{{ again }}" hx-include="#chat-model" hx-target="closest .exchange" hx-swap="outerHTML" hx-disabled-elt="this" title="{{ _("Answer the message again, with the model chosen below") }}">{{ icon("rotate-ccw", size="sm") }} {{ label }}</button>
 {% endmacro %}
 
 <div class="answer answer--{{ state }}" id="job-{{ job.id }}" data-chat-answer data-version="{{ job.version }}"{% if job.active %} data-job-active aria-busy="true"{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
@@ -36,20 +36,20 @@
   {% if state == "waiting" %}
   <p class="answer__status" role="status">
     <span class="answer__pulse" aria-hidden="true"></span>
-    {% if running and running.listed %}Waits for "{{ running.title }}" to finish: jobs use the GPU one at a time.
-    {% elif running %}Waits for another request to finish.
-    {% else %}Starts in a moment.{% endif %}
+    {% if running and running.listed %}{% trans title=running.title %}Waits for "{{ title }}" to finish: jobs use the GPU one at a time.{% endtrans %}
+    {% elif running %}{% trans %}Waits for another request to finish.{% endtrans %}
+    {% else %}{% trans %}Starts in a moment.{% endtrans %}{% endif %}
   </p>
   {% if running and running.listed and running.cancellable %}
-  <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ running.id }}/cancel" hx-swap="none" hx-confirm='Cancel "{{ running.title }}"? What it has done so far is lost.' hx-disabled-elt="this">Cancel that job</button>
+  <button class="text-button text-button--danger" type="button" hx-post="{{ root }}/jobs/{{ running.id }}/cancel" hx-swap="none" hx-confirm='{% trans title=running.title %}Cancel "{{ title }}"? What it has done so far is lost.{% endtrans %}' hx-disabled-elt="this">{% trans %}Cancel that job{% endtrans %}</button>
   {% endif %}
 
   {% elif state == "running" %}
-  {% if draft and draft.activity %}{{ steps(draft.activity, true, "The data agents at work") }}{% endif %}
+  {% if draft and draft.activity %}{{ steps(draft.activity, true, _("The data agents at work")) }}{% endif %}
   {% if draft and draft.thinking %}
   <details class="thinking" id="thinking-{{ job.id }}" data-keep-open>
     <summary class="thinking__summary">
-      {% if draft.text %}Thought{% else %}<span class="answer__pulse" aria-hidden="true"></span> Thinking <span class="thinking__tail">{{ draft.thinking[-160:] }}</span>{% endif %}
+      {% if draft.text %}{% trans %}Thought{% endtrans %}{% else %}<span class="answer__pulse" aria-hidden="true"></span> {% trans %}Thinking{% endtrans %} <span class="thinking__tail">{{ draft.thinking[-160:] }}</span>{% endif %}
     </summary>
     <div class="thinking__text">{{ draft.thinking }}</div>
   </details>
@@ -59,45 +59,45 @@
   {% elif not (draft and draft.thinking) %}
   <div class="answer__status" role="status">
     <span class="answer__pulse" aria-hidden="true"></span>
-    <span>{{ job.progress.message if job.progress else "Starting" }}</span>
-    {% if fraction is not none %}<progress class="meter__bar answer__meter" max="1" value="{{ '%.3f' | format(fraction) }}" aria-label="Done so far"></progress>{% endif %}
+    <span>{{ job.progress.message if job.progress else _("Starting") }}</span>
+    {% if fraction is not none %}<progress class="meter__bar answer__meter" max="1" value="{{ '%.3f' | format(fraction) }}" aria-label="{{ _("Done so far") }}"></progress>{% endif %}
   </div>
   {% endif %}
-  {% if job.cancelling %}<p class="answer__status">Stopping.</p>{% endif %}
+  {% if job.cancelling %}<p class="answer__status">{% trans %}Stopping.{% endtrans %}</p>{% endif %}
 
   {% elif state == "done" %}
   {% set answer = job.result %}
   {% set reply = answer.reply %}
-  {% if reply.activity %}{{ steps(reply.activity, false, "How the data agents worked: " ~ (reply.activity | length) ~ " steps") }}{% endif %}
+  {% if reply.activity %}{{ steps(reply.activity, false, ngettext("How the data agents worked: %(count)s step", "How the data agents worked: %(count)s steps", reply.activity | length, count=reply.activity | length)) }}{% endif %}
   {% if reply.thinking %}
   <details class="thinking" id="thinking-{{ job.id }}" data-keep-open>
-    <summary class="thinking__summary">Thought for {{ reply.thinking_seconds | duration }}</summary>
+    <summary class="thinking__summary">{% trans time=reply.thinking_seconds | duration %}Thought for {{ time }}{% endtrans %}</summary>
     <div class="thinking__text">{{ reply.thinking }}</div>
   </details>
   {% endif %}
   {% if reply.text %}<div class="answer__text prose">{{ reply.text | markdown }}</div>{% endif %}
   {% if answer.charts or answer.stats %}{% include "chat/analysis.html" %}{% endif %}
-  {% if reply.stopped %}<p class="answer__stopped">{{ "Stopped." if reply.text else "Stopped before the answer began." }}</p>{% endif %}
+  {% if reply.stopped %}<p class="answer__stopped">{{ _("Stopped.") if reply.text else _("Stopped before the answer began.") }}</p>{% endif %}
   <div class="answer__foot">
-    <ul class="facts answer__facts" aria-label="About the answer">
+    <ul class="facts answer__facts" aria-label="{{ _("About the answer") }}">
       <li>{{ reply.seconds | duration }}</li>
-      {% if reply.analysis %}<li>data agents</li>{% endif %}
+      {% if reply.analysis %}<li>{% trans %}data agents{% endtrans %}</li>{% endif %}
     </ul>
     <div class="answer__actions">
       {% if reply.text %}
       <pre id="raw-{{ job.id }}" hidden>{{ reply.text }}</pre>
-      <button class="text-button" type="button" data-copy-from="raw-{{ job.id }}" title="Copy the answer as Markdown">{{ icon("copy", size="sm") }} Copy</button>
+      <button class="text-button" type="button" data-copy-from="raw-{{ job.id }}" title="{{ _("Copy the answer as Markdown") }}">{{ icon("copy", size="sm") }} {% trans %}Copy{% endtrans %}</button>
       {% endif %}
-      {{ again_button("Again") }}
+      {{ again_button(_("Again")) }}
     </div>
   </div>
 
   {% elif state == "failed" %}
-  {% call notice("error", "No answer", details=job.error_details) %}<p>{{ job.error }}</p>{% endcall %}
-  <div class="answer__foot"><div class="answer__actions">{{ again_button("Try again") }}</div></div>
+  {% call notice("error", _("No answer"), details=job.error_details) %}<p>{{ job.error }}</p>{% endcall %}
+  <div class="answer__foot"><div class="answer__actions">{{ again_button(_("Try again")) }}</div></div>
 
   {% else %}
-  <p class="answer__stopped">Cancelled before it started.</p>
-  <div class="answer__foot"><div class="answer__actions">{{ again_button("Ask again") }}</div></div>
+  <p class="answer__stopped">{% trans %}Cancelled before it started.{% endtrans %}</p>
+  <div class="answer__foot"><div class="answer__actions">{{ again_button(_("Ask again")) }}</div></div>
   {% endif %}
 </div>

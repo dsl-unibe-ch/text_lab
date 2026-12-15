@@ -46,6 +46,8 @@ from sse_starlette import EventSourceResponse, ServerSentEvent
 from textlab.common.progress import CancelledError, Progress
 from textlab.common.storage import Workspace, get_workspace, remove_tree
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import N_
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.render import renderer
 
 LOGGER = logging.getLogger(__name__)
@@ -68,6 +70,16 @@ PREVIEW_CHARS = 1500
 _preview_clock = time.monotonic
 
 
+#: The states as shown on job cards, by their value.
+_STATE_LABELS = {
+    "waiting": N_("Waiting"),
+    "running": N_("Running"),
+    "done": N_("Done"),
+    "failed": N_("Failed"),
+    "cancelled": N_("Cancelled"),
+}
+
+
 class JobState(enum.StrEnum):
     """Where a job is in its life."""
 
@@ -80,7 +92,7 @@ class JobState(enum.StrEnum):
     @property
     def label(self) -> str:
         """The state as shown on job cards, such as ``"Running"``."""
-        return self.value.capitalize()
+        return _(_STATE_LABELS[self.value])
 
     @property
     def active(self) -> bool:
@@ -1000,7 +1012,7 @@ def _job_or_404(request: Request, job_id: str) -> Job:
     if job is None:
         raise HTTPException(
             status_code=404,
-            detail="This job no longer exists. It may have been removed.",
+            detail=_("This job no longer exists. It may have been removed."),
         )
     return job
 
@@ -1061,7 +1073,7 @@ def remove_job(
     if not runner_of(request).remove(job.id):
         raise HTTPException(
             status_code=409,
-            detail="Cancel the job before removing it.",
+            detail=_("Cancel the job before removing it."),
         )
     return HTMLResponse(render_indicator(request, oob=True))
 
@@ -1086,7 +1098,7 @@ def download(request: Request, job_id: str, name: str) -> Response:
     """
     item = _job_or_404(request, job_id).download(name)
     if item is None or (item.path is None and item.data is None):
-        raise HTTPException(status_code=404, detail="No such file.")
+        raise HTTPException(status_code=404, detail=_("No such file."))
     if item.prepare is not None:
         item.prepare()
     headers = {"Content-Disposition": content_disposition(item.name)}

@@ -1,4 +1,4 @@
 {#- Topics extracted again (job.result: the page's Extracted). -#}
 {% set summary = job.result.summary %}
-<p class="record__line">Topics for {{ summary.processed }} {{ "paper" if summary.processed == 1 else "papers" }}{% if summary.skipped %}; {{ summary.skipped }} without an abstract have none{% endif %}.</p>
-<a class="btn" href="{{ root }}/knowledge-graph/{{ job.result.project_id }}">Show the new graph {{ icon("arrow-right", size="sm") }}</a>
+<p class="record__line">{% trans count=summary.processed %}Topics for {{ count }} paper.{% pluralize %}Topics for {{ count }} papers.{% endtrans %}{% if summary.skipped %} {% trans count=summary.skipped %}{{ count }} has none: it has no abstract.{% pluralize %}{{ count }} have none: they have no abstract.{% endtrans %}{% endif %}</p>
+<a class="btn" href="{{ root }}/knowledge-graph/{{ job.result.project_id }}">{% trans %}Show the new graph{% endtrans %} {{ icon("arrow-right", size="sm") }}</a>

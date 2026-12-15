@@ -7,6 +7,8 @@ the host and scheme of the request, which behind the Open OnDemand proxy
 are the compute node's. Around it, as plain ASGI middleware so that event
 streams and downloads pass unchanged:
 
+- :class:`~textlab.ui.web.i18n.LanguageChoice` sets the language of the
+  request;
 - :class:`SecurityHeaders` adds the Content Security Policy and the other
   security headers to every response;
 - :class:`ProxyUserCheck` refuses requests that the proxy marks as another
@@ -36,7 +38,9 @@ from starlette.exceptions import HTTPException
 from starlette.routing import Mount, Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from textlab.ui.web import auth, jobs, outputs, pages
+from textlab.ui.web import auth, jobs, language, outputs, pages
+from textlab.ui.web.i18n import N_, LanguageChoice
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.render import (
     NOTICE_HEADER,
     SPECULATION_RULES,
@@ -70,14 +74,14 @@ SPECULATION_RULES_TYPE = "application/speculationrules+json"
 
 #: Titles of error pages, by status.
 ERROR_TITLES = {
-    400: "The request could not be read",
-    403: "Not allowed",
-    404: "Not found",
-    405: "Not allowed",
-    409: "Not possible now",
-    413: "Upload too large",
-    422: "Check your input",
-    500: "Something went wrong",
+    400: N_("The request could not be read"),
+    403: N_("Not allowed"),
+    404: N_("Not found"),
+    405: N_("Not allowed"),
+    409: N_("Not possible now"),
+    413: N_("Upload too large"),
+    422: N_("Check your input"),
+    500: N_("Something went wrong"),
 }
 
 
@@ -200,7 +204,7 @@ def error_response(
     Returns:
         The response.
     """
-    title = title or ERROR_TITLES.get(status_code, "Error")
+    title = title or _(ERROR_TITLES.get(status_code, N_("Error")))
     context = {
         "status": status_code,
         "title": title,
@@ -246,8 +250,10 @@ def install_error_handlers(app: FastAPI) -> None:
         return error_response(
             request,
             403,
-            "The request lacked this page's security token. Reload the page "
-            "and try again.",
+            _(
+                "The request lacked this page's security token. Reload the "
+                "page and try again."
+            ),
         )
 
     @app.exception_handler(UploadError)
@@ -260,9 +266,9 @@ def install_error_handlers(app: FastAPI) -> None:
         assert isinstance(error, HTTPException)
         message = error.detail if isinstance(error.detail, str) else ""
         if error.status_code == 404 and not message:
-            message = "There is no page at this address."
+            message = _("There is no page at this address.")
         elif error.status_code == 405:
-            message = "This address does not accept this kind of request."
+            message = _("This address does not accept this kind of request.")
         return error_response(
             request, error.status_code, message, headers=error.headers
         )
@@ -277,7 +283,7 @@ def install_error_handlers(app: FastAPI) -> None:
         return error_response(
             request,
             422,
-            "Some of the values sent are not valid.",
+            _("Some of the values sent are not valid."),
             details=problems,
         )
 
@@ -294,9 +300,12 @@ def install_error_handlers(app: FastAPI) -> None:
         return error_response(
             request,
             500,
-            "Text Lab could not complete this request. If it happens again, "
-            "report it with the session's textlab.log and this error id: "
-            f"{error_id}.",
+            _(
+                "Text Lab could not complete this request. If it happens "
+                "again, report it with the session's textlab.log and this "
+                "error id: %(error_id)s.",
+                error_id=error_id,
+            ),
             details=f"{type(error).__name__}: {error}",
         )
 
@@ -326,6 +335,7 @@ def create_pages(settings: WebSettings, runner: jobs.JobRunner) -> FastAPI:
     )
     app.mount("/static", StaticAssets(directory=STATIC_DIR), name="static")
     app.include_router(auth.router)
+    app.include_router(language.router)
     app.include_router(jobs.router)
     app.include_router(outputs.router)
     for router in pages.routers():
@@ -380,6 +390,10 @@ def create_app(
         lifespan=lifespan,
         exception_handlers={404: outside_base},
     )
-    return SecurityHeaders(
-        ProxyUserCheck(BodyLimit(app, settings.upload_limit), settings.owner)
+    return LanguageChoice(
+        SecurityHeaders(
+            ProxyUserCheck(
+                BodyLimit(app, settings.upload_limit), settings.owner
+            )
+        )
     )

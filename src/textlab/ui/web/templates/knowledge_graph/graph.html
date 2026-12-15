@@ -9,20 +9,20 @@
 {% set link = root ~ "/knowledge-graph/" ~ project.id ~ "/graphs/" ~ drawn.key %}
 {% set whole = not drawn.options.paper_id %}
 <div class="graph-view__bar">
-  <ul class="facts" aria-label="The graph shown">
-    <li>{{ "{:,}".format(view.nodes) }} {{ "node" if view.nodes == 1 else "nodes" }}</li>
-    <li>{{ "{:,}".format(view.edges) }} {{ "connection" if view.edges == 1 else "connections" }}</li>
-    <li>{{ "{:,}".format(view.papers) }} {{ "paper" if view.papers == 1 else "papers" }}</li>
+  <ul class="facts" aria-label="{{ _("The graph shown") }}">
+    <li>{% trans count=view.nodes, nodes=view.nodes | number %}{{ nodes }} node{% pluralize %}{{ nodes }} nodes{% endtrans %}</li>
+    <li>{% trans count=view.edges, connections=view.edges | number %}{{ connections }} connection{% pluralize %}{{ connections }} connections{% endtrans %}</li>
+    <li>{% trans count=view.papers, papers=view.papers | number %}{{ papers }} paper{% pluralize %}{{ papers }} papers{% endtrans %}</li>
   </ul>
   <div class="graph-view__actions">
-    <button class="text-button" type="button" data-graph-fit>Fit to view</button>
-    <a class="text-button" href="{{ link }}.html" download>{{ icon("download", size="sm") }} Graph (HTML)</a>
+    <button class="text-button" type="button" data-graph-fit>{% trans %}Fit to view{% endtrans %}</button>
+    <a class="text-button" href="{{ link }}.html" download>{{ icon("download", size="sm") }} {% trans %}Graph (HTML){% endtrans %}</a>
   </div>
 </div>
 {#- vis-network empties its container, so the status line is beside it. -#}
 <div class="graph-view__stage">
-  <div class="graph-view__canvas" data-graph="{{ link }}.json" data-vis="{{ static('vendor/vis-network-9.1.2/vis-network.min.js') }}" data-vis-css="{{ static('vendor/vis-network-9.1.2/vis-network.min.css') }}"{% if whole %} data-graph-focus{% endif %} role="img" aria-label="The graph of {{ project.name }}: {{ view.nodes }} nodes and {{ view.edges }} connections"></div>
-  <p class="graph-view__status" data-graph-status>Drawing the graph</p>
+  <div class="graph-view__canvas" data-graph="{{ link }}.json" data-vis="{{ static('vendor/vis-network-9.1.2/vis-network.min.js') }}" data-vis-css="{{ static('vendor/vis-network-9.1.2/vis-network.min.css') }}"{% if whole %} data-graph-focus{% endif %} role="img" aria-label="{% trans name=project.name, nodes=view.nodes, connections=view.edges %}The graph of {{ name }}: {{ nodes }} nodes and {{ connections }} connections{% endtrans %}"></div>
+  <p class="graph-view__status" data-graph-status>{% trans %}Drawing the graph{% endtrans %}</p>
 </div>
-<p class="field__help">Drag to move, scroll to zoom, point at a node for details{% if whole %}, click it for its connections{% endif %}.</p>
+<p class="field__help">{% if whole %}{% trans %}Drag to move, scroll to zoom, point at a node for details, click it for its connections.{% endtrans %}{% else %}{% trans %}Drag to move, scroll to zoom, point at a node for details.{% endtrans %}{% endif %}</p>
 {% endif %}

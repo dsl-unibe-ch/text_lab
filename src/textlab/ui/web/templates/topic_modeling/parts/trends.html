@@ -4,7 +4,7 @@
   count and the topic's words then. A table holds the same counts. -#}
 <div class="trend-view">
   <figure class="trend-chart">
-    <svg viewBox="0 0 600 260" role="img" aria-label="Documents of each topic over time">
+    <svg viewBox="0 0 600 260" role="img" aria-label="{{ _("Documents of each topic over time") }}">
       {% for y, label in chart.ticks_y %}
       <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ y }}" y2="{{ y }}"/>
       <text class="axis__label" x="{{ chart.label_x }}" y="{{ y }}" text-anchor="end" dominant-baseline="central">{{ label }}</text>
@@ -18,26 +18,26 @@
       </g>
       {% endfor %}
     </svg>
-    <figcaption class="label">Documents per interval · point at a line or a topic</figcaption>
+    <figcaption class="label">{% trans %}Documents per interval · point at a line or a topic{% endtrans %}</figcaption>
   </figure>
   <ol class="topic-list topic-list--compact">
     {% for trend in chart.trends %}
     <li class="topic topic--compact" data-region="{{ trend.topic.region }}">
       <div class="topic__head">
-        <span class="label topic__number">Topic {{ trend.topic.topic }}</span>
+        <span class="label topic__number">{% trans number=trend.topic.topic %}Topic {{ number }}{% endtrans %}</span>
         <span class="topic__title">{{ trend.topic.title }}</span>
-        <span class="label topic__size">{% if trend.peak %}peak {{ trend.peak }}, {{ trend.peak_at }}{% else %}none{% endif %}</span>
+        <span class="label topic__size">{% if trend.peak %}{% trans count=trend.peak, time=trend.peak_at %}peak {{ count }}, {{ time }}{% endtrans %}{% else %}{% trans %}none{% endtrans %}{% endif %}</span>
       </div>
     </li>
     {% endfor %}
   </ol>
 </div>
 <details class="disclosure">
-  <summary>As a table</summary>
+  <summary>{% trans %}As a table{% endtrans %}</summary>
   <div class="table-wrap">
     <table class="table">
-      <caption class="visually-hidden">Documents of each topic per interval</caption>
-      <thead><tr><th scope="col">Topic</th>{% for label in chart.labels %}<th scope="col" class="table__num">{{ label }}</th>{% endfor %}</tr></thead>
+      <caption class="visually-hidden">{% trans %}Documents of each topic per interval{% endtrans %}</caption>
+      <thead><tr><th scope="col">{% trans %}Topic{% endtrans %}</th>{% for label in chart.labels %}<th scope="col" class="table__num">{{ label }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for trend in chart.trends %}<tr><th scope="row">{{ trend.topic.topic }} · {{ trend.topic.title }}</th>{% for count in trend.counts %}<td class="table__num">{{ count }}</td>{% endfor %}</tr>{% endfor %}
       </tbody>

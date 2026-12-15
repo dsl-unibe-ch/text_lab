@@ -17,6 +17,10 @@
  *
  * - root: the base path the app is mounted under.
  * - calm: true when the reader asked for reduced motion.
+ * - t(message, values): a text in the page's language. message is the
+ *   English text, written out in the call so scripts/ui_messages.py finds
+ *   it; {name} in it is replaced by values.name.
+ * - number(value): a whole number with its thousands separated.
  * - fileSize(bytes), duration(seconds): text for sizes and times.
  * - showNotice(level, title, text), showError(title, text): from
  *   core/notices.js.
@@ -38,11 +42,27 @@
   var initialisers = [];
   var starters = [];
 
+  /* ---- Language ------------------------------------------------------- */
+
+  /* The translations of the scripts' texts; a page in English has none. */
+  var messages = JSON.parse(document.body.getAttribute("data-messages") || "{}");
+
+  function t(message, values) {
+    return (messages[message] || message).replace(/\{(\w+)\}/g, function (place, name) {
+      return values && name in values ? String(values[name]) : place;
+    });
+  }
+
   /* ---- Formatting ----------------------------------------------------- */
+
+  function number(value) {
+    var language = document.documentElement.lang || "en";
+    return value.toLocaleString(language === "de" ? "de-CH" : language);
+  }
 
   function fileSize(bytes) {
     if (bytes < 1000) {
-      return bytes + " bytes";
+      return t("{count} bytes", { count: bytes });
     }
     var units = ["kB", "MB", "GB", "TB"];
     var size = bytes;
@@ -52,7 +72,7 @@
         return size.toFixed(1).replace(/\.0$/, "") + " " + units[index];
       }
     }
-    return bytes + " bytes";
+    return t("{count} bytes", { count: bytes });
   }
 
   function duration(seconds) {
@@ -94,6 +114,8 @@
     calm: Boolean(
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ),
+    t: t,
+    number: number,
     fileSize: fileSize,
     duration: duration,
     onInit: function (fn) {

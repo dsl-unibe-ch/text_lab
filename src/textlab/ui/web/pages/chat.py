@@ -34,6 +34,7 @@ from textlab.common import gpu_manager
 from textlab.features.chat import service
 from textlab.ui.web import uploads
 from textlab.ui.web.auth import Checked, protected_router
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -136,7 +137,7 @@ class Conversation:
     def title(self) -> str:
         """The first message, shortened; "New chat" before it."""
         if not self.exchanges:
-            return "New chat"
+            return _("New chat")
         return shorten(self.exchanges[0].question, TITLE_CHARS)
 
     @property
@@ -226,8 +227,10 @@ def conversation_or_404(
         raise HTTPException(
             status_code=404,
             detail=(
-                "This conversation no longer exists. It may have been "
-                "deleted; reload the page."
+                _(
+                    "This conversation no longer exists. It may have been "
+                    "deleted; reload the page."
+                )
             ),
         )
     return conversation
@@ -432,8 +435,10 @@ def ask(
     with store.lock:
         if active_job(runner, conversation) is not None:
             raise uploads.UploadError(
-                "Wait for the answer, or stop it, before you send the next "
-                "message."
+                _(
+                    "Wait for the answer, or stop it, before you send the "
+                    "next message."
+                )
             )
         earlier = [
             item for item in conversation.exchanges if item is not again
@@ -489,11 +494,11 @@ def model_choice(form_value: Any, options: service.ModelOptions) -> str:
     """
     if not options.models:
         raise uploads.UploadError(
-            "No language models are set up for Chat. Please tell support."
+            _("No language models are set up for Chat. Please tell support.")
         )
     model = str(form_value or options.models[0])
     if model not in options.models:
-        raise uploads.UploadError("Choose one of the models offered.")
+        raise uploads.UploadError(_("Choose one of the models offered."))
     return model
 
 
@@ -501,9 +506,11 @@ async def check_server() -> None:
     """Refuse a message while the model server does not answer."""
     if not await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS):
         raise uploads.UploadError(
-            "The language model server (Ollama) does not answer. Try again "
-            "in a minute; if it keeps failing, send ollama.log from the "
-            "session's folder to support."
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute; if it keeps failing, send ollama.log "
+                "from the session's folder to support."
+            )
         )
 
 
@@ -689,13 +696,15 @@ async def send_message(
     form = await request.form()
     question = str(form.get("message") or "").strip()
     if not question:
-        raise uploads.UploadError("Write a message first.")
+        raise uploads.UploadError(_("Write a message first."))
     usage = service.context_usage([{"role": "user", "content": question}])
     if usage.fraction > 1:
         raise uploads.UploadError(
-            "This message is longer than the model can read at once. Save "
-            "the text as a .txt file and attach it instead: long files are "
-            "read in parts."
+            _(
+                "This message is longer than the model can read at once. "
+                "Save the text as a .txt file and attach it instead: long "
+                "files are read in parts."
+            )
         )
     model = model_choice(form.get("model"), service.model_options())
     await check_server()
@@ -731,11 +740,11 @@ async def answer_again(
     conversation = conversation_or_404(request, conversation_id)
     exchange = conversation.exchange(exchange_id)
     if exchange is None:
-        raise HTTPException(status_code=404, detail="No such message.")
+        raise HTTPException(status_code=404, detail=_("No such message."))
     if conversation.exchanges[-1] is not exchange:
         raise HTTPException(
             status_code=409,
-            detail="Only the last answer can be written again.",
+            detail=_("Only the last answer can be written again."),
         )
     form = await request.form()
     model = model_choice(form.get("model"), service.model_options())
@@ -775,18 +784,24 @@ async def attach_files(
     form = await uploads.read_form(request, max_files=4 * service.MAX_FILES)
     found = uploads.files(form, "files")
     if not found:
-        raise uploads.UploadError("Choose a file first.")
+        raise uploads.UploadError(_("Choose a file first."))
     attached = {item.document.name for item in conversation.attachments}
     for upload in found:
         uploads.check_suffix(upload, SUFFIXES)
         if uploads.display_name(upload) in attached:
             raise uploads.UploadError(
-                f"{uploads.display_name(upload)} is attached already."
+                _(
+                    "%(name)s is attached already.",
+                    name=uploads.display_name(upload),
+                )
             )
     if len(conversation.attachments) + len(found) > service.MAX_FILES:
         raise uploads.UploadError(
-            f"A conversation can have {service.MAX_FILES} files attached at "
-            "a time. Remove one first."
+            _(
+                "A conversation can have %(most)s files attached at "
+                "a time. Remove one first.",
+                most=service.MAX_FILES,
+            )
         )
     problems = []
     for upload in found:
@@ -952,7 +967,7 @@ def export(request: Request, conversation_id: str, kind: str) -> Response:
         content = service.format_chat_history_html(messages)
         media_type = "text/html; charset=utf-8"
     else:
-        raise HTTPException(status_code=404, detail="No such export.")
+        raise HTTPException(status_code=404, detail=_("No such export."))
     return Response(
         content,
         media_type=media_type,

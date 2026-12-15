@@ -1,38 +1,38 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import masthead, help, section_head, dropzone with context %}
-{% block title %}Topic Modeling{% endblock %}
+{% block title %}{% trans %}Topic Modeling{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/topic-modeling.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/topic-modeling.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set tool = tools | selectattr("id", "equalto", page_id) | first %}
-{{ masthead(tool.label, tool.summary, number=tool.number, kicker=tool.group, guide="https://text-lab.dsl.unibe.ch/topic_modeling/") }}
+{{ masthead(tool.label | translated, tool.summary | translated, number=tool.number, kicker=tool.group | translated, guide="https://text-lab.dsl.unibe.ch/topic_modeling/") }}
 
 {#- One form, a switch of the algorithms. Choosing a file uploads it at once
   (the drop zone's wrapper posts only the file, and the previous
   collection's id to replace it): its columns come back into #collection.
   Starting a run sends everything else, not the file again. -#}
-<form class="sheet" data-switch="algorithm" aria-label="Find topics"
+<form class="sheet" data-switch="algorithm" aria-label="{{ _("Find topics") }}"
       hx-post="{{ root }}/topic-modeling" hx-params="not file"
       hx-target="#jobs" hx-swap="afterbegin" hx-disabled-elt="find button[type=submit]">
   <ol class="steps">
     <li class="step">
       <div>
         <span class="label step__num">01</span>
-        <h2 class="step__title">Collection</h2>
-        {% call help("Collection", "topic_modeling/#preparing-your-data") %}
-        <p>A table with one document per row, such as survey answers or articles, or a ZIP of text files, one document each.</p>
-        <p>The column with the longest texts is chosen for you. The other columns stay next to each document's topic in the download.</p>
-        <p><strong>Topics over time</strong> needs a column of dates or years, and BERTopic. Rows without a readable time are left out.</p>
+        <h2 class="step__title">{% trans %}Collection{% endtrans %}</h2>
+        {% call help(_("Collection"), "topic_modeling/#preparing-your-data") %}
+        <p>{% trans %}A table with one document per row, such as survey answers or articles, or a ZIP of text files, one document each.{% endtrans %}</p>
+        <p>{% trans %}The column with the longest texts is chosen for you. The other columns stay next to each document's topic in the download.{% endtrans %}</p>
+        <p>{% trans %}<strong>Topics over time</strong> needs a column of dates or years, and BERTopic. Rows without a readable time are left out.{% endtrans %}</p>
         {% endcall %}
       </div>
       <div class="step__body">
         <div hx-post="{{ root }}/topic-modeling/collection" hx-trigger="change" hx-encoding="multipart/form-data"
              hx-params="file,collection" hx-target="#collection" hx-swap="innerHTML">
-          {{ dropzone("file", "Drop a collection here", formats, accept=accept, required=false) }}
+          {{ dropzone("file", _("Drop a collection here"), formats, accept=accept, required=false) }}
         </div>
         <div class="upload-progress" data-upload-progress hidden>
           <progress class="meter__bar" max="1" value="0"></progress>
-          <p class="label" data-upload-progress-text>Uploading</p>
+          <p class="label" data-upload-progress-text>{% trans %}Uploading{% endtrans %}</p>
         </div>
         <div class="collection" id="collection" aria-live="polite"></div>
       </div>
@@ -41,30 +41,30 @@
     <li class="step">
       <div>
         <span class="label step__num">02</span>
-        <h2 class="step__title">Algorithm</h2>
-        {% call help("Algorithm", "topic_modeling/#choosing-an-algorithm") %}
-        <p>BERTopic suits most collections. Try another to compare: topics that several algorithms find are the most reliable.</p>
-        <p>The language picks the common words to leave out and, for BERTopic, the language model.</p>
+        <h2 class="step__title">{% trans %}Algorithm{% endtrans %}</h2>
+        {% call help(_("Algorithm"), "topic_modeling/#choosing-an-algorithm") %}
+        <p>{% trans %}BERTopic suits most collections. Try another to compare: topics that several algorithms find are the most reliable.{% endtrans %}</p>
+        <p>{% trans %}The language picks the common words to leave out and, for BERTopic, the language model.{% endtrans %}</p>
         {% endcall %}
       </div>
       <div class="step__body stack">
         <fieldset class="field">
-          <legend class="visually-hidden">Algorithm</legend>
+          <legend class="visually-hidden">{% trans %}Algorithm{% endtrans %}</legend>
           <div class="choices">
             {% for algorithm in algorithms %}
             <label class="choice">
               <input class="radio" type="radio" name="algorithm" value="{{ algorithm }}"{% if loop.first %} checked{% endif %}>
-              <span class="choice__title">{{ algorithm.label }}</span>
-              <span class="choice__text">{{ algorithm.description }}</span>
+              <span class="choice__title">{{ algorithm.label | translated }}</span>
+              <span class="choice__text">{{ algorithm.description | translated }}</span>
             </label>
             {% endfor %}
           </div>
         </fieldset>
         <div class="field">
-          <label class="field__label" for="language">Language of the texts</label>
+          <label class="field__label" for="language">{% trans %}Language of the texts{% endtrans %}</label>
           <div class="select-wrap">
             <select class="select" id="language" name="language">
-              {% for language in languages %}<option{% if loop.first %} selected{% endif %}>{{ language }}</option>{% endfor %}
+              {% for language in languages %}<option value="{{ language }}"{% if loop.first %} selected{% endif %}>{{ language | language_label }}</option>{% endfor %}
             </select>
             {{ icon("chevron-down", size="sm") }}
           </div>
@@ -75,19 +75,19 @@
     <li class="step">
       <div>
         <span class="label step__num">03</span>
-        <h2 class="step__title">Settings</h2>
-        {% call help("Settings", "topic_modeling/#settings") %}
-        <p>The defaults suit a first run. Change a few at a time and compare.</p>
+        <h2 class="step__title">{% trans %}Settings{% endtrans %}</h2>
+        {% call help(_("Settings"), "topic_modeling/#settings") %}
+        <p>{% trans %}The defaults suit a first run. Change a few at a time and compare.{% endtrans %}</p>
         <div class="stack" data-when="bertopic">
-          <p><strong>By density</strong> finds the topics and leaves documents that fit none as outliers. <strong>Into a set number</strong> puts every document into a topic.</p>
-          <p><strong>Words to leave out</strong> are words of your field that would name every topic. Common words of the language are left out anyway.</p>
+          <p>{% trans %}<strong>By density</strong> finds the topics and leaves documents that fit none as outliers. <strong>Into a set number</strong> puts every document into a topic.{% endtrans %}</p>
+          <p>{% trans %}<strong>Words to leave out</strong> are words of your field that would name every topic. Common words of the language are left out anyway.{% endtrans %}</p>
         </div>
         <div class="stack" data-when="top2vec" hidden>
-          <p>A pre-trained model knows the language. Doc2Vec learns from your texts alone and needs more of them.</p>
-          <p>If no topics are found, lower <strong>Words seen at least</strong>.</p>
+          <p>{% trans %}A pre-trained model knows the language. Doc2Vec learns from your texts alone and needs more of them.{% endtrans %}</p>
+          <p>{% trans %}If no topics are found, lower <strong>Words seen at least</strong>.{% endtrans %}</p>
         </div>
         <div class="stack" data-when="lda" hidden>
-          <p>LDA always gives the number of topics you set: try a few, such as 5, 10 and 20.</p>
+          <p>{% trans %}LDA always gives the number of topics you set: try a few, such as 5, 10 and 20.{% endtrans %}</p>
         </div>
         {% endcall %}
       </div>
@@ -97,117 +97,117 @@
         <div class="stack" data-when="bertopic">
           <div class="stack" data-switch="bt_clustering">
             <fieldset class="field">
-              <legend class="field__label">Grouping</legend>
+              <legend class="field__label">{% trans %}Grouping{% endtrans %}</legend>
               <div class="switcher switcher--inline">
-                <label class="switcher__option"><input type="radio" name="bt_clustering" value="hdbscan" checked><span>By density (HDBSCAN)</span></label>
-                <label class="switcher__option"><input type="radio" name="bt_clustering" value="kmeans"><span>Into a set number (KMeans)</span></label>
+                <label class="switcher__option"><input type="radio" name="bt_clustering" value="hdbscan" checked><span>{% trans %}By density (HDBSCAN){% endtrans %}</span></label>
+                <label class="switcher__option"><input type="radio" name="bt_clustering" value="kmeans"><span>{% trans %}Into a set number (KMeans){% endtrans %}</span></label>
               </div>
             </fieldset>
 
             <div class="stack" data-when="hdbscan">
               <div class="stack" data-switch="bt_count">
                 <fieldset class="field">
-                  <legend class="field__label">Number of topics</legend>
+                  <legend class="field__label">{% trans %}Number of topics{% endtrans %}</legend>
                   <div class="switcher switcher--inline">
-                    <label class="switcher__option"><input type="radio" name="bt_count" value="auto" checked><span>Find it</span></label>
-                    <label class="switcher__option"><input type="radio" name="bt_count" value="set"><span>Reduce to</span></label>
+                    <label class="switcher__option"><input type="radio" name="bt_count" value="auto" checked><span>{% trans %}Find it{% endtrans %}</span></label>
+                    <label class="switcher__option"><input type="radio" name="bt_count" value="set"><span>{% trans %}Reduce to{% endtrans %}</span></label>
                   </div>
                 </fieldset>
                 <div class="field" data-when="set" hidden>
-                  <label class="field__label" for="bt-topics">Topics</label>
+                  <label class="field__label" for="bt-topics">{% trans %}Topics{% endtrans %}</label>
                   <input class="input input--short" id="bt-topics" name="bt_topics" type="number" min="2" max="100" value="10">
                 </div>
               </div>
               <div class="field">
-                <label class="field__label" for="bt-min-size">Documents per topic, at least</label>
+                <label class="field__label" for="bt-min-size">{% trans %}Documents per topic, at least{% endtrans %}</label>
                 <input class="input input--short" id="bt-min-size" name="bt_min_size" type="number" min="3" max="500" value="10" aria-describedby="bt-min-size-help">
-                <p class="field__help" id="bt-min-size-help">Lower finds more, smaller topics.</p>
+                <p class="field__help" id="bt-min-size-help">{% trans %}Lower finds more, smaller topics.{% endtrans %}</p>
               </div>
               <details class="disclosure">
-                <summary>Outliers</summary>
+                <summary>{% trans %}Outliers{% endtrans %}</summary>
                 <div class="stack">
                   <div class="field">
-                    <label class="field__label" for="bt-min-samples">Outlier sensitivity</label>
-                    <input class="input input--short" id="bt-min-samples" name="bt_min_samples" type="number" min="1" max="500" placeholder="as above" aria-describedby="bt-min-samples-help">
-                    <p class="field__help" id="bt-min-samples-help">Lower leaves fewer outliers.</p>
+                    <label class="field__label" for="bt-min-samples">{% trans %}Outlier sensitivity{% endtrans %}</label>
+                    <input class="input input--short" id="bt-min-samples" name="bt_min_samples" type="number" min="1" max="500" placeholder="{{ _("as above") }}" aria-describedby="bt-min-samples-help">
+                    <p class="field__help" id="bt-min-samples-help">{% trans %}Lower leaves fewer outliers.{% endtrans %}</p>
                   </div>
-                  <label class="check"><input class="checkbox" type="checkbox" name="bt_reduce_outliers" value="1"><span>Give every outlier the topic it is closest to</span></label>
+                  <label class="check"><input class="checkbox" type="checkbox" name="bt_reduce_outliers" value="1"><span>{% trans %}Give every outlier the topic it is closest to{% endtrans %}</span></label>
                 </div>
               </details>
             </div>
 
             <div class="field" data-when="kmeans" hidden>
-              <label class="field__label" for="bt-clusters">Topics</label>
+              <label class="field__label" for="bt-clusters">{% trans %}Topics{% endtrans %}</label>
               <input class="input input--short" id="bt-clusters" name="bt_clusters" type="number" min="2" max="100" value="10">
             </div>
           </div>
 
           <div class="field">
-            <label class="field__label" for="bt-stopwords">Words to leave out</label>
-            <textarea class="textarea" id="bt-stopwords" name="bt_stopwords" rows="2" placeholder="patient, report, conclusion"></textarea>
+            <label class="field__label" for="bt-stopwords">{% trans %}Words to leave out{% endtrans %}</label>
+            <textarea class="textarea" id="bt-stopwords" name="bt_stopwords" rows="2" placeholder="{{ _("patient, report, conclusion") }}"></textarea>
           </div>
 
           <details class="disclosure" data-switch="bt_embedding">
-            <summary>Language model</summary>
+            <summary>{% trans %}Language model{% endtrans %}</summary>
             <div class="stack">
               <fieldset class="field">
-                <legend class="visually-hidden">Language model</legend>
+                <legend class="visually-hidden">{% trans %}Language model{% endtrans %}</legend>
                 <div class="choices">
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="default" checked><span class="choice__title">Follow the language of the texts</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="english"><span class="choice__title">English</span><span class="choice__text">{{ embedding_english }}</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="multilingual"><span class="choice__title">Multilingual</span><span class="choice__text">{{ embedding_multilingual }}</span></label>
-                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="custom"><span class="choice__title">Another, from Hugging Face</span><span class="choice__text">A sentence-transformers model, downloaded into your own folder</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="default" checked><span class="choice__title">{% trans %}Follow the language of the texts{% endtrans %}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="english"><span class="choice__title">{% trans %}English{% endtrans %}</span><span class="choice__text">{{ embedding_english }}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="multilingual"><span class="choice__title">{% trans %}Multilingual{% endtrans %}</span><span class="choice__text">{{ embedding_multilingual }}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_embedding" value="custom"><span class="choice__title">{% trans %}Another, from Hugging Face{% endtrans %}</span><span class="choice__text">{% trans %}A sentence-transformers model, downloaded into your own folder{% endtrans %}</span></label>
                 </div>
               </fieldset>
               <div class="stack" data-when="custom" hidden>
                 <div class="field">
-                  <label class="field__label" for="bt-custom-model">Model</label>
+                  <label class="field__label" for="bt-custom-model">{% trans %}Model{% endtrans %}</label>
                   <input class="input" id="bt-custom-model" name="bt_custom_model" type="text" autocomplete="off" spellcheck="false" placeholder="jinaai/jina-embeddings-v2-base-en">
                 </div>
-                <label class="check"><input class="checkbox" type="checkbox" name="bt_trust_code" value="1"><span>Let the model run code from its repository. Only for repositories you trust: it runs under your account.</span></label>
+                <label class="check"><input class="checkbox" type="checkbox" name="bt_trust_code" value="1"><span>{% trans %}Let the model run code from its repository. Only for repositories you trust: it runs under your account.{% endtrans %}</span></label>
               </div>
-              <label class="check"><input class="checkbox" type="checkbox" name="bt_chunk" value="1"><span>Read long documents to their end, in pieces (slower)</span></label>
+              <label class="check"><input class="checkbox" type="checkbox" name="bt_chunk" value="1"><span>{% trans %}Read long documents to their end, in pieces (slower){% endtrans %}</span></label>
             </div>
           </details>
 
           <details class="disclosure">
-            <summary>Keywords</summary>
+            <summary>{% trans %}Keywords{% endtrans %}</summary>
             <div class="stack">
-              <label class="check"><input class="checkbox" type="checkbox" name="bt_phrases" value="1"><span>Also find phrases of two words</span></label>
-              <label class="check"><input class="checkbox" type="checkbox" name="bt_reduce_frequent" value="1" checked><span>Weigh down words that are frequent everywhere</span></label>
+              <label class="check"><input class="checkbox" type="checkbox" name="bt_phrases" value="1"><span>{% trans %}Also find phrases of two words{% endtrans %}</span></label>
+              <label class="check"><input class="checkbox" type="checkbox" name="bt_reduce_frequent" value="1" checked><span>{% trans %}Weigh down words that are frequent everywhere{% endtrans %}</span></label>
               <div class="field">
-                <label class="field__label" for="bt-min-df">A keyword appears in at least this many topics</label>
+                <label class="field__label" for="bt-min-df">{% trans %}A keyword appears in at least this many topics{% endtrans %}</label>
                 <input class="input input--short" id="bt-min-df" name="bt_min_df" type="number" min="1" max="500" value="1">
               </div>
             </div>
           </details>
 
           <details class="disclosure" data-switch="bt_reduction">
-            <summary>Dimension reduction</summary>
+            <summary>{% trans %}Dimension reduction{% endtrans %}</summary>
             <div class="stack">
               <fieldset class="field">
-                <legend class="visually-hidden">Dimension reduction</legend>
+                <legend class="visually-hidden">{% trans %}Dimension reduction{% endtrans %}</legend>
                 <div class="choices">
                   {% for value, reduction in reductions.items() %}
-                  <label class="choice"><input class="radio" type="radio" name="bt_reduction" value="{{ value }}"{% if loop.first %} checked{% endif %}><span class="choice__title">{{ reduction[1] }}</span></label>
+                  <label class="choice"><input class="radio" type="radio" name="bt_reduction" value="{{ value }}"{% if loop.first %} checked{% endif %}><span class="choice__title">{{ reduction[1] | translated }}</span></label>
                   {% endfor %}
                 </div>
               </fieldset>
               <div class="form-grid" data-when="umap pca svd">
                 <div class="field">
-                  <label class="field__label" for="bt-components">Dimensions</label>
+                  <label class="field__label" for="bt-components">{% trans %}Dimensions{% endtrans %}</label>
                   <input class="input input--short" id="bt-components" name="bt_components" type="number" min="2" max="50" value="5">
                 </div>
                 <div class="field" data-when="umap">
-                  <label class="field__label" for="bt-neighbors">Neighbors</label>
+                  <label class="field__label" for="bt-neighbors">{% trans %}Neighbors{% endtrans %}</label>
                   <input class="input input--short" id="bt-neighbors" name="bt_neighbors" type="number" min="2" max="200" value="15">
                 </div>
                 <div class="field" data-when="umap">
-                  <label class="field__label" for="bt-min-dist">Minimum distance</label>
+                  <label class="field__label" for="bt-min-dist">{% trans %}Minimum distance{% endtrans %}</label>
                   <input class="input input--short" id="bt-min-dist" name="bt_min_dist" type="number" min="0" max="1" step="0.01" value="0">
                 </div>
               </div>
-              <label class="check" data-when="umap pca svd"><input class="checkbox" type="checkbox" name="bt_lock_seed" value="1" checked><span>Fix the random seed, so a run can be repeated</span></label>
+              <label class="check" data-when="umap pca svd"><input class="checkbox" type="checkbox" name="bt_lock_seed" value="1" checked><span>{% trans %}Fix the random seed, so a run can be repeated{% endtrans %}</span></label>
             </div>
           </details>
         </div>
@@ -216,37 +216,37 @@
         <div class="stack" data-when="top2vec" hidden>
           <div class="stack" data-switch="t2v_count">
             <fieldset class="field">
-              <legend class="field__label">Number of topics</legend>
+              <legend class="field__label">{% trans %}Number of topics{% endtrans %}</legend>
               <div class="switcher switcher--inline">
-                <label class="switcher__option"><input type="radio" name="t2v_count" value="auto" checked><span>Find it</span></label>
-                <label class="switcher__option"><input type="radio" name="t2v_count" value="set"><span>Reduce to</span></label>
+                <label class="switcher__option"><input type="radio" name="t2v_count" value="auto" checked><span>{% trans %}Find it{% endtrans %}</span></label>
+                <label class="switcher__option"><input type="radio" name="t2v_count" value="set"><span>{% trans %}Reduce to{% endtrans %}</span></label>
               </div>
             </fieldset>
             <div class="field" data-when="set" hidden>
-              <label class="field__label" for="t2v-topics">Topics</label>
+              <label class="field__label" for="t2v-topics">{% trans %}Topics{% endtrans %}</label>
               <input class="input input--short" id="t2v-topics" name="t2v_topics" type="number" min="2" max="100" value="10">
             </div>
           </div>
           <fieldset class="field">
-            <legend class="field__label">Embeddings</legend>
+            <legend class="field__label">{% trans %}Embeddings{% endtrans %}</legend>
             <div class="choices">
               {% for value, label in top2vec_backends.items() %}
-              <label class="choice"><input class="radio" type="radio" name="t2v_backend" value="{{ value }}"{% if loop.first %} checked{% endif %}><span class="choice__title">{{ label }}</span></label>
+              <label class="choice"><input class="radio" type="radio" name="t2v_backend" value="{{ value }}"{% if loop.first %} checked{% endif %}><span class="choice__title">{{ label | translated }}</span></label>
               {% endfor %}
             </div>
           </fieldset>
           <div class="form-grid">
             <div class="field">
-              <label class="field__label" for="t2v-speed">Training depth</label>
+              <label class="field__label" for="t2v-speed">{% trans %}Training depth{% endtrans %}</label>
               <div class="select-wrap">
                 <select class="select" id="t2v-speed" name="t2v_speed">
-                  {% for depth in depths %}<option{% if depth == "learn" %} selected{% endif %}>{{ depth }}</option>{% endfor %}
+                  {% for depth in depths %}<option value="{{ depth }}"{% if depth == "learn" %} selected{% endif %}>{{ depth }}</option>{% endfor %}
                 </select>
                 {{ icon("chevron-down", size="sm") }}
               </div>
             </div>
             <div class="field">
-              <label class="field__label" for="t2v-min-count">Words seen at least</label>
+              <label class="field__label" for="t2v-min-count">{% trans %}Words seen at least{% endtrans %}</label>
               <input class="input input--short" id="t2v-min-count" name="t2v_min_count" type="number" min="1" max="500" value="10">
             </div>
           </div>
@@ -256,19 +256,19 @@
         <div class="stack" data-when="lda" hidden>
           <div class="form-grid">
             <div class="field">
-              <label class="field__label" for="lda-topics">Topics</label>
+              <label class="field__label" for="lda-topics">{% trans %}Topics{% endtrans %}</label>
               <input class="input input--short" id="lda-topics" name="lda_topics" type="number" min="2" max="50" value="10">
             </div>
             <div class="field">
-              <label class="field__label" for="lda-passes">Training passes</label>
+              <label class="field__label" for="lda-passes">{% trans %}Training passes{% endtrans %}</label>
               <input class="input input--short" id="lda-passes" name="lda_passes" type="number" min="5" max="50" step="5" value="10">
             </div>
           </div>
           <div class="field">
-            <label class="field__label" for="lda-stopwords">Words to leave out</label>
-            <textarea class="textarea" id="lda-stopwords" name="lda_stopwords" rows="2" placeholder="patient, report, conclusion"></textarea>
+            <label class="field__label" for="lda-stopwords">{% trans %}Words to leave out{% endtrans %}</label>
+            <textarea class="textarea" id="lda-stopwords" name="lda_stopwords" rows="2" placeholder="{{ _("patient, report, conclusion") }}"></textarea>
           </div>
-          <label class="check"><input class="checkbox" type="checkbox" name="lda_bigrams" value="1"><span>Also find phrases of two words</span></label>
+          <label class="check"><input class="checkbox" type="checkbox" name="lda_bigrams" value="1"><span>{% trans %}Also find phrases of two words{% endtrans %}</span></label>
         </div>
       </div>
     </li>
@@ -276,26 +276,26 @@
     <li class="step">
       <div>
         <span class="label step__num">04</span>
-        <h2 class="step__title">Checks</h2>
+        <h2 class="step__title">{% trans %}Checks{% endtrans %}</h2>
       </div>
       <div class="step__body options">
         <div class="option">
           <input class="checkbox" type="checkbox" id="stability" name="stability" value="1" aria-describedby="stability-text">
-          <label class="option__title" for="stability">Check stability</label>
-          <p class="option__text" id="stability-text">Runs the model {{ stability_runs }} times and compares the topics. Takes longer.</p>
+          <label class="option__title" for="stability">{% trans %}Check stability{% endtrans %}</label>
+          <p class="option__text" id="stability-text">{% trans count=stability_runs %}Runs the model {{ count }} times and compares the topics. Takes longer.{% endtrans %}</p>
         </div>
       </div>
     </li>
   </ol>
 
   <div class="sheet__submit">
-    <p class="sheet__note">You can leave this page while it runs.</p>
-    <button class="btn btn--primary btn--lg" type="submit">Find topics {{ icon("arrow-right", size="sm") }}</button>
+    <p class="sheet__note">{% trans %}You can leave this page while it runs.{% endtrans %}</p>
+    <button class="btn btn--primary btn--lg" type="submit">{% trans %}Find topics{% endtrans %} {{ icon("arrow-right", size="sm") }}</button>
   </div>
 </form>
 
 <section class="section" aria-labelledby="jobs-title">
-  {{ section_head("Your runs", "Kept until the session ends", id="jobs-title") }}
+  {{ section_head(_("Your runs"), _("Kept until the session ends"), id="jobs-title") }}
   <div class="records" id="jobs">
     {{ cards }}
   </div>

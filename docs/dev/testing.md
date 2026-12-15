@@ -15,7 +15,8 @@
   every page, jobs from submission to download (with a demo job that needs
   no model and only the tests serve, `demo_job.py`), uploads, and rules
   for the templates and static files (no inline scripts or styles, every
-  icon vendored).
+  icon vendored), that every text marked for translation has its German
+  and French, and that the services' labels the pages show are among them.
 
 Shared code has its tests in `src/textlab/common/tests/`. Each `tests/`
 folder is a package (it has an `__init__.py`), so a test can import helpers

@@ -3,9 +3,9 @@
   stream can replace it while the reply is written. -#}
 <article class="exchange" id="exchange-{{ exchange.id }}">
   <div class="message">
-    <h2 class="visually-hidden">You</h2>
+    <h2 class="visually-hidden">{% trans %}You{% endtrans %}</h2>
     {% if exchange.files %}
-    <ul class="message__files" aria-label="Files attached">
+    <ul class="message__files" aria-label="{{ _("Files attached") }}">
       {% for name in exchange.files %}<li>{{ name }}</li>{% endfor %}
     </ul>
     {% endif %}

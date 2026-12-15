@@ -15,10 +15,15 @@ import dataclasses
 
 from fastapi import APIRouter
 
+from textlab.ui.web.i18n import N_
+
 
 @dataclasses.dataclass(frozen=True)
 class Tool:
     """A tool in the navigation and on the Home page.
+
+    Its texts are in English; templates show them with the filter
+    ``translated``.
 
     Attributes:
         id: The page id, which also names the page's jobs.
@@ -45,61 +50,65 @@ class Tool:
 TOOLS: tuple[Tool, ...] = (
     Tool(
         "transcription",
-        "Transcription",
+        N_("Transcription"),
         "/transcription",
-        "Audio",
-        "Turn recordings into text, with timestamps and the speakers told "
-        "apart.",
+        N_("Audio"),
+        N_(
+            "Turn recordings into text, with timestamps and the speakers "
+            "told apart."
+        ),
     ),
     Tool(
         "meeting_notes",
-        "Meeting Notes",
+        N_("Meeting Notes"),
         "/meeting-notes",
-        "Audio",
-        "Transcribe a meeting and get a summary that cites the recording.",
+        N_("Audio"),
+        N_("Transcribe a meeting and get a summary that cites the recording."),
     ),
     Tool(
         "ocr",
-        "OCR",
+        N_("OCR"),
         "/ocr",
-        "Documents",
-        "Read the text in scans, photos and PDFs, historic handwriting "
-        "included.",
+        N_("Documents"),
+        N_(
+            "Read the text in scans, photos and PDFs, historic handwriting "
+            "included."
+        ),
     ),
     Tool(
         "knowledge_graph",
-        "Knowledge Graph",
+        N_("Knowledge Graph"),
         "/knowledge-graph",
-        "Documents",
-        "Map the topics of a set of research papers and how they connect.",
+        N_("Documents"),
+        N_("Map the topics of a set of research papers and how they connect."),
     ),
     Tool(
         "translation",
-        "Translation",
+        N_("Translation"),
         "/translation",
-        "Text",
-        "Translate text and documents between more than 200 languages.",
+        N_("Text"),
+        N_("Translate text and documents between more than 200 languages."),
     ),
     Tool(
         "chat",
-        "Chat",
+        N_("Chat"),
         "/chat",
-        "Text",
-        "Ask a language model questions, about your own documents too.",
+        N_("Text"),
+        N_("Ask a language model questions, about your own documents too."),
     ),
     Tool(
         "topic_modeling",
-        "Topic Modeling",
+        N_("Topic Modeling"),
         "/topic-modeling",
-        "Text",
-        "Find the themes that run through a large set of texts.",
+        N_("Text"),
+        N_("Find the themes that run through a large set of texts."),
     ),
     Tool(
         "visualize_data",
-        "Visualize Data",
+        N_("Visualize Data"),
         "/visualize-data",
-        "Data",
-        "Describe the chart you need and get it drawn from your data.",
+        N_("Data"),
+        N_("Describe the chart you need and get it drawn from your data."),
     ),
 )
 
@@ -147,7 +156,7 @@ def page_label(page_id: str) -> str:
             the tool.
 
     Returns:
-        The tool's label, or the id itself for other pages.
+        The tool's label in English, or the id itself for other pages.
     """
     tool_id = page_id.partition(":")[0]
     for tool in TOOLS:

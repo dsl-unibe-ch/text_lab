@@ -6,14 +6,14 @@
     <a class="ledger__item" href="{{ root }}{{ page_path(job.page) }}#job-{{ job.id }}">
       <span class="status status--{{ job.state }}">{{ job.state.label }}</span>
       <span class="ledger__name">{{ job.title }}</span>
-      <span class="ledger__page">{{ page_label(job.page) }}</span>
+      <span class="ledger__page">{{ page_label(job.page) | translated }}</span>
       <span class="ledger__when">
         {%- if job.state == "running" -%}
         {% if job.progress and job.progress.fraction is not none %}{{ (job.progress.fraction * 100) | round | int }}% · {% endif %}{{ job.elapsed(now) | duration }}
         {%- elif job.state == "waiting" -%}
-        since {{ job.submitted | clock_time }}
+        {% trans time=job.submitted | clock_time %}since {{ time }}{% endtrans %}
         {%- elif job.started -%}
-        {{ job.finished | clock_time }} · took {{ job.elapsed() | duration }}
+        {% trans time=job.finished | clock_time, duration=job.elapsed() | duration %}{{ time }} · took {{ duration }}{% endtrans %}
         {%- else -%}
         {{ job.finished | clock_time }}
         {%- endif -%}
@@ -22,6 +22,6 @@
     </a>
   </li>
   {% else %}
-  <li class="ledger__empty">No jobs yet.</li>
+  <li class="ledger__empty">{% trans %}No jobs yet.{% endtrans %}</li>
   {% endfor %}
 </ul>

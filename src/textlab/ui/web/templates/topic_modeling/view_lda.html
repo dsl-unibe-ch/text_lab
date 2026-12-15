@@ -4,10 +4,10 @@
   the scores. Expects view, job and topics. -#}
 {% from "topic_modeling/macros.html" import tab, panel %}
 <div class="tabs">
-  <div class="tabs__list" role="tablist" aria-label="Result of {{ job.title }}">
-    {{ tab(job.id, "topics", "Topics", first=true) }}
-    {{ tab(job.id, "documents", "Documents") }}
-    {{ tab(job.id, "quality", "Quality") }}
+  <div class="tabs__list" role="tablist" aria-label="{% trans title=job.title %}Result of {{ title }}{% endtrans %}">
+    {{ tab(job.id, "topics", _("Topics"), first=true) }}
+    {{ tab(job.id, "documents", _("Documents")) }}
+    {{ tab(job.id, "quality", _("Quality")) }}
   </div>
   {% call panel(job.id, "topics", first=true) %}{% include "topic_modeling/parts/ldavis.html" %}{% endcall %}
   {% call panel(job.id, "documents") %}{% include "topic_modeling/parts/mixtures.html" %}{% endcall %}

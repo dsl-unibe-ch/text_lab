@@ -30,6 +30,7 @@ from starlette.background import BackgroundTask
 from textlab.common.storage import remove_tree
 from textlab.ui.web import pages
 from textlab.ui.web.auth import protected_router
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.jobs import (
     Download,
     Job,
@@ -292,7 +293,7 @@ def download_outputs(request: Request) -> FileResponse:
     if not any(job.has_outputs for job in jobs):
         raise HTTPException(
             status_code=404,
-            detail="No job has finished with files to download yet.",
+            detail=_("No job has finished with files to download yet."),
         )
     now = time.time()
     name = archive_name(now)

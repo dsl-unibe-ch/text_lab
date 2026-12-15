@@ -28,6 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from itsdangerous import BadSignature, URLSafeSerializer
 
+from textlab.ui.web.i18n import gettext as _
 from textlab.ui.web.render import renderer, root
 from textlab.ui.web.settings import WebSettings
 
@@ -312,7 +313,9 @@ async def login(request: Request) -> Response:
     if not origin_allowed(request):
         raise HTTPException(
             status_code=403,
-            detail="Logins are accepted only from the Open OnDemand portal.",
+            detail=_(
+                "Logins are accepted only from the Open OnDemand portal."
+            ),
         )
     form = await request.form(max_files=0, max_fields=5)
     password = form.get("password")
@@ -325,7 +328,7 @@ async def login(request: Request) -> Response:
             again += f"&next={quote(target)}"
         return RedirectResponse(again, status_code=303)
 
-    _, cookie = auth.start()
+    cookie = auth.start()[1]
     response = RedirectResponse(target or f"{root(request)}/", status_code=303)
     response.set_cookie(
         COOKIE,

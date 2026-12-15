@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/macros.html" import notice with context %}
-{% block title %}Chat{% endblock %}
+{% block title %}{% trans %}Chat{% endtrans %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ static('css/pages/chat.css') }}">{% endblock %}
 {% block scripts %}<script src="{{ static('js/pages/chat.js') }}" defer></script>{% endblock %}
 {#- The disclaimer is under the message box instead. -#}
@@ -18,41 +18,41 @@
   <div class="chat__main">
     <header class="chat__head">
       <div class="chat__heading">
-        <p class="label chat__kicker"><span class="masthead__num">{{ tool.number }}</span> {{ tool.group }} · {{ tool.label }}</p>
+        <p class="label chat__kicker"><span class="masthead__num">{{ tool.number }}</span> {{ tool.group | translated }} · {{ tool.label | translated }}</p>
         <h1 class="chat__title"><span id="chat-title">{{ conversation.title }}</span></h1>
       </div>
       <div class="chat__head-actions">
-        <button class="text-button chat__panel-toggle" type="button" data-chat-panel-toggle aria-controls="chat-panel" aria-expanded="false">Conversations</button>
-        <a class="label masthead__aside" href="https://text-lab.dsl.unibe.ch/chat/" target="_blank" rel="noopener">Guide {{ icon("arrow-up-right", size="sm") }}</a>
+        <button class="text-button chat__panel-toggle" type="button" data-chat-panel-toggle aria-controls="chat-panel" aria-expanded="false">{% trans %}Conversations{% endtrans %}</button>
+        <a class="label masthead__aside" href="https://text-lab.dsl.unibe.ch/chat/" target="_blank" rel="noopener">{% trans %}Guide{% endtrans %} {{ icon("arrow-up-right", size="sm") }}</a>
       </div>
     </header>
 
     {% if not options.models %}
-    {% call notice("error", "No language models are set up for Chat") %}<p>The site's model list names none. Please tell support.</p>{% endcall %}
+    {% call notice("error", _("No language models are set up for Chat")) %}<p>{% trans %}The site's model list names none. Please tell support.{% endtrans %}</p>{% endcall %}
     {% elif not ready %}
-    {% call notice("warning", "The language model server does not answer yet") %}<p>It may still be starting, as it does at the beginning of a session: wait a minute before you send a message. If it keeps failing, send ollama.log from the session's folder to support.</p>{% endcall %}
+    {% call notice("warning", _("The language model server does not answer yet")) %}<p>{% trans %}It may still be starting, as it does at the beginning of a session: wait a minute before you send a message. If it keeps failing, send ollama.log from the session's folder to support.{% endtrans %}</p>{% endcall %}
     {% endif %}
 
     <div class="thread" id="chat-thread">
       <section class="welcome" aria-labelledby="welcome-title">
-        <h2 class="welcome__title" id="welcome-title">What would you like to know?</h2>
-        <p class="welcome__lead">Your messages and files stay on the University's computing cluster.</p>
-        <ul class="ideas" aria-label="Ideas">
-          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="Summarize the attached document in five bullet points.">
-            <span class="idea__title">Summarize a document</span>
-            <span class="idea__text">Attach a PDF first</span>
+        <h2 class="welcome__title" id="welcome-title">{% trans %}What would you like to know?{% endtrans %}</h2>
+        <p class="welcome__lead">{% trans %}Your messages and files stay on the University's computing cluster.{% endtrans %}</p>
+        <ul class="ideas" aria-label="{{ _("Ideas") }}">
+          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="{{ _("Summarize the attached document in five bullet points.") }}">
+            <span class="idea__title">{% trans %}Summarize a document{% endtrans %}</span>
+            <span class="idea__text">{% trans %}Attach a PDF first{% endtrans %}</span>
           </button></li>
-          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="Compare the attached documents: where do they agree, and where do they differ?">
-            <span class="idea__title">Compare documents</span>
-            <span class="idea__text">Up to {{ max_files }} files at a time</span>
+          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="{{ _("Compare the attached documents: where do they agree, and where do they differ?") }}">
+            <span class="idea__title">{% trans %}Compare documents{% endtrans %}</span>
+            <span class="idea__text">{% trans count=max_files %}Up to {{ count }} files at a time{% endtrans %}</span>
           </button></li>
-          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="Show the distribution of each numeric column, and test whether they differ between the groups.">
-            <span class="idea__title">Chart a table</span>
-            <span class="idea__text">Attach a CSV or Excel table</span>
+          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="{{ _("Show the distribution of each numeric column, and test whether they differ between the groups.") }}">
+            <span class="idea__title">{% trans %}Chart a table{% endtrans %}</span>
+            <span class="idea__text">{% trans %}Attach a CSV or Excel table{% endtrans %}</span>
           </button></li>
-          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="Explain the difference between a fixed effects and a random effects model, with an example.">
-            <span class="idea__title">Explain a method</span>
-            <span class="idea__text">No file needed</span>
+          <li><button class="idea" type="button" data-fill="chat-message" data-fill-value="{{ _("Explain the difference between a fixed effects and a random effects model, with an example.") }}">
+            <span class="idea__title">{% trans %}Explain a method{% endtrans %}</span>
+            <span class="idea__text">{% trans %}No file needed{% endtrans %}</span>
           </button></li>
         </ul>
       </section>
@@ -64,34 +64,34 @@
           hx-params="message,model" hx-disabled-elt="find [data-chat-send]">
       {% include "chat/files.html" %}
       <div class="composer__box">
-        <label class="visually-hidden" for="chat-message">Message</label>
+        <label class="visually-hidden" for="chat-message">{% trans %}Message{% endtrans %}</label>
         <textarea class="composer__input" id="chat-message" name="message" rows="1" required autocomplete="off" data-chat-input
-                  placeholder="Ask anything, or attach files to ask about them" aria-describedby="chat-note"></textarea>
+                  placeholder="{{ _("Ask anything, or attach files to ask about them") }}" aria-describedby="chat-note"></textarea>
         <div class="composer__bar">
           <div class="composer__attach" data-chat-attach
                hx-post="{{ root }}/chat/{{ conversation.id }}/files" hx-trigger="change" hx-encoding="multipart/form-data"
                hx-params="files" hx-target="#chat-files" hx-swap="outerHTML">
             <input class="visually-hidden" type="file" id="chat-attach" name="files" multiple accept="{{ accept }}" data-chat-file>
-            <label class="composer__tool" for="chat-attach" title="Attach files: {{ formats }}, up to {{ max_files }}, {{ max_file_mb }} MB each">{{ icon("paperclip", size="sm") }}<span class="composer__tool-text">Attach</span></label>
-            <span class="composer__reading" role="status"><span class="answer__pulse" aria-hidden="true"></span>Reading the files</span>
+            <label class="composer__tool" for="chat-attach" title="{{ _("Attach files: %(formats)s, up to %(count)s, %(size)s MB each", formats=formats, count=max_files, size=max_file_mb) }}">{{ icon("paperclip", size="sm") }}<span class="composer__tool-text">{% trans %}Attach{% endtrans %}</span></label>
+            <span class="composer__reading" role="status"><span class="answer__pulse" aria-hidden="true"></span>{% trans %}Reading the files{% endtrans %}</span>
           </div>
           <div class="select-wrap composer__model">
-            <label class="visually-hidden" for="chat-model">Model</label>
-            <select class="select" id="chat-model" name="model" title="{% if options.large %}Models for a GPU with much memory ({{ options.gpu }}){% else %}Models for this GPU ({{ options.gpu }}); the largest need a GPU with more memory{% endif %}">
+            <label class="visually-hidden" for="chat-model">{% trans %}Model{% endtrans %}</label>
+            <select class="select" id="chat-model" name="model" title="{% if options.large %}{% trans gpu=options.gpu %}Models for a GPU with much memory ({{ gpu }}){% endtrans %}{% else %}{% trans gpu=options.gpu %}Models for this GPU ({{ gpu }}); the largest need a GPU with more memory{% endtrans %}{% endif %}">
               {% for name in options.models %}<option{% if name == model %} selected{% endif %}>{{ name }}</option>{% endfor %}
             </select>
             {{ icon("chevron-down", size="sm") }}
           </div>
           <span class="composer__spacer"></span>
-          <button class="send-button" type="submit" data-chat-send aria-label="Send"{% if not options.models %} disabled{% endif %}>{{ icon("arrow-up") }}</button>
-          <button class="send-button send-button--stop" type="button" data-chat-stop aria-label="Stop the answer" hidden>{{ icon("square", size="sm") }}</button>
+          <button class="send-button" type="submit" data-chat-send aria-label="{{ _("Send") }}"{% if not options.models %} disabled{% endif %}>{{ icon("arrow-up") }}</button>
+          <button class="send-button send-button--stop" type="button" data-chat-stop aria-label="{{ _("Stop the answer") }}" hidden>{{ icon("square", size="sm") }}</button>
         </div>
       </div>
-      <p class="composer__note" id="chat-note">AI models can produce inaccurate or misleading output: check answers before you use them.</p>
+      <p class="composer__note" id="chat-note">{% trans %}AI models can produce inaccurate or misleading output: check answers before you use them.{% endtrans %}</p>
     </form>
   </div>
 
-  <aside class="chat__panel" id="chat-panel" aria-label="Conversations">
+  <aside class="chat__panel" id="chat-panel" aria-label="{{ _("Conversations") }}">
     {% include "chat/panel.html" %}
   </aside>
 </div>
