@@ -100,14 +100,18 @@ lists the files it was sent with.
 | File type | What Chat does with it |
 |---|---|
 | **PDF** (`.pdf`) | Reads the text of the document |
-| **Text** (`.txt`) | Reads the text (UTF-8) |
+| **Word** (`.docx`) | Reads the text with its headings, lists, tables, footnotes and equations |
+| **Text, Markdown** (`.txt`, `.md`) | Reads the text (UTF-8) |
 | **JSON** (`.json`) | Reads the text, and enables [data analysis](#analysing-data) if it holds a table |
 | **CSV, TSV, Excel** (`.csv`, `.tsv`, `.xlsx`, `.xls`) | Reads the first 100 rows as a table, and enables [data analysis](#analysing-data) on the whole table |
 
 - **Limits:** up to **4 files** at a time, each up to **10 MB**.
 - **Files Chat cannot read** are not attached, and a note says why: for
-  example damaged or password-protected PDFs, or text files that are not
-  UTF-8.
+  example damaged or password-protected documents, or text files that are
+  not UTF-8.
+- **Word documents** are read without their images, comments, and page
+  headers and footers; tracked changes count as accepted. Save an older
+  `.doc` file as `.docx` first.
 - **Scanned PDFs** hold images of text rather than text, so Chat cannot
   read them and says so. Convert them with [OCR](ocr.md) first.
 - **Long documents** are handled automatically. When a document is too
@@ -228,9 +232,10 @@ Text Lab is designed to keep it confidential.
     [OCR](ocr.md) and attach the result.
 
 ??? question "'File ... could not be read'"
-    The file is damaged, password-protected, or (for text and JSON files)
-    not saved as UTF-8. Open it, save it again (as UTF-8 for text), and
-    attach it again.
+    The file is damaged, password-protected, or (for text, Markdown and
+    JSON files) not saved as UTF-8. Open it, save it again (without a
+    password; as UTF-8 for text), and attach it again. If a Word document
+    is too long, attach only the relevant part.
 
 ??? question "My request for a chart or statistic was answered as normal chat"
     Check that your table is marked *Charts* above the message box. Then

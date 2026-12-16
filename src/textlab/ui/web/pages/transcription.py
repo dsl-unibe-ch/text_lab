@@ -84,6 +84,12 @@ _FILES = threading.Lock()
 #: download (in English; the job's card translates it), their media type.
 EXPORTS = (
     ("_text.txt", N_("Text"), "text/plain; charset=utf-8"),
+    (
+        "_transcript.docx",
+        N_("Word"),
+        "application/vnd.openxmlformats-officedocument"
+        ".wordprocessingml.document",
+    ),
     (".srt", N_("Subtitles"), "application/x-subrip; charset=utf-8"),
     (".vtt", N_("Subtitles"), "text/vtt; charset=utf-8"),
     ("_transcription.csv", N_("Passages"), "text/csv; charset=utf-8"),
@@ -110,6 +116,8 @@ class Listening:
         turns: The transcript's passages.
         spaced: Whether words are separated by spaces.
         language: The language's name; empty for a review.
+        language_code: Its code, which the Word document names for the
+            spelling check; empty for a review.
         detected: Whether the language was detected.
         source: For a review, the name of the transcript table.
         models: ``(what, model)`` pairs for the Models tab.
@@ -128,6 +136,7 @@ class Listening:
     turns: list[service.Turn]
     spaced: bool = True
     language: str = ""
+    language_code: str = ""
     detected: bool = False
     source: str = ""
     models: list[tuple[str, str]] = dataclasses.field(default_factory=list)
@@ -494,7 +503,10 @@ def write_exports(view: Listening, folder: Path) -> dict[str, Path]:
         The files by name, in download order.
     """
     transcript = service.transcript_from_turns(
-        view.turns, view.stem, duration=view.duration
+        view.turns,
+        view.stem,
+        language=view.language_code,
+        duration=view.duration,
     )
     return service.save_transcript_files(
         transcript, folder, view.stem, words=view.word_table
@@ -961,6 +973,7 @@ def transcribe_one(
         language=service.language_name(
             options.language or transcript.language
         ),
+        language_code=transcript.language,
         detected=options.language is None,
         models=models(options, transcript),
         notes=[

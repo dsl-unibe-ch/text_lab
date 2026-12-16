@@ -1,9 +1,9 @@
 # Chat
 
 A private chat with a local model on the session's Ollama server, about the
-user's own files: attached documents (PDF, text, tables) are read into the
-model's context, and questions about an attached table that need charts or
-statistics are answered by the Visualization feature's agents. Used by the
+user's own files: attached documents (PDF, Word, text, tables) are read into
+the model's context, and questions about an attached table that need charts
+or statistics are answered by the Visualization feature's agents. Used by the
 Chat page of both interfaces.
 
 ## Pipeline
@@ -11,14 +11,17 @@ Chat page of both interfaces.
 `service.respond` replies to a message; the web page calls it in a job.
 For each message:
 
-1. **Attachments** (`documents`): PDFs, text and JSON files and tables
-   (CSV, TSV, Excel) are read one by one (`read_document`; tables as
-   Markdown, at most 100 rows) and put into one context block
-   (`document_context`). Files over 10 MB, files that cannot be read and
-   PDFs without a text layer (scanned) give a `problem` instead of text,
-   so the model is never asked about a document it cannot see. The pages
-   read the attachments once and reuse their text while they stay
-   attached. A table is also kept on disk for the agents (`keep_table`).
+1. **Attachments** (`documents`): PDFs, Word documents, text, Markdown
+   and JSON files and tables (CSV, TSV, Excel) are read one by one
+   (`read_document`; tables as Markdown, at most 100 rows) and put into one
+   context block (`document_context`). pandoc converts Word documents to
+   Markdown (`read_docx`), with the filter `word_to_markdown.lua`, which
+   keeps titles and tables with merged cells and drops images. A `.docx`
+   is a ZIP archive, so its unpacked size is checked first. Files over
+   10 MB, files that cannot be read and documents without text (scanned
+   PDFs) give a `problem` instead of text, so the model is never asked
+   about a document it cannot see. The pages read the attachments once and
+   reuse their text while they stay attached. A table is also kept on disk for the agents (`keep_table`).
 2. **The model**: pulled from the registry if the server does not have
    it, with its download's progress.
 3. **Routing** (`router`, only with a table attached): the model is asked,

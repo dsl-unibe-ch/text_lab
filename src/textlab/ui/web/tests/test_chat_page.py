@@ -6,6 +6,7 @@ reply is cancelled. Reading attachments, keeping tables, the context meter
 and the exports run for real.
 """
 
+import io
 import os
 import re
 import threading
@@ -385,6 +386,26 @@ def test_a_table_is_kept_for_the_data_agents(client, runner, model):
     assert not os.path.exists(table.path)
 
 
+def test_word_and_markdown_files_are_attached(client, model):
+    pytest.importorskip("pypandoc")
+    document = pytest.importorskip("docx").Document()
+    document.add_paragraph("The budget is 40k.")
+    buffer = io.BytesIO()
+    document.save(buffer)
+    chat = open_chat(client)
+    page = client.get(f"{BASE}/chat/{chat}").text
+    assert ".docx" in page and ".md" in page
+    response = attach(
+        client,
+        chat,
+        ("plan.docx", buffer.getvalue()),
+        ("notes.md", b"# Notes"),
+    )
+    assert response.status_code == 200
+    files = response.text.split("chat-panel-body")[0]
+    assert 'title="plan.docx"' in files and 'title="notes.md"' in files
+
+
 def test_files_without_text_are_left_out_with_the_reason(client, model):
     chat = open_chat(client)
     response = attach(
@@ -399,7 +420,7 @@ def test_files_without_text_are_left_out_with_the_reason(client, model):
 @pytest.mark.parametrize(
     ("files", "error"),
     [
-        ([("report.docx", b"x")], "not a file this page reads"),
+        ([("report.doc", b"x")], "not a file this page reads"),
         ([(f"n{i}.txt", b"x") for i in range(5)], "4 files attached"),
     ],
 )
