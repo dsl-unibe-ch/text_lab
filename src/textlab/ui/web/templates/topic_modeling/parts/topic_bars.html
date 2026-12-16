@@ -1,5 +1,6 @@
 {#- BERTopic's keyword scores: one small chart per topic, its words with
-  bars of their c-TF-IDF scores, and its example documents. -#}
+  bars of their c-TF-IDF scores, and its example documents; with the name
+  and description a language model gave it, if any. -#}
 {% from "topic_modeling/macros.html" import examples %}
 <ol class="topic-cards">
   {% for topic in topics %}
@@ -9,6 +10,7 @@
       <span class="label topic__size">{{ topic.documents | number }} · {{ "%.0f" | format(topic.share * 100) }}%</span>
     </div>
     <h4 class="topic-card__title">{{ topic.title }}</h4>
+    {% if topic.description %}<p class="topic__description">{{ topic.description }}</p>{% endif %}
     <ul class="keywords keywords--list" aria-label="{{ _("Keywords of topic %(number)s, the most typical first", number=topic.topic) }}">
       {% for word, weight in topic.keywords %}
       <li class="keyword"><span class="keyword__word">{{ word }}</span><svg class="bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="{{ weight }}" height="4"/></svg></li>

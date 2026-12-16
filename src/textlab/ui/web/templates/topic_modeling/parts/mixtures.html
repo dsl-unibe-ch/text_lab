@@ -10,6 +10,7 @@
       <h4 class="topic__title">{{ topic.title }}</h4>
       <span class="label topic__size">{% trans count=topic.documents, documents=topic.documents | number %}{{ documents }} mainly about it{% endtrans %}</span>
     </div>
+    {% if topic.description %}<p class="topic__description">{{ topic.description }}</p>{% endif %}
     {% for text in topic.examples %}
     {% set parts = topic.mixtures[loop.index0] if loop.index0 < topic.mixtures | length else () %}
     <div class="mixture">

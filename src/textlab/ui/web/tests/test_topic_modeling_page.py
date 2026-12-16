@@ -5,10 +5,13 @@ library draws (pyLDAvis's data for LDA; the map, hierarchy, documents and
 timeline for BERTopic; word clouds for Top2Vec) and the scores, and can be
 held at a gate, to test cancelling; the rest runs for real: reading the
 collection, the draft jobs it waits in, reading the settings, saving the
-downloads and drawing each algorithm's views.
+downloads and drawing each algorithm's views. The model that names the
+topics is faked too (``namer``).
 """
 
+import dataclasses
 import io
+import json
 import re
 import threading
 import zipfile
@@ -18,7 +21,7 @@ import pandas as pd
 import pytest
 
 from textlab.common.progress import Progress, check_cancelled
-from textlab.features.topic_modeling import service
+from textlab.features.topic_modeling import naming, service
 from textlab.features.topic_modeling.models import (
     DocumentMap,
     Hierarchy,
@@ -201,6 +204,26 @@ def analysis(monkeypatch):
         )
 
     monkeypatch.setattr(service, "run_topic_modeling", run)
+    return calls
+
+
+@pytest.fixture
+def namer(monkeypatch):
+    """Fake the model server; record the models asked."""
+    calls = SimpleNamespace(models=[], ready=True, error=None)
+
+    def chat(model, messages, **kwargs):
+        calls.models.append(model)
+        if calls.error is not None:
+            raise calls.error
+        keywords = messages[-1]["content"].splitlines()[0]
+        about = "Local taxes" if "tax" in keywords else "Sports"
+        answer = {"name": about, "description": f"All about <b>{about}</b>."}
+        return {"message": {"content": json.dumps(answer)}}
+
+    monkeypatch.setattr(naming, "chat_no_think", chat)
+    monkeypatch.setattr(naming, "is_model_loaded", lambda model: True)
+    monkeypatch.setattr(service, "server_ready", lambda attempts: calls.ready)
     return calls
 
 
@@ -539,6 +562,116 @@ def test_a_run_needs_a_collection(client, analysis):
     assert "Choose the collection first" in response.text
 
 
+def named_run(client, runner, algorithm="bertopic", **fields):
+    key = collection_id(upload(client, "answers.csv", CSV))
+    return finished(
+        runner,
+        start(
+            client,
+            key,
+            text_column="Answer",
+            algorithm=algorithm,
+            name_topics="1",
+            **fields,
+        ),
+    )
+
+
+def test_naming_the_topics_is_offered_but_off(client):
+    html = client.get(f"{BASE}/topic-modeling").text
+    (box,) = re.findall(r'<input[^>]*name="name_topics"[^>]*>', html)
+    assert "checked" not in box
+    assert 'data-reveal="name-topics-more"' in box
+    default = service.model_options().models[0]
+    assert f'<option value="{default}" selected>{default}</option>' in html
+
+
+def test_topics_are_named_by_the_model_chosen(
+    client, runner, analysis, namer, released
+):
+    model = service.model_options().models[-1]
+    job = named_run(client, runner, naming_model=model)
+    assert job.state is JobState.DONE, job.error_details
+    assert analysis.runs[0]["config"].naming_model == model
+    assert namer.models == [model, model]
+    # The GPU is released for the model once the analysis is done.
+    assert released == ["topic_modeling", f"llm:{model}"]
+
+    html = card(client, job)
+    assert f"<li>Names by {model}</li>" in html
+    assert '<h4 class="topic-card__title">Local taxes</h4>' in html
+    # A model's words are shown as they are, not as HTML.
+    assert "All about &lt;b&gt;Local taxes&lt;/b&gt;." in html
+    assert ">2 · Sports<title>" in html
+    assert '<span class="keyword__word">budget</span>' in html
+    assert "tax · budget · town" not in html
+
+
+@pytest.mark.parametrize("algorithm", ["lda", "top2vec"])
+def test_names_are_shown_for_every_algorithm(
+    client, runner, analysis, namer, algorithm
+):
+    html = card(client, named_run(client, runner, algorithm))
+    assert "All about &lt;b&gt;Sports&lt;/b&gt;." in html
+    if algorithm == "lda":
+        assert '<option value="0">Topic 1 · Local taxes</option>' in html
+    else:
+        assert '<h4 class="topic-card__title">Local taxes</h4>' in html
+        assert '<span class="cloud__word cloud__word--5">tax</span>' in html
+
+
+def test_the_first_model_names_the_topics_if_none_is_chosen(
+    client, runner, analysis, namer
+):
+    named_run(client, runner)
+    assert set(namer.models) == {service.model_options().models[0]}
+
+
+def test_topics_stay_without_names_unless_asked(
+    client, runner, analysis, namer
+):
+    # The model's field is sent also while the box is not ticked.
+    key = collection_id(upload(client, "answers.csv", CSV))
+    job = finished(
+        runner,
+        start(
+            client,
+            key,
+            text_column="Answer",
+            naming_model=service.model_options().models[0],
+        ),
+    )
+    assert analysis.runs[0]["config"].naming_model is None
+    assert namer.models == []
+    assert "Names by" not in card(client, job)
+
+
+def test_a_run_outlives_a_model_that_fails(client, runner, analysis, namer):
+    namer.error = ConnectionError("refused")
+    job = named_run(client, runner)
+    assert job.state is JobState.DONE, job.error_details
+    html = card(client, job)
+    assert "The topics have no name" in html and "refused" in html
+    assert "Names by" not in html
+    assert "tax · budget · town" in html
+    assert len(job.listed_downloads) == 4
+
+
+def test_naming_needs_a_model_offered_and_a_server(
+    client, runner, analysis, namer
+):
+    key = collection_id(upload(client, "answers.csv", CSV))
+    fields = {"text_column": "Answer", "name_topics": "1"}
+    response = start(client, key, **fields, naming_model="unknown:1b")
+    assert response.status_code == 422
+    assert "Choose one of the models offered" in response.text
+    namer.ready = False
+    response = start(client, key, **fields)
+    assert response.status_code == 422
+    assert "does not answer" in response.text
+    assert analysis.runs == [] and runner.jobs(page.PAGE) == []
+
+
 def view_of(overview, algorithm):
     return topic_charts.TopicsView(
         saved=service.SavedTopics(
@@ -679,6 +812,17 @@ def test_round_axis_tops():
         ("a", 3),
         ("b", 3),
     )
+
+
+def test_a_name_takes_the_place_of_the_keywords():
+    first, second = BERTOPIC_OVERVIEW.topics
+    named = dataclasses.replace(first, name="Local taxes", description="Why.")
+    overview = dataclasses.replace(BERTOPIC_OVERVIEW, topics=[named, second])
+    view = view_of(overview, service.Algorithm.BERTOPIC)
+    taxes, sports = view.topics("job")
+    assert (taxes.title, taxes.named) == ("Local taxes", True)
+    assert taxes.description == "Why."
+    assert (sports.title, sports.named) == ("football · cup", False)
 
 
 def test_bubbles_stay_inside_the_map():

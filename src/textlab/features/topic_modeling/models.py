@@ -32,6 +32,9 @@ SUPPORTED_LANGUAGES: list[str] = [
     "Other / Mixed",
 ]
 
+#: The choice for a collection in another or in several languages.
+MIXED_LANGUAGE = SUPPORTED_LANGUAGES[-1]
+
 # Sentence-transformer models pre-downloaded into the shared read-only cache.
 # Anything else is treated as a "custom" model and will be downloaded to the
 # calling user's own HuggingFace cache directory.
@@ -134,6 +137,9 @@ class TopicModelingConfig:
     chunk_long_documents: bool = False
     # Train the model STABILITY_RUNS times and compare the topics.
     evaluate_stability: bool = False
+    # The Ollama model that names the topics after the run, in the
+    # collection's language; None for topics without names.
+    naming_model: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return the configuration as JSON types, for a worker request."""
@@ -211,6 +217,21 @@ class Notice:
     message: str
 
 
+@dataclass(frozen=True)
+class TopicName:
+    """What a language model calls a topic (see ``naming``).
+
+    Attributes:
+        name: A few words that say what it is about; ``""`` for a topic
+            without a name.
+        description: A sentence that says what its documents have in
+            common.
+    """
+
+    name: str
+    description: str = ""
+
+
 @dataclass
 class TopicSummary:
     """One topic, as the overview shows it.
@@ -239,6 +260,10 @@ class TopicSummary:
             log probability + (1 - lambda) * log lift``.
         time_words: BERTopic over time: per interval, the topic's words
             then, or "" when it has no documents there.
+        name: What a language model calls it; "" unless it was asked to
+            name the topics.
+        description: Its sentence about what the documents have in
+            common, or "".
     """
 
     topic: int | str
@@ -251,6 +276,8 @@ class TopicSummary:
     mixtures: list[list[list[float]]] = field(default_factory=list)
     terms: list[list[Any]] = field(default_factory=list)
     time_words: list[str] = field(default_factory=list)
+    name: str = ""
+    description: str = ""
 
 
 @dataclass
@@ -361,7 +388,8 @@ class TopicModelingResult:
     Attributes:
         algorithm: The algorithm that ran.
         enable_dtm: Whether topics over time were analyzed.
-        topic_df: One row per topic: number, size (not for LDA), keywords.
+        topic_df: One row per topic: number, size (not for LDA), keywords;
+            with ``Name`` and ``Description`` once the topics are named.
         dashboard_assets: HTML charts by file name.
         evaluation_metrics: Metric values by name; ``None`` when a metric
             could not be computed.

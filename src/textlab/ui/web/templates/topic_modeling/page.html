@@ -276,9 +276,31 @@
     <li class="step">
       <div>
         <span class="label step__num">04</span>
-        <h2 class="step__title">{% trans %}Checks{% endtrans %}</h2>
+        <h2 class="step__title">{% trans %}Extras{% endtrans %}</h2>
+        {% call help(_("Extras"), "topic_modeling/#topic-names") %}
+        <p>{% trans %}<strong>Name the topics</strong>: after the run, a language model of this session reads each topic's keywords and the beginning of a few of its documents. The topics stay the same; only their titles change.{% endtrans %}</p>
+        <p>{% trans %}A name can miss the point. Check it against the keywords and examples.{% endtrans %}</p>
+        {% endcall %}
       </div>
       <div class="step__body options">
+        {% if naming_models %}
+        <div class="option">
+          <input class="checkbox" type="checkbox" id="name-topics" name="name_topics" value="1" data-reveal="name-topics-more" aria-describedby="name-topics-text">
+          <label class="option__title" for="name-topics">{% trans %}Name the topics{% endtrans %}</label>
+          <p class="option__text" id="name-topics-text">{% trans %}A language model gives each topic a short name and a description.{% endtrans %}</p>
+          <div class="option__more form-grid" id="name-topics-more" hidden>
+            <div class="field">
+              <label class="field__label" for="naming-model">{% trans %}Model{% endtrans %}</label>
+              <div class="select-wrap">
+                <select class="select" id="naming-model" name="naming_model">
+                  {% for model in naming_models %}<option value="{{ model }}"{% if loop.first %} selected{% endif %}>{{ model }}</option>{% endfor %}
+                </select>
+                {{ icon("chevron-down", size="sm") }}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
         <div class="option">
           <input class="checkbox" type="checkbox" id="stability" name="stability" value="1" aria-describedby="stability-text">
           <label class="option__title" for="stability">{% trans %}Check stability{% endtrans %}</label>

@@ -60,6 +60,7 @@ def test_a_configuration_survives_the_trip_to_the_worker():
         ngram_range=(1, 2),
         clustering_params={"min_cluster_size": 5},
         evaluate_stability=True,
+        naming_model="llm:8b",
     )
     data = pickle.loads(pickle.dumps(config.to_dict()))
     assert TopicModelingConfig.from_dict(data) == config

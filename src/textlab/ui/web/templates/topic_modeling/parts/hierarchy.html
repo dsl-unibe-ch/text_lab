@@ -5,7 +5,7 @@
 <figure class="dendrogram">
   <svg viewBox="0 0 600 {{ tree.height }}" role="img" aria-label="{{ _("How the topics merge into larger ones") }}">
     {% for topic, y in tree.leaves %}
-    <text class="dendrogram__label" x="{{ tree.label_x }}" y="{{ y }}" text-anchor="end" dominant-baseline="central" data-region="{{ topic.region }}">{{ topic.topic }} · {{ topic.title }}<title>{% trans number=topic.topic %}Topic {{ number }}{% endtrans %}: {{ topic.title }}</title></text>
+    <text class="dendrogram__label" x="{{ tree.label_x }}" y="{{ y }}" text-anchor="end" dominant-baseline="central" data-region="{{ topic.region }}">{{ topic.topic }} · {{ topic.title | truncate(44, end="…") }}<title>{% trans number=topic.topic %}Topic {{ number }}{% endtrans %}: {{ topic.title }}</title></text>
     {% endfor %}
     {% for points in tree.links %}<polyline class="dendrogram__link" points="{{ points }}"/>{% endfor %}
     <line class="axis" x1="{{ tree.left }}" x2="{{ tree.right }}" y1="{{ tree.axis_y }}" y2="{{ tree.axis_y }}"/>

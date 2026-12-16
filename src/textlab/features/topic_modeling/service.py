@@ -6,11 +6,13 @@ columns; :func:`run_topic_modeling` analyzes it in a worker process
 (:mod:`.worker`), so all GPU memory is released when the run ends and the
 modeling libraries are never imported by the app. :func:`analyze_table` is
 the analysis itself, in the calling process, for the worker and for batch
-jobs. :func:`save_result` writes a result's downloads to a folder an
-interface serves them from, and returns what it needs to show the result.
+jobs. :func:`name_topics` then lets a language model of the session name
+the topics, if the user wants it. :func:`save_result` writes a result's
+downloads to a folder an interface serves them from, and returns what it
+needs to show the result.
 
-This module and the names it re-exports import only pandas; the modeling
-modules are imported inside :func:`analyze_table`.
+This module and the names it re-exports import only pandas and the Ollama
+client; the modeling modules are imported inside :func:`analyze_table`.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from typing import Any
 import pandas as pd
 
 from textlab.common.jobs import WorkerError, run_worker
+from textlab.common.model_config import model_options
+from textlab.common.ollama import check_ollama_server
 from textlab.common.outputs import OutputFolder, SavedFile
 from textlab.common.progress import Progress, ProgressCallback, no_progress
 from textlab.common.storage import get_workspace
@@ -49,13 +53,17 @@ from textlab.features.topic_modeling.models import (
     TopicModelingResult,
     TopicOverview,
 )
+from textlab.features.topic_modeling.naming import name_topics
 
 __all__ = [
     "analyze_table",
     "load_archive",
     "load_table",
+    "model_options",
+    "name_topics",
     "run_topic_modeling",
     "save_result",
+    "server_ready",
     "summarize_table",
     # Results for interfaces
     "SavedFile",
@@ -299,6 +307,19 @@ def analyze_table(
         notices=notices,
         overview=overview,
     )
+
+
+def server_ready(attempts: int = 1) -> bool:
+    """Return whether the model server that names topics answers.
+
+    Args:
+        attempts: How many times to try, half a second apart; the server
+            may still be starting when a session begins.
+
+    Returns:
+        True if it does.
+    """
+    return check_ollama_server(attempts=attempts)
 
 
 # ---------------------------------------------------------------------------

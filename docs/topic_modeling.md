@@ -85,6 +85,8 @@ The defaults suit a first run. Change a few at a time and compare.
   interview`).
 - **Check stability**: runs the model three times with other random seeds
   and compares the topics. About three times as long.
+- **Name the topics**: a language model gives each topic a short name and a
+  description; see [Topic names](#topic-names).
 
 ### BERTopic
 
@@ -141,11 +143,38 @@ as `2021`) and at most how many **intervals** to split the period into.
 With fewer distinct times, each is its own interval. Rows whose time
 cannot be read are left out, and the result says how many.
 
+### Topic names
+
+Tick **Name the topics** in the last step, and choose the **model**, to get
+a title such as *Rents in the old town* instead of *rent · flat · landlord*.
+It works with all three algorithms.
+
+After the run, the model reads each topic's keywords and the beginning of
+up to three of its documents (the topic's *Examples*), and writes a name of
+a few words and one sentence that describes the topic, in the language of
+the texts (for *Other / Mixed*, in the language of most of these
+documents). The model runs in your session, like the ones in Chat; nothing
+is sent elsewhere.
+
+- **The topics do not change**: the keywords, the documents of each topic
+  and the scores are the same with and without names.
+- **Check the names.** The model sees a few documents of each topic, not
+  all of them, and can miss the point or be too general. Compare a name
+  with the keywords and the examples before you report it, and say that a
+  language model wrote it; the run report holds the model's name.
+- **It takes longer**: the model is loaded first, then asked about one topic
+  after the other.
+
+If the model fails on the way, the run is kept: topics without a name show
+their keywords, and a note above the result says why.
+
 ## The result
 
 Each algorithm's result is shown the way its own library shows it, so it
 looks as you know it from pyLDAvis or BERTopic. Everywhere, pointing at a
-topic marks it in red in the chart and in the list beside it.
+topic marks it in red in the chart and in the list beside it. A topic's
+title is its first three keywords or, if you asked for
+[names](#topic-names), its name, with the description below it.
 
 ### LDA, as pyLDAvis shows it
 
@@ -207,20 +236,25 @@ topic marks it in red in the chart and in the list beside it.
 A score shows *Not computed* when a run does not allow it, for example
 when too few keywords occur in the texts.
 
-**Cancel** stops a run at once; nothing is kept then.
+**Cancel** stops a run at once; nothing is kept then. While the topics are
+being named, it stops after the topic at hand.
 
 ## Downloads
 
 - **Everything, with the interactive charts** (`_topics.zip`): all of the
   below, and the libraries' own interactive charts (pyLDAvis, BERTopic's
   Plotly charts) as `.html` files, which open in a web browser with an
-  internet connection.
+  internet connection. These charts show keywords, not
+  [names](#topic-names).
 - **Documents with their topic** (`_document_topics.csv`): your data with
   two columns in front: **Dominant_Topic** (the topic, or *Outlier*) and
   **Topic_Confidence** (how clearly it belongs; empty for KMeans or
   reassigned outliers). With topics over time, the rows are sorted by
-  time and rows without a time are left out.
-- **Topics and keywords** (`_topic_keywords.csv`).
+  time and rows without a time are left out. If you asked for names,
+  **Topic_Name** comes after the topic, in place of a column your data may
+  already have under that name.
+- **Topics and keywords** (`_topic_keywords.csv`), with each topic's
+  **Name** and **Description** if you asked for them.
 - **Settings and scores** (`_run_report.txt`): every setting and score of
   the run, to report and repeat your analysis.
 
@@ -244,6 +278,11 @@ Text/CSV*.
 ??? question "Keywords are full of generic words"
     Add them to *Words to leave out*, keep *Weigh down words that are
     frequent everywhere* on, and check the language.
+
+??? question "Topics have no name although I asked for names"
+    The note above the result says why. If the model failed, run again or
+    choose another model. If its answer could not be read, choose another
+    model.
 
 ??? question "'No topic keywords could be extracted with a Minimum Topic Frequency ...'"
     Set *A keyword appears in at least this many topics* back to 1.

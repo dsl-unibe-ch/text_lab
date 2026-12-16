@@ -5,6 +5,8 @@ from __future__ import annotations
 import datetime
 import io
 import zipfile
+from collections.abc import Mapping
+from typing import Any
 
 import pandas as pd
 
@@ -14,6 +16,15 @@ from textlab.features.topic_modeling.models import (
     TopicKeywords,
     TopicModelingConfig,
 )
+from textlab.features.topic_modeling.overview import TOPIC_COLUMN
+
+#: The files of the result ZIP, besides the charts.
+REPORT_FILE = "run_configuration.txt"
+DOCUMENTS_FILE = "document_topics.csv"
+KEYWORDS_FILE = "topic_keywords.csv"
+
+#: The document table's column of the main topic's name.
+TOPIC_NAME_COLUMN = "Topic_Name"
 
 
 def build_topic_table(
@@ -228,18 +239,133 @@ def build_results_zip(
     with zipfile.ZipFile(
         zip_buffer, "w", compression=zipfile.ZIP_DEFLATED
     ) as zf:
-        zf.writestr("run_configuration.txt", metadata_report.encode("utf-8"))
-        zf.writestr(
-            "document_topics.csv",
-            docs_df.to_csv(index=False).encode("utf-8-sig"),
-        )
-        zf.writestr(
-            "topic_keywords.csv",
-            topic_df.to_csv(index=False).encode("utf-8-sig"),
-        )
+        zf.writestr(REPORT_FILE, metadata_report.encode("utf-8"))
+        zf.writestr(DOCUMENTS_FILE, _csv_bytes(docs_df))
+        zf.writestr(KEYWORDS_FILE, _csv_bytes(topic_df))
 
         for filename, html_data in dashboard_assets.items():
             if html_data:
                 zf.writestr(filename, html_data.encode("utf-8"))
 
     return zip_buffer.getvalue()
+
+
+def _csv_bytes(table: pd.DataFrame) -> bytes:
+    """Return a table as CSV that Excel reads as UTF-8."""
+    return table.to_csv(index=False).encode("utf-8-sig")
+
+
+# ---------------------------------------------------------------------------
+# Topic names
+# ---------------------------------------------------------------------------
+
+
+def topic_key(topic: Any) -> str:
+    """Return a topic's number as text, the same in every table.
+
+    LDA's document table holds whole numbers as ``1.0`` when a document
+    has no topic.
+
+    Args:
+        topic: The topic, as a table has it.
+
+    Returns:
+        The text, such as ``"1"`` or ``"Outlier"``.
+    """
+    return str(topic).removesuffix(".0")
+
+
+def naming_report(config: TopicModelingConfig, named: int, topics: int) -> str:
+    """Return the run report's part about the topic names.
+
+    Args:
+        config: The run's settings, with the model that wrote them.
+        named: How many topics have a name.
+        topics: How many there are.
+
+    Returns:
+        The part, to append to the report.
+    """
+    return "\n".join(
+        [
+            "",
+            "",
+            "=========================================",
+            " TOPIC NAMES                             ",
+            "=========================================",
+            f"Language Model: {config.naming_model}",
+            f"Topics Named: {named} of {topics}",
+            "The names and descriptions were written by this language model,",
+            "from each topic's keywords and the beginning of a few of its",
+            "documents. They did not change the topics or the scores. Check",
+            "them against the documents.",
+        ]
+    )
+
+
+def add_topic_names(
+    zip_bytes: bytes,
+    topic_df: pd.DataFrame,
+    names: Mapping[str, str],
+    report: str,
+) -> bytes:
+    """Return a result ZIP with the topics' names in its tables and report.
+
+    The libraries' charts stay as they are, with the keywords.
+
+    Args:
+        zip_bytes: The ZIP, from :func:`build_results_zip`.
+        topic_df: The topic table with the names.
+        names: The names by topic (:func:`topic_key`).
+        report: What to append to the run report.
+
+    Returns:
+        The new ZIP.
+    """
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(zip_bytes)) as source,
+        zipfile.ZipFile(
+            buffer, "w", compression=zipfile.ZIP_DEFLATED
+        ) as target,
+    ):
+        for member in source.namelist():
+            data = source.read(member)
+            if member == REPORT_FILE:
+                data += report.encode("utf-8")
+            elif member == KEYWORDS_FILE:
+                data = _csv_bytes(topic_df)
+            elif member == DOCUMENTS_FILE:
+                data = _name_documents(data, names)
+            target.writestr(member, data)
+    return buffer.getvalue()
+
+
+def _name_documents(data: bytes, names: Mapping[str, str]) -> bytes:
+    """Return the document table with each document's topic name.
+
+    The name follows the topic's number, and is empty for documents
+    without a topic or whose topic has none. As for the other columns of a
+    run, a column the collection already has under that name gives way.
+
+    Args:
+        data: The table, as CSV.
+        names: The names by topic.
+
+    Returns:
+        The table, as CSV; the other cells are kept as they are written.
+    """
+    table = pd.read_csv(
+        io.BytesIO(data),
+        dtype=str,
+        keep_default_na=False,
+        encoding="utf-8-sig",
+        # As written; a lone carriage return in a text does not end a row.
+        lineterminator="\n",
+    ).drop(columns=TOPIC_NAME_COLUMN, errors="ignore")
+    table.insert(
+        table.columns.get_loc(TOPIC_COLUMN) + 1,
+        TOPIC_NAME_COLUMN,
+        [names.get(topic_key(topic), "") for topic in table[TOPIC_COLUMN]],
+    )
+    return _csv_bytes(table)

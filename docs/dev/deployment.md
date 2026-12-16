@@ -154,7 +154,7 @@ read files from outside `TEXT_LAB_BASE`, also set in `site.env`.
 
 | Store | Holds | Used by | Where the code names the models |
 |---|---|---|---|
-| `models/ollama` | Ollama models | Chat, Visualize Data, Meeting Notes, Translation (LLM), OCR enrichments and GLM-OCR, surveys, Knowledge Graph (local) | `common/models.json`; `TEXTLAB_VISION_MODEL`, `TEXTLAB_APPROVED_SURVEY_MODELS`, `TEXTLAB_GLM_OCR_MODEL` in `site.env` |
+| `models/ollama` | Ollama models | Chat, Visualize Data, Meeting Notes, Translation (LLM), OCR enrichments and GLM-OCR, surveys, Knowledge Graph (local), Topic Modeling (topic names) | `common/models.json`; `TEXTLAB_VISION_MODEL`, `TEXTLAB_APPROVED_SURVEY_MODELS`, `TEXTLAB_GLM_OCR_MODEL` in `site.env` |
 | `models/whisper` | Whisper checkpoints (`large-v3-turbo.pt`, ...) | Transcription, Meeting Notes | `transcription/whisper_models.py` |
 | `models/whisperx`, `models/torch` | WhisperX and PyTorch caches | Transcription | WhisperX defaults |
 | `models/huggingface` | Hugging Face cache: alignment models, diarization, translation models, olmOCR, Topic Modeling embeddings, handwriting models (Qwen3-VL and dh-unibe adapters) | Transcription, Translation, OCR (olmOCR), Topic Modeling, Historic Handwriting | `transcription/service.py`, `translation/engine.py`, `topic_modeling/models.py`; `handwriting_models` in `common/models.json` |

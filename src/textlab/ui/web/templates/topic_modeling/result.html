@@ -17,6 +17,7 @@
     <li>{% trans count=topics | length %}{{ count }} topic{% pluralize %}{{ count }} topics{% endtrans %}</li>
     <li>{% trans count=overview.documents, documents=overview.documents | number %}{{ documents }} document{% pluralize %}{{ documents }} documents{% endtrans %}</li>
     {% if overview.outliers %}<li>{% trans count=overview.outliers | number %}{{ count }} in no topic{% endtrans %}</li>{% endif %}
+    {% if view.named_by %}<li>{% trans model=view.named_by %}Names by {{ model }}{% endtrans %}</li>{% endif %}
     {% endif %}
   </ul>
 
