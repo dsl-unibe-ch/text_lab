@@ -1,4 +1,4 @@
-"""Reading the files a user attaches to a chat: PDFs, text, JSON and tables.
+"""Reading the files a user attaches to a chat: documents, text and tables.
 
 Their text is put in front of the user's question, so the model answers
 from it. Files that give no text (scanned PDFs, unreadable or unsupported
@@ -10,11 +10,16 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import tempfile
+import zipfile
 from collections.abc import Sequence
 from io import BytesIO
+from pathlib import Path
 
 import fitz
 import pandas as pd
+
+from textlab.common.upload_safety import safe_zip_members
 
 #: Largest attachment read, in megabytes; larger files are skipped.
 MAX_FILE_MB = 10
@@ -23,13 +28,37 @@ MAX_FILE_MB = 10
 MAX_TABLE_ROWS = 100
 
 #: File extensions read as context, without the dot.
-DOCUMENT_TYPES = ("pdf", "txt", "json", "csv", "tsv", "xls", "xlsx")
+DOCUMENT_TYPES = (
+    "pdf",
+    "docx",
+    "txt",
+    "md",
+    "json",
+    "csv",
+    "tsv",
+    "xls",
+    "xlsx",
+)
 
 #: Most files a conversation can have attached at a time.
 MAX_FILES = 4
 
 #: Extensions of the tables among :data:`DOCUMENT_TYPES`.
 TABLE_TYPES = ("csv", "tsv", "xls", "xlsx")
+
+#: Largest text of a Word document, in megabytes of unpacked XML. A .docx
+#: is a ZIP archive, so a small file can hold far more than its size, and
+#: pandoc needs about 200 times the XML's size in memory.
+MAX_WORD_XML_MB = 25
+
+#: The Markdown a Word document is converted to. Without ``raw_html``,
+#: formatting Markdown does not have is left out instead of written as HTML.
+WORD_MARKDOWN = (
+    "commonmark+pipe_tables+footnotes+strikeout+tex_math_dollars-raw_html"
+)
+
+#: The pandoc filter that keeps titles and tables with merged cells.
+WORD_FILTER = Path(__file__).with_name("word_to_markdown.lua")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -50,7 +79,7 @@ class Document:
 
     @property
     def kind(self) -> str:
-        """The file's type for people: ``"PDF"``, ``"Table"``, ``"Text"``."""
+        """The file's type for people, such as ``"PDF"`` or ``"Table"``."""
         suffix = (
             self.name.rsplit(".", 1)[-1].lower() if "." in self.name else ""
         )
@@ -58,6 +87,8 @@ class Document:
             return "Table"
         if suffix == "pdf":
             return "PDF"
+        if suffix == "docx":
+            return "Word"
         if suffix == "json":
             return "JSON"
         return "Text"
@@ -81,6 +112,62 @@ def read_pdf(file_bytes: bytes) -> str:
         if doc.needs_pass:
             raise ValueError("the PDF is password-protected")
         return "\n".join(page.get_text() for page in doc)
+
+
+def read_docx(file_bytes: bytes) -> str:
+    """Convert a Word document to Markdown with pandoc.
+
+    Headings, lists, tables, footnotes and equations are kept. Tracked
+    changes are read as accepted; comments, page headers and footers, and
+    images are left out.
+
+    Args:
+        file_bytes (bytes): The raw bytes of the ``.docx`` file.
+
+    Returns:
+        str: The document as Markdown; empty (or only whitespace) if it
+        has no text.
+
+    Raises:
+        ValueError: If the file is not a Word document, or unpacks to more
+            than :data:`MAX_WORD_XML_MB` of text.
+        OSError: If pandoc cannot be found.
+        RuntimeError: If pandoc cannot convert the document.
+    """
+    # Imported here: pypandoc is only in the image, not in the lint
+    # environment, and only this function needs it.
+    import pypandoc
+
+    try:
+        with zipfile.ZipFile(BytesIO(file_bytes)) as archive:
+            parts = safe_zip_members(archive)
+    except zipfile.BadZipFile:
+        # Word encrypts a document with a password in another container.
+        raise ValueError(
+            "it is damaged, password-protected or not a .docx file"
+        ) from None
+    if not any(part.filename.startswith("word/") for part in parts):
+        raise ValueError("it is not a Word document")
+    xml_size = sum(
+        part.file_size for part in parts if part.filename.endswith(".xml")
+    )
+    if xml_size > MAX_WORD_XML_MB * 1024 * 1024:
+        raise ValueError("the document is too long")
+
+    # From a file: pypandoc hands over only text in memory.
+    with tempfile.TemporaryDirectory(prefix="textlab-word-") as folder:
+        source = Path(folder) / "document.docx"
+        source.write_bytes(file_bytes)
+        return pypandoc.convert_file(
+            str(source),
+            WORD_MARKDOWN,
+            format="docx",
+            extra_args=[
+                "--sandbox",
+                "--wrap=none",
+                f"--lua-filter={WORD_FILTER}",
+            ],
+        )
 
 
 def read_txt(file_bytes: bytes) -> str:
@@ -159,7 +246,9 @@ def _read_file(name: str, file_bytes: bytes) -> str:
     file_name = name.lower()
     if file_name.endswith(".pdf"):
         return read_pdf(file_bytes)
-    if file_name.endswith(".txt"):
+    if file_name.endswith(".docx"):
+        return read_docx(file_bytes)
+    if file_name.endswith((".txt", ".md")):
         return read_txt(file_bytes)
     if file_name.endswith(".json"):
         return read_json(file_bytes)
@@ -207,6 +296,11 @@ def read_document(name: str, data: bytes) -> Document:
                 f"File '{name}' contains no text, probably because it "
                 "is scanned. Convert it with OCR first. Skipped."
             )
+        elif name.lower().endswith(".docx"):
+            problem = (
+                f"File '{name}' contains no text. If its pages are images, "
+                "save it as a PDF and convert it with OCR first. Skipped."
+            )
         else:
             problem = f"File '{name}' is empty. Skipped."
         return Document(name, size, problem=problem)
@@ -240,9 +334,9 @@ def read_documents(
 ) -> tuple[str, list[str]]:
     """Read attached files into one context block for the model.
 
-    PDFs, text and JSON files and tables (CSV, TSV, Excel) are read. Files
-    larger than :data:`MAX_FILE_MB`, files that cannot be read and PDFs
-    without a text layer are skipped with a warning.
+    Every type in :data:`DOCUMENT_TYPES` is read. Files larger than
+    :data:`MAX_FILE_MB`, files that cannot be read and documents without
+    text, such as scanned PDFs, are skipped with a warning.
 
     Args:
         files: The attachments, as ``(name, content)`` pairs.

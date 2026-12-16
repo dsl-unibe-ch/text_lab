@@ -87,19 +87,30 @@ files you download afterwards hold it. A corrected passage is marked
 | File | What it is |
 |---|---|
 | `_text.txt` | The plain text, one line per passage |
+| `_transcript.docx` | A Word document to read, edit and quote from, with the speakers and times |
 | `.srt`, `.vtt` | Subtitles, for video editors, VLC or YouTube |
 | `_transcription.csv` | The passages with their times and speakers |
 | `_words.csv` | Every word with its time and speaker |
 | `_ELAN_compatible.tsv` | The passages, for import into ELAN |
 | `_outputs.zip` | All of the above, and the recording as a WAV file for ELAN |
 
+In the **Word document**, what one speaker says in a row is joined into
+paragraphs. Above each stand the speaker, when it changes, and the time in
+the recording; a long speech gets a new paragraph with its time about every
+minute. To use real names, replace `Speaker 1` and so on with Word's
+**Find and Replace**. To change the look of all speakers or of the whole
+text at once, change the styles *Transcript Speaker*, *Transcript Time* and
+*Transcript Text*.
+
 The tables are tab-separated, also those named `.csv`. Times are given
-to the millisecond and are the same in every file. After a correction,
-every file holds it.
+to the millisecond and are the same in every file (the Word document gives
+whole seconds). After a correction, every file holds it.
 
 Now and then the transcription cannot time a word, most often a number.
 Such a word keeps its place in the text, usually with the speaker
-`UNKNOWN`; in `_words.csv` its time is `00:00:00.000`.
+`UNKNOWN`; in `_words.csv` its time is `00:00:00.000`. In the Word
+document it counts as part of the sentence around it if the same person
+speaks before and after it.
 
 ## A ZIP of recordings
 

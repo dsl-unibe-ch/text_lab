@@ -105,6 +105,7 @@ def test_one_recording_is_transcribed_with_every_file(
     listed = re.findall(r'class="file__name">([^<]+)<', card)
     assert listed == [
         "Interview 1_text.txt",
+        "Interview 1_transcript.docx",
         "Interview 1.srt",
         "Interview 1.vtt",
         "Interview 1_transcription.csv",
@@ -305,6 +306,7 @@ def test_a_review_opens_while_a_transcription_runs(client, runner, backend):
     # to go to; the recording is not packed (there is no WAV copy).
     assert re.findall(r'class="file__name">([^<]+)<', card) == [
         "talk_text.txt",
+        "talk_transcript.docx",
         "talk.srt",
         "talk.vtt",
         "talk_transcription.csv",
@@ -478,6 +480,13 @@ def test_a_corrected_passage_reaches_every_download(client, runner, backend):
     assert "Guten Morgen, Anna." in (
         download(client, job_id, "Interview%201.srt").text
     )
+    document = download(client, job_id, "Interview%201_transcript.docx")
+    assert document.headers["content-type"].endswith(
+        "wordprocessingml.document"
+    )
+    with zipfile.ZipFile(io.BytesIO(document.content)) as opened:
+        body = opened.read("word/document.xml").decode("utf-8")
+    assert "Guten Morgen, Anna." in body and "Speaker 2" in body
 
     # The ZIP is packed again when it is downloaded, with the WAV kept.
     archive = download(client, job_id, "Interview%201_outputs.zip").content

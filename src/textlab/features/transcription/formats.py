@@ -2,7 +2,8 @@
 
 The writers turn a :class:`~textlab.features.transcription.models.Transcript`
 into the files users download: a segment table, a word table, an ELAN
-import table, SubRip and WebVTT subtitles and plain text. Tables are
+import table, SubRip and WebVTT subtitles and plain text (the Word document
+is written by :mod:`~textlab.features.transcription.word`). Tables are
 tab-separated even when named ``.csv``, as before. The readers load a
 segment or word table for the review mode and for summarization.
 :func:`turns` and :func:`turns_from_table` give the passages an audio
@@ -253,7 +254,7 @@ def vtt(transcript: Transcript) -> str:
 
 
 def transcript_files(transcript: Transcript, base_name: str) -> dict[str, str]:
-    """Write every export of a transcript, named after the recording.
+    """Write every text export of a transcript, named after the recording.
 
     Args:
         transcript: The transcript.
@@ -275,7 +276,7 @@ def transcript_files(transcript: Transcript, base_name: str) -> dict[str, str]:
 
 
 def batch_zip(transcripts: Iterable[Transcript]) -> bytes:
-    """Pack the exports of several transcripts, one folder per recording.
+    """Pack the text exports of several transcripts, a folder for each.
 
     Args:
         transcripts: The transcripts.

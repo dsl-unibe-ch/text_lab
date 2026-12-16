@@ -85,6 +85,7 @@ def test_every_export_is_written_in_download_order(tmp_path):
     files = service.save_transcript_files(TRANSCRIPT, tmp_path)
     assert list(files) == [
         "Interview 1_text.txt",
+        "Interview 1_transcript.docx",
         "Interview 1.srt",
         "Interview 1.vtt",
         "Interview 1_transcription.csv",
@@ -92,6 +93,7 @@ def test_every_export_is_written_in_download_order(tmp_path):
         "Interview 1_ELAN_compatible.tsv",
     ]
     assert files["Interview 1_text.txt"].read_text() == "Guten Tag."
+    assert zipfile.is_zipfile(files["Interview 1_transcript.docx"])
     assert all(path.parent == tmp_path for path in files.values())
 
 
@@ -111,6 +113,7 @@ def test_without_word_times_there_is_no_word_table(tmp_path):
     )
     assert list(files) == [
         "a_text.txt",
+        "a_transcript.docx",
         "a.srt",
         "a.vtt",
         "a_transcription.csv",

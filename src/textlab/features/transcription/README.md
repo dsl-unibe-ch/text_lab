@@ -53,7 +53,8 @@ exported there when they live in another module.
 | `staged_uploads(uploads)`, `staged_zip(archive)` | `service` | Write uploads to the workspace for the worker; removed afterwards |
 | `TranscriptionOptions`, `AudioFile`, `Transcript`, `TranscriptionResult` | `models` | Inputs and outputs; convert to and from JSON |
 | `default_model(language)`, `alignment_language(language)`, `converted_model_missing(...)` | `whisper_models` | Model choice per language |
-| `transcript_files(transcript, base_name)`, `batch_zip(...)`, `load_transcript_items(...)` | `formats` | Exports (segment, word and ELAN tables, SRT, VTT, text) and readers |
+| `transcript_files(transcript, base_name)`, `batch_zip(...)`, `load_transcript_items(...)` | `formats` | Text exports (segment, word and ELAN tables, SRT, VTT, text) and readers |
+| `transcript_docx(transcript, title)` | `word` | The Word export: passages joined into paragraphs by speaker and minute (`paragraphs`), with speakers and times; needs python-docx (main environment) |
 | `convert_audio_to_wav_bytes(...)`, `detect_language_from_bytes(...)` | `audio` | Decoding and language detection of a recording held in memory |
 | `LANGUAGES`, `language_name(code)`, `writes_spaces(code)` | `service` | The languages to choose from, their names, whether words are separated by spaces |
 | `zip_recordings(archive)` | `service` | The recordings a ZIP holds, from its table of contents, to check an upload before queueing it |

@@ -1,6 +1,8 @@
 """The Chat service, with the Ollama model replaced by fakes."""
 
+import io
 import os
+import zipfile
 from types import SimpleNamespace
 
 import fitz
@@ -100,6 +102,98 @@ def test_tsv_and_json_files_are_read():
     assert '{"study": "pilot"}' in context
 
 
+def test_a_markdown_file_is_read_as_written():
+    context, warnings = service.read_documents(
+        [("README.md", b"# Study\n\n- one\n- two\n")]
+    )
+    assert warnings == []
+    assert "# Study\n\n- one\n- two" in context
+
+
+@pytest.fixture
+def word():
+    """Return an empty Word document and a function that reads it."""
+    pytest.importorskip("pypandoc")
+    document = pytest.importorskip("docx").Document()
+
+    def read():
+        buffer = io.BytesIO()
+        document.save(buffer)
+        return service.read_document("study.docx", buffer.getvalue())
+
+    return document, read
+
+
+def test_a_word_document_is_read_as_markdown(word):
+    document, read = word
+    document.add_heading("Study protocol", 0)
+    document.add_heading("Methods", 1)
+    paragraph = document.add_paragraph("We ask ")
+    paragraph.add_run("open").bold = True
+    paragraph.add_run(" questions.")
+    document.add_paragraph("Interviews", style="List Bullet")
+    found = read()
+    assert (found.problem, found.kind) == ("", "Word")
+    assert found.text.split("\n\n") == [
+        "# Study protocol",  # pandoc alone drops the title
+        "# Methods",
+        "We ask **open** questions.",
+        "- Interviews\n",
+    ]
+
+
+def test_a_word_table_with_merged_cells_keeps_its_text(word):
+    # pandoc alone writes "[TABLE]" for a table Markdown cannot hold.
+    document, read = word
+    table = document.add_table(rows=3, cols=3)
+    for row, cells in enumerate(table.rows):
+        for column, cell in enumerate(cells.cells):
+            cell.text = f"{row}{column}"
+    table.cell(1, 0).merge(table.cell(1, 1))
+    table.cell(0, 2).merge(table.cell(1, 2))
+    table.cell(2, 0).paragraphs[0].style = "List Bullet"
+    table.cell(2, 0).add_paragraph("more", style="List Bullet")
+    table.cell(2, 1).add_paragraph("a paragraph")
+    rows = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in read().text.splitlines()
+        if line.startswith("|") and "---" not in line
+    ]
+    assert rows == [
+        ["00", "01", "02 12"],
+        ["10 11", "", ""],
+        ["20 more", "21 a paragraph", "22"],
+    ]
+
+
+def test_a_word_document_without_text_is_skipped(word):
+    _, read = word
+    found = read()
+    assert found.text == ""
+    assert "study.docx" in found.problem and "OCR" in found.problem
+
+
+def zip_bytes(**files):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name.replace("__", "/") + ".xml", content)
+    return buffer.getvalue()
+
+
+def test_files_that_are_no_word_documents_are_skipped(monkeypatch):
+    pytest.importorskip("pypandoc")
+    # A document with a password is not a ZIP archive, like a .doc file.
+    locked = service.read_document("a.docx", b"\xd0\xcf\x11\xe0")
+    assert "password-protected" in locked.problem
+    other = service.read_document("b.docx", zip_bytes(xl__workbook="<x/>"))
+    assert "not a Word document" in other.problem
+    monkeypatch.setattr(documents, "MAX_WORD_XML_MB", 0)
+    large = service.read_document("c.docx", zip_bytes(word__document="<x/>"))
+    assert "too long" in large.problem
+    assert not locked.text + other.text + large.text
+
+
 def test_long_tables_are_truncated():
     rows = "".join(f"{i}\n" for i in range(documents.MAX_TABLE_ROWS + 5))
     context, _ = service.read_documents([("n.csv", ("n\n" + rows).encode())])
@@ -109,7 +203,9 @@ def test_long_tables_are_truncated():
 def test_every_document_type_can_be_uploaded():
     assert set(service.DOCUMENT_TYPES) == {
         "pdf",
+        "docx",
         "txt",
+        "md",
         "json",
         "csv",
         "tsv",

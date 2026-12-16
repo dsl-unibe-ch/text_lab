@@ -59,7 +59,7 @@ from textlab.common.progress import (
 )
 from textlab.common.storage import get_workspace
 from textlab.common.upload_safety import safe_upload_name
-from textlab.features.transcription import audio, formats
+from textlab.features.transcription import audio, formats, word
 from textlab.features.transcription.audio import AudioDecodeError
 from textlab.features.transcription.editing import (
     edit_turn,
@@ -514,15 +514,25 @@ def save_transcript_files(
             empty.
 
     Returns:
-        The files by name, in download order: the plain text, the
-        subtitles, the segment and word tables and the ELAN table.
+        The files by name, in download order: the plain text, the Word
+        document, the subtitles, the segment and word tables and the ELAN
+        table.
     """
     stem = name or base_name(transcript.name)
-    texts = formats.transcript_files(transcript, stem)
+    contents = {
+        file_name: text.encode("utf-8")
+        for file_name, text in formats.transcript_files(
+            transcript, stem
+        ).items()
+    }
+    contents[f"{stem}_transcript.docx"] = word.transcript_docx(
+        transcript, stem
+    )
     if not words:
-        del texts[f"{stem}_words.csv"]
+        del contents[f"{stem}_words.csv"]
     order = [
         f"{stem}_text.txt",
+        f"{stem}_transcript.docx",
         f"{stem}.srt",
         f"{stem}.vtt",
         f"{stem}_transcription.csv",
@@ -530,11 +540,11 @@ def save_transcript_files(
         f"{stem}_ELAN_compatible.tsv",
     ]
     saved = {}
-    for file_name in [key for key in order if key in texts] + [
-        key for key in texts if key not in order
+    for file_name in [key for key in order if key in contents] + [
+        key for key in contents if key not in order
     ]:
         path = folder / file_name
-        _replace_file(path, texts[file_name].encode("utf-8"))
+        _replace_file(path, contents[file_name])
         saved[file_name] = path
     return saved
 
