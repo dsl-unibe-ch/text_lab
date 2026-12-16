@@ -171,7 +171,8 @@ pages so far make them jobs instead (see below).
 
 Work with two steps on the GPU releases it again between them with
 `context.use_gpu(feature, ollama_model)` (Meeting Notes: transcribing,
-then summarizing). A job that uses an Ollama model names it in
+then summarizing; Topic Modeling: the analysis, then naming the topics).
+A job that uses an Ollama model from the start names it in
 `runner.create(..., ollama_model=...)`, so the release keeps it loaded.
 Output that grows while the work runs, such as a summary, is shown on the
 card with `context.preview(text_so_far)`; updates reach the card at most
@@ -579,8 +580,9 @@ chosen topic's terms, ranked by relevance with the lambda slider, which
 `js/pages/topic-modeling.js` re-ranks), BERTopic with its keyword bar charts, topic map,
 document map, hierarchy, heatmap and topics over time, Top2Vec with word
 clouds and sizes. `pages/topic_charts.py` works out the geometry
-(`TopicsView`), so the templates only place it; bars are SVG `<rect>`s of
-the width given, as style attributes are not allowed.
+(`TopicsView`), so the templates only place it; a topic's title is the
+name a language model gave it, if asked to, else its first keywords. Bars
+are SVG `<rect>`s of the width given, as style attributes are not allowed.
 
 The charts use emphasis, not a colour per topic: everything in grey, the
 topic pointed at or chosen in the accent. Marks of one topic share a

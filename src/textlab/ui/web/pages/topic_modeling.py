@@ -7,7 +7,9 @@ topics over time, the timestamp column. The upload waits in a draft job
 (``JobRunner.draft``) while the user chooses the algorithm (BERTopic,
 Top2Vec, LDA) and its settings; every run copies it into a job of its own,
 so the same collection can be run again with other settings. The analysis
-runs in the feature's worker (``features.topic_modeling.service``).
+runs in the feature's worker (``features.topic_modeling.service``); if the
+user wants it, a model of the session's Ollama server then names the
+topics, as a second step of the same job.
 
 The result is drawn as each algorithm's own library draws it: LDA as
 pyLDAvis shows it, BERTopic and Top2Vec with their usual charts, all in
@@ -70,6 +72,10 @@ REDUCTIONS = {
     "svd": ("Truncated SVD", N_("Truncated SVD, fast and linear")),
     "none": ("None", N_("None, cluster the embeddings as they are")),
 }
+
+#: How many times a run that names its topics checks that the model server
+#: answers, half a second apart.
+SERVER_ATTEMPTS = 4
 
 #: Top2Vec's training depths.
 TRAINING_DEPTHS = ("fast-learn", "learn", "deep-learn")
@@ -141,6 +147,7 @@ def page(request: Request) -> HTMLResponse:
         depths=TRAINING_DEPTHS,
         top2vec_backends=service.TOP2VEC_BACKEND_LABELS,
         stability_runs=service.STABILITY_RUNS,
+        naming_models=service.model_options().models,
         cards=Markup("".join(render_card(request, job) for job in jobs[::-1])),
     )
 
@@ -211,7 +218,9 @@ async def find_topics(request: Request, session: Checked) -> HTMLResponse:
         The new job's card.
 
     Raises:
-        UploadError: If there is no collection or a setting is not valid.
+        UploadError: If there is no collection, a setting is not valid, or
+            the topics are to be named and the model server does not
+            answer.
     """
     form = await uploads.read_form(request, max_files=0, max_fields=80)
     runner = runner_of(request)
@@ -223,6 +232,8 @@ async def find_topics(request: Request, session: Checked) -> HTMLResponse:
             _("Choose the collection first: a table or a ZIP of text files.")
         )
     config = read_config(form, collection)
+    if config.naming_model:
+        await check_server()
     job = runner.create(
         title=collection.name,
         page=PAGE,
@@ -241,6 +252,22 @@ async def find_topics(request: Request, session: Checked) -> HTMLResponse:
         partial(analyze, path, collection.name, collection.archive, config),
     )
     return HTMLResponse(render_card(request, job))
+
+
+async def check_server() -> None:
+    """Check that the model server that names topics answers.
+
+    Raises:
+        UploadError: If it does not.
+    """
+    if not await run_in_threadpool(service.server_ready, SERVER_ATTEMPTS):
+        raise uploads.UploadError(
+            _(
+                "The language model server (Ollama) does not answer. Try "
+                "again in a minute; if it keeps failing, send ollama.log "
+                "from the session's folder to support."
+            )
+        )
 
 
 def load(path: Path, name: str, archive: bool) -> Any:
@@ -419,8 +446,30 @@ def read_config(
         date_column=date_column,
         time_bins=time_bins,
         evaluate_stability=checked(form, "stability"),
+        naming_model=read_naming_model(form),
         **settings,
     )
+
+
+def read_naming_model(form: FormData) -> str | None:
+    """Read whether to name the topics, and with which model.
+
+    Args:
+        form: The form.
+
+    Returns:
+        The Ollama model, or ``None`` to leave the topics without names.
+
+    Raises:
+        UploadError: If the model is not one of those offered.
+    """
+    if not checked(form, "name_topics"):
+        return None
+    models = service.model_options().models
+    model = str(form.get("naming_model") or "") or next(iter(models), "")
+    if model not in models:
+        raise uploads.UploadError(_("Choose one of the models offered."))
+    return model
 
 
 def topic_count(form: FormData, prefix: str, high: int) -> int | str:
@@ -614,7 +663,9 @@ def analyze(
     config: service.TopicModelingConfig,
     context: JobContext,
 ) -> TopicsView:
-    """Find the topics of a collection and offer the downloads.
+    """Find the topics of a collection, name them, offer the downloads.
+
+    The topics are named only if a model was chosen for it.
 
     Args:
         path: The collection, in the job's inputs.
@@ -635,6 +686,14 @@ def analyze(
         on_progress=context.report,
         cancel=context.cancel,
     )
+    if config.naming_model:
+        context.use_gpu(gpu_manager.LLM, config.naming_model)
+        result = service.name_topics(
+            result,
+            config,
+            on_progress=context.report,
+            cancel=context.cancel,
+        )
     context.report(Progress("Saving the results", 1.0))
     saved = service.save_result(result, name, context.outputs)
     for item in saved.files:

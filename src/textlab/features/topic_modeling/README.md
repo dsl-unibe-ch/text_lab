@@ -3,7 +3,8 @@
 Finds the topics of a collection of texts (a table with a text column, or a
 ZIP of text files) with BERTopic, Top2Vec or LDA, evaluates them, and
 returns a topic table, interactive charts and a download with every
-document's topic. Used by the Topic Modeling page of the web UI
+document's topic. If the user wants it, a language model of the session
+then names the topics. Used by the Topic Modeling page of the web UI
 (`ui/web/pages/topic_modeling.py`), which draws the run's overview instead
 of the charts.
 
@@ -65,6 +66,29 @@ The page runs this in a worker process (`service.run_topic_modeling`,
 `worker.py`), so the modeling libraries (about half a minute to import) are
 never loaded by the app and all GPU memory is released after every run.
 
+### Topic names
+
+With `TopicModelingConfig.naming_model` set, an interface calls
+`service.name_topics` on the result, in its own process, after releasing
+the GPU for the Ollama model (the page: `context.use_gpu(gpu_manager.LLM,
+model)`). `naming` asks the model for one topic at a time, showing it the
+topic's keywords, its example documents (the overview's: up to three, 280
+characters each) and the names given so far, and writes the answers into
+the topic table (`Name`, `Description`), the overview's topics and the ZIP
+(`Topic_Name` next to every document's topic, a part in the run report).
+The libraries' charts keep the keywords.
+
+No model is treated specially. The request asks for JSON and passes a
+schema; if the model refuses the schema or its answer cannot be read, it is
+asked once more without one, and text around the JSON (reasoning, code
+fences) is ignored. Temperature 0 and a fixed seed make a run repeatable as
+far as the model allows.
+
+Names never cost a run: a topic whose answers cannot be read keeps its
+keywords, and if the server fails, naming stops with the names written so
+far. A notice says so in both cases. Only cancelling, checked before each
+topic, ends the job without results.
+
 ## Public API
 
 Interfaces use `service.py`:
@@ -73,9 +97,11 @@ Interfaces use `service.py`:
 |---|---|
 | `load_table(filename, data)`, `load_archive(data)` | Read an upload into a table; `ValueError` if it is empty or unsupported |
 | `summarize_table(table)` | A `TableSummary`: size, columns, the likeliest text column, the first rows, for choosing columns |
-| `TopicModelingConfig` | The run's settings: algorithm, language, text column, algorithm options, `evaluate_stability` |
+| `TopicModelingConfig` | The run's settings: algorithm, language, text column, algorithm options, `evaluate_stability`, `naming_model` |
 | `run_topic_modeling(table, config, source_name=, on_progress=, cancel=)` | The analysis in a worker; returns a `TopicModelingResult` |
 | `analyze_table(table, config, source_name=, on_progress=)` | The same analysis in this process, for the worker and batch jobs |
+| `name_topics(result, config, on_progress=, cancel=)` | The result with the topics named by `config.naming_model` |
+| `model_options()`, `server_ready(attempts)` | The models to choose from, and whether the session's Ollama server answers |
 | `TopicModelingResult` | Topic table, charts, metrics, the ZIP, `notices` to show users, and the `overview` (`TopicOverview`) to draw |
 | `save_result(result, source_name, folder)` | Writes the ZIP and, from it, the document table, the topic table and the run report into a folder; returns a `SavedTopics` (what to show, and `SavedFile`s) |
 | `Algorithm`, `SUPPORTED_LANGUAGES`, `TABLE_EXTENSIONS`, ... | Choices for the page, re-exported |
@@ -115,14 +141,16 @@ topic_modeling/
 ├── lda_engine.py       # LDA with gensim, pyLDAvis chart
 ├── evaluation.py       # diversity, coherence, perplexity, stability
 ├── overview.py         # what each algorithm's view draws
+├── naming.py           # topic names from a language model
 ├── small_corpus.py     # recognizing a collection too small to cluster
-├── reports.py          # topic table, run report, result ZIP
+├── reports.py          # topic table, run report, result ZIP, names in it
 ├── cli.py              # batch command (placeholder)
 └── tests/
 ```
 
-The page imports only `service.py`, which imports only pandas; a test
-checks that importing it loads none of the modeling libraries.
+The page imports only `service.py`, which imports only pandas and the
+Ollama client; a test checks that importing it loads none of the modeling
+libraries.
 
 ## Files written
 
@@ -134,7 +162,8 @@ checks that importing it loads none of the modeling libraries.
 
 ## Configuration
 
-No site settings. The shared embedding models are read from `HF_HOME`, the
+No site settings of its own. The models that can name topics are the
+site's model list (`common/models.json`, by GPU). The shared embedding models are read from `HF_HOME`, the
 model store the launch script mounts; spaCy models are in the image, and
 NLTK stopwords are read from `NLTK_DATA` when it is set.
 
@@ -155,6 +184,9 @@ In `tests/`, without GPU or models:
   timeline per year and per interval; pyLDAvis's data and the mixtures for
   LDA, the words per interval for BERTopic, the word clouds for Top2Vec,
   the document map and its sample, the hierarchy.
+- `test_naming.py`: naming with a fake model: what it is asked, reading its
+  answers, the names in the table, overview and ZIP, a model that refuses
+  schemas, fails or answers nonsense, cancelling.
 - `test_service_imports.py`: the service loads no modeling library.
 
 ## Batch use (planned)

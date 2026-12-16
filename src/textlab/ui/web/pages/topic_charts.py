@@ -152,7 +152,7 @@ class TopicView:
         topic: Its number.
         index: Its place in the topic table, from 0.
         region: Its id on the page, which links its marks in every chart.
-        title: Its first keywords, as a name.
+        title: The name a language model gave it, else its first keywords.
         documents: How many documents have it as their main topic.
         share: Their share of all documents, from 0 to 1.
         prevalence: Its share of the collection as its library sizes it
@@ -168,6 +168,8 @@ class TopicView:
         x: Its place on the topic map, from 0 to 100.
         y: Its place on the topic map, from 0 to 100.
         r: Its bubble's radius on the topic map.
+        named: Whether the title is a language model's name.
+        description: The model's sentence about it, or "".
     """
 
     topic: int | str
@@ -185,6 +187,8 @@ class TopicView:
     x: float = 50.0
     y: float = 50.0
     r: float = 3.0
+    named: bool = False
+    description: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -484,6 +488,14 @@ class TopicsView:
         """Whether each document is a mix of topics (LDA)."""
         return self.saved.algorithm == service.Algorithm.LDA
 
+    @property
+    def named_by(self) -> str:
+        """The language model that named the topics, or "" if none did."""
+        topics = self.overview.topics if self.overview else []
+        if not any(topic.name for topic in topics):
+            return ""
+        return self.config.naming_model or ""
+
     def topics(self, job_id: str) -> list[TopicView]:
         """Return the topics, ready to draw.
 
@@ -523,7 +535,7 @@ class TopicsView:
                     topic=item.topic,
                     index=index,
                     region=region(job_id, index),
-                    title=" · ".join(item.keywords[:3]),
+                    title=item.name or " · ".join(item.keywords[:3]),
                     documents=item.documents,
                     share=share,
                     prevalence=prevalence,
@@ -540,6 +552,8 @@ class TopicsView:
                         for parts in item.mixtures
                     ),
                     cloud=cloud_sizes(item.cloud),
+                    named=bool(item.name),
+                    description=item.description,
                     **place,
                 )
             )

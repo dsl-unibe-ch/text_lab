@@ -148,6 +148,14 @@
   color: var(--ink-2);
 }
 
+/* What a language model says of a topic it named. */
+.topic__description {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 /* A bar of a share or weight, drawn to the width it is given. */
 .bar {
   display: block;
