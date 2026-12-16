@@ -1,0 +1,1777 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the Text Lab NLP Service at University of Bern">
+      
+      
+      
+        <link rel="canonical" href="https://text-lab.dsl.unibe.ch/knowledge_graph/">
+      
+      
+        <link rel="prev" href="../meeting_notes/">
+      
+      
+        <link rel="next" href="../topic_modeling/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/icon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Knowledge Graph - Text Lab Guide</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  <script defer src="https://umami.dsl.unibe.ch/script-umami.js" data-website-id="37b261c0-5c9d-4491-b9b6-8a5c7dc0e43b" data-errors="true"></script>
+<script defer src="https://umami.dsl.unibe.ch/recorder.js" data-website-id="37b261c0-5c9d-4491-b9b6-8a5c7dc0e43b"></script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#knowledge-graph" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Text Lab Guide" class="md-header__button md-logo" aria-label="Text Lab Guide" data-md-component="logo">
+      
+  <img src="../assets/text_lab_logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Text Lab Guide
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Knowledge Graph
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/dsl-unibe-ch/text_lab" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dsl-unibe-ch/text_lab
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../launch/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Launching Text Lab
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cite/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Citing Text Lab
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../transcription/" class="md-tabs__link">
+          
+  
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../dev/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Text Lab Guide" class="md-nav__button md-logo" aria-label="Text Lab Guide" data-md-component="logo">
+      
+  <img src="../assets/text_lab_logo.png" alt="logo">
+
+    </a>
+    Text Lab Guide
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/dsl-unibe-ch/text_lab" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dsl-unibe-ch/text_lab
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../launch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Launching Text Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing Text Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transcription/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transcription
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ocr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../translate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../meeting_notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meeting Notes Generator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Graph
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-new-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A new project
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A new project">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-projects-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A project's page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A project&#39;s page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graph
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Graph">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#shapes-colours-and-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shapes, colours and connections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#papers_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topics_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-kept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are kept
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topic_modeling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic Modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../visualize_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visualize Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/data-handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/web-ui-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web UI Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-new-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A new project
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A new project">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-projects-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A project's page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A project&#39;s page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graph
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Graph">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#shapes-colours-and-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shapes, colours and connections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#papers_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topics_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-kept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are kept
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="knowledge-graph">Knowledge Graph</h1>
+<p>Knowledge Graph maps a collection of research papers: their authors, the
+research topics a language model finds in them, and the papers they cite.
+You build a <strong>project</strong> once; it is saved in a folder on the cluster, so
+you can explore it again in a later session.</p>
+<p>Everything runs on the University's computing cluster. With the session's
+own model, your papers never leave your session.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Under <strong>New project</strong>, <strong>drop your papers</strong>: one PDF, or a ZIP of PDFs.
+   Or choose <strong>A folder on the cluster</strong> and give the folder of PDFs.</li>
+<li><strong>Name the project</strong> and choose where to <strong>save</strong> it (both optional for
+   a folder of papers).</li>
+<li><strong>Choose the model</strong> that finds the topics, or keep the first.</li>
+<li>Press <strong>Build the knowledge graph</strong>.</li>
+</ol>
+<p>The build runs in the background; you can leave the page and come back.
+When it is done, press <strong>Open the project</strong> on its record.</p>
+<p>To come back to a project later, choose <strong>Open a project</strong>, give the
+folder it is saved in, press <strong>Find projects</strong>, then <strong>Open</strong>.</p>
+<h2 id="a-new-project">A new project</h2>
+<h3 id="papers">Papers</h3>
+<ul>
+<li><strong>Upload</strong>: one PDF, or a ZIP of PDFs. ZIPs may hold subfolders; only
+  the PDFs are read. Each PDF needs a file name of its own, also across
+  subfolders: rename duplicates before uploading. Uploaded files are kept
+  only while the build runs.</li>
+<li><strong>A folder on the cluster</strong>: give its full path, such as
+  <code>/storage/research/.../papers</code> (<code>~</code> stands for your home folder). The
+  page counts its PDFs as you type. Only the PDFs directly in the folder
+  are read, not those in its subfolders. They are read where they are;
+  nothing is copied.</li>
+</ul>
+<p>Papers must be PDFs with their text, not scans: convert scans with
+<a href="../ocr/">OCR</a> first.</p>
+<h3 id="project">Project</h3>
+<ul>
+<li><strong>Name</strong>: the project folder is called <code>&lt;name&gt;_project_corpus</code>. For a
+  folder of papers you can leave it empty: the project is then named
+  after the folder.</li>
+<li><strong>Save in</strong>: a folder on the cluster that stays, such as your research
+  storage. Left empty, the project is saved next to the folder of papers,
+  or in your home folder for an upload. If a project of that name is there
+  already, it is updated: its papers are kept, and new ones added.</li>
+</ul>
+<h3 id="topics">Topics</h3>
+<p>A language model reads each paper's title and abstract and names 3 to 8
+research topics, each within a broader category (such as <em>Object Detection
+Networks</em> within <em>Computer Vision</em>), with a confidence from 0 to 1.</p>
+<ul>
+<li><strong>In this session</strong> (the default): a model running on your session's
+  GPU. The models offered depend on the GPU; the first suits most
+  collections. The titles and abstracts stay in your session.</li>
+<li><strong>University GPUStack</strong>: the University's GPUStack service, with your
+  API key. The titles and abstracts go to that service, and stay on
+  University infrastructure. The key is used for this build only, and not
+  kept. Where the site has not set up the service, this choice is
+  greyed out.</li>
+</ul>
+<h3 id="the-build">The build</h3>
+<ol>
+<li><strong>Grobid reads the PDFs</strong>: their titles, authors, abstracts and
+   references. Papers read before are recognised by their file name and
+   reused; papers Grobid could not read are tried again.</li>
+<li><strong>The model finds the topics</strong> of every paper with an abstract.
+   Papers without one are kept, without topics.</li>
+</ol>
+<p>The record of the build shows its progress paper by paper, and when it is
+done, how many papers were read, reused, or could not be read. <strong>Cancel</strong>
+stops it after the current paper; the papers read until then are kept in
+the project and reused next time.</p>
+<p>If the topics cannot be found (the model fails, say), the papers read are
+saved all the same: open the project and extract the topics again under
+<strong>Project tools</strong>.</p>
+<h2 id="a-projects-page">A project's page</h2>
+<p>The page shows the project's name, the folder it is saved in, and how
+many papers it has and how many have topics, with three tabs: <strong>Graph</strong>,
+<strong>Papers</strong> and <strong>Topics</strong>. Use them together: find a connection in the
+graph, identify the papers behind it, and check the topics the model
+assigned.</p>
+<h3 id="graph">Graph</h3>
+<p>Choose what the graph shows above it; it is drawn again at each change:</p>
+<ul>
+<li><strong>Whole collection</strong> or <strong>One paper</strong>, chosen in the list.</li>
+<li><strong>Show</strong>: authors, topics, cited papers and cited authors.</li>
+<li><strong>Topic confidence at least</strong> (whole collection): topics with a lower
+  confidence are left out.</li>
+<li><strong>Papers shown</strong> (whole collection): tick the papers to show; <strong>All</strong>
+  and <strong>None</strong> tick or clear them all.</li>
+</ul>
+<p>Point at a node for its details, such as a paper's title and DOI. Drag
+the background to move the graph, scroll to zoom, and drag a node to place
+it; <strong>Fit to view</strong> brings the whole graph back into view. In the whole
+collection, click a node to bring out the nodes one connection away and
+the links to them, for example a topic and its papers; the rest fades.
+Click empty space to see everything again.</p>
+<p>Above the graph, the counts say how many <strong>nodes</strong> and <strong>connections</strong> it
+has, and how many of the nodes are <strong>papers</strong> of the project (cited papers
+outside it do not count). They describe the graph shown, so they change
+with the choices above.</p>
+<p><strong>Graph (HTML)</strong> downloads the graph shown as a page that works in any
+browser, offline.</p>
+<h4 id="shapes-colours-and-connections">Shapes, colours and connections</h4>
+<p>The key under the graph names each kind of node. The same colour can mean
+different things with different shapes, so look at both.</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Shape and colour</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paper of the project</td>
+<td>Blue circle</td>
+<td>A paper you added. The label is its project ID, such as <code>P0001</code>.</td>
+</tr>
+<tr>
+<td>Author</td>
+<td>Green triangle</td>
+<td>An author of a paper of the project. A shared author connects papers.</td>
+</tr>
+<tr>
+<td>Category</td>
+<td>Purple box</td>
+<td>A broad research area, such as <em>Computer Vision</em>.</td>
+</tr>
+<tr>
+<td>Topic</td>
+<td>Red ellipse</td>
+<td>A specific theme within a category, such as <em>Object Detection Networks</em>.</td>
+</tr>
+<tr>
+<td>Cited paper of the project</td>
+<td>Purple circle, in <strong>One paper</strong></td>
+<td>A reference matched to a paper of the project by its title. In the whole collection, the citation goes to the paper's own blue node.</td>
+</tr>
+<tr>
+<td>Cited paper outside the project</td>
+<td>Orange circle</td>
+<td>A reference not matched to a paper of the project.</td>
+</tr>
+<tr>
+<td>Cited author</td>
+<td>Gold triangle</td>
+<td>An author whose work a paper cites. A citation does not mean co-authorship.</td>
+</tr>
+</tbody>
+</table>
+<p>The labels on the connections say why two nodes are linked:</p>
+<ul>
+<li><code>authored</code> or <code>authored_by</code>: an author wrote the paper.</li>
+<li><code>has_topic</code>: the model gave the paper this topic.</li>
+<li><code>belongs_to</code> (dashed): the topic belongs to the broader category.</li>
+<li><code>in_category</code>: the paper has a topic in that category.</li>
+<li><code>cites</code>: the paper cites another paper.</li>
+<li><code>cites_work_by</code> (dashed): the paper cites work by that author.</li>
+</ul>
+<p>For example, if <code>P0001</code> and <code>P0002</code> both connect to the red topic <em>Object
+Detection Networks</em>, the model gave both the same topic. If they share
+only the purple category <em>Computer Vision</em>, they share a broader research
+area and may have different topics. Neither means that one paper cites the
+other; look for a <code>cites</code> connection for that.</p>
+<p>In <strong>One paper</strong>, a larger topic has a higher confidence. In the whole
+collection, topics grow with the number of papers that have them; point at
+one to see its average confidence. The distances between nodes come from
+the layout; they do not measure similarity.</p>
+<h3 id="papers_1">Papers</h3>
+<p>One row per paper: its project ID, title, authors, publication date and
+PDF. Use the ID to match a node such as <code>P0001</code> to its file. <strong>Paper table
+(CSV)</strong> downloads the table with the abstracts, DOIs and references.</p>
+<h3 id="topics_1">Topics</h3>
+<p>One row per topic of a paper: the paper, the <strong>topic</strong>, its <strong>category</strong>,
+the model's <strong>confidence</strong> (from 0 to 1; not a validated accuracy score)
+and <strong>why</strong> the model chose it. Check important topics against the
+abstract. <strong>Papers with topics (JSON)</strong> downloads the papers with their
+topics.</p>
+<h2 id="project-tools">Project tools</h2>
+<p>At the foot of the project's page:</p>
+<ul>
+<li><strong>Add papers</strong>: upload papers or give a folder, and choose the model.
+  New PDFs are read, those read before are reused, and those that failed
+  are tried again; then every paper's topics are found again.</li>
+<li><strong>Extract the topics again</strong>: with another model, say, or after topic
+  extraction failed. The PDFs are not read again. The topics before stay
+  until every paper has new ones.</li>
+<li><strong>Rebuild the paper table</strong>: from the papers read, as saved in their
+  folders, if the table is missing or was changed. The topics stay as they
+  are.</li>
+</ul>
+<p>These run as jobs of the project, listed under <strong>Updates</strong>; <strong>Show the new
+graph</strong> on a finished one shows the project with its new papers or topics.
+If papers were added but the topics not extracted again, the page says so:
+the graph then shows the topics extracted last.</p>
+<h2 id="where-things-are-kept">Where things are kept</h2>
+<ul>
+<li><strong>The project folder</strong> (<code>&lt;name&gt;_project_corpus</code>, where you chose) holds
+  what Grobid read from each paper (a folder per paper, <code>P0001</code> and so
+  on), the paper tables, and the topics. It stays until you delete it.</li>
+<li><strong>Uploaded PDFs</strong> are kept in your session's private workspace while the
+  build runs, and deleted when it ends, also when it fails. PDFs in a
+  folder on the cluster stay where they are.</li>
+<li><strong>Grobid's working copies</strong> are kept in your session's private
+  workspace, and deleted when the session ends.</li>
+<li><strong>Your session's list of projects</strong> (under <em>Your projects</em>) and the
+  records of builds and updates are kept until the session ends; the
+  projects themselves stay in their folders.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Method</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read the PDFs</td>
+<td>Grobid extracts metadata, text and references from each PDF.</td>
+<td>Titles, authors, abstracts and citations, when available.</td>
+</tr>
+<tr>
+<td>Find the topics</td>
+<td>The chosen language model reads each paper's title and abstract, and is asked for 3 to 8 specific topics, each in a broader category, with a confidence.</td>
+<td>Research themes of each paper. Papers without an abstract skip this step.</td>
+</tr>
+<tr>
+<td>Draw the graph</td>
+<td>NetworkX builds a directed graph of what was found; vis-network draws it, spreading the nodes with a force layout that draws connected nodes together.</td>
+<td>An interactive view of authors, topics and citations.</td>
+</tr>
+</tbody>
+</table>
+<p>Topics are found <strong>paper by paper</strong>. To discover groups of documents
+across a collection with BERTopic, Top2Vec or LDA, use
+<a href="../topic_modeling/">Topic Modeling</a>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<details class="question">
+<summary>'New papers cannot be read in this session'</summary>
+<p>Grobid, which reads the PDFs, cannot be started in this session. You
+can still open saved projects and extract their topics again. Send the
+details shown to support.</p>
+</details>
+<details class="question">
+<summary>A paper has no topics</summary>
+<p>Download the paper table under <strong>Papers</strong> and check its <code>abstract</code>
+column: papers without an abstract get no topics. Check also that
+<strong>Topics</strong> is ticked above the graph, and in the whole collection,
+lower <strong>Topic confidence at least</strong>.</p>
+</details>
+<details class="question">
+<summary>I expected a citation between two papers</summary>
+<p>Tick <strong>Cited papers</strong> above the graph. If the connection is still
+missing, download the paper table and check the citing paper's
+<code>cited_titles</code> column: Grobid may have missed the reference, or read
+its title differently from the title of the paper in the project.</p>
+</details>
+<details class="question">
+<summary>The graph is too crowded, or I lost a node</summary>
+<p>Press <strong>Fit to view</strong>. Choose <strong>One paper</strong> to see one paper and its
+connections, or show fewer papers or kinds of node.</p>
+</details>
+<details class="question">
+<summary>Related papers have different topics</summary>
+<p>The model can describe similar ideas in different words, and only
+identical topics connect papers. Compare their categories and
+abstracts, and look at the topics under <strong>Topics</strong>. Extracting the
+topics again with another model may help.</p>
+</details>
+<details class="question">
+<summary>I changed a PDF, but the project still shows the old one</summary>
+<p>Papers read once are recognised by their file name and reused. Give
+the changed PDF another name, or build a new project with it.</p>
+</details>
+<details class="question">
+<summary>'This project is not open in this session'</summary>
+<p>A link to a project works only in the session that opened it. Open the
+project again under <strong>Open a project</strong>.</p>
+</details>
+<p>For help with your project, contact the Data Science Lab (DSL).</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
